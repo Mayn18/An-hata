@@ -42,6 +42,7 @@ struct CallbackState {
     mixer: Mixer,
     commands: Consumer<AudioOutputCommand>,
     scratch: Vec<f32>,
+    channels: usize,
 }
 
 impl CallbackState {
@@ -58,13 +59,35 @@ impl CallbackState {
     }
 
     fn fill<T: SizedSample + FromSample<f32>>(&mut self, data: &mut [T]) {
+        let channels = self.channels;
+        let max_frames = self.scratch.len() / 2;
+        let samples_per_chunk = max_frames * channels;
         self.drain_commands();
-        let piece = self.scratch.len();
-        for chunk in data.chunks_mut(piece) {
-            let scratch = &mut self.scratch[..chunk.len()];
-            self.mixer.render(scratch);
-            for (dest, &src) in chunk.iter_mut().zip(scratch.iter()) {
-                *dest = T::from_sample(src);
+        for chunk in data.chunks_mut(samples_per_chunk) {
+            let frames = chunk.len() / channels;
+            let stereo = &mut self.scratch[..frames * 2];
+            self.mixer.render(stereo);
+            write_output_channels(stereo, chunk, channels);
+        }
+    }
+}
+
+fn write_output_channels<T: SizedSample + FromSample<f32>>(
+    stereo: &[f32],
+    output: &mut [T],
+    channels: usize,
+) {
+    for (frame, output_frame) in stereo
+        .chunks_exact(2)
+        .zip(output.chunks_exact_mut(channels))
+    {
+        if channels == 1 {
+            output_frame[0] = T::from_sample((frame[0] + frame[1]) * 0.5);
+        } else {
+            output_frame[0] = T::from_sample(frame[0]);
+            output_frame[1] = T::from_sample(frame[1]);
+            for sample in &mut output_frame[2..] {
+                *sample = T::from_sample(0.0);
             }
         }
     }
@@ -99,7 +122,7 @@ impl AudioOutput {
             .map_err(|e| AudioError::DeviceUnavailable(format!("Default output config error: {e}")))?;
 
         let sample_rate = supported_config.sample_rate().0;
-        let channels = 2u16; // We enforce stereo
+        let channels = supported_config.channels();
 
         let config = StreamConfig {
             channels,
@@ -183,6 +206,7 @@ impl AudioOutput {
             mixer,
             commands: mixer_consumer,
             scratch: vec![0.0; SCRATCH_SAMPLES],
+            channels: config.channels as usize,
         };
 
         let stream_res = match sample_format {
@@ -247,5 +271,33 @@ impl Drop for AudioOutput {
         if let Some(handle) = self.worker_handle.take() {
             let _ = handle.join();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::write_output_channels;
+
+    #[test]
+    fn maps_stereo_mix_to_mono_output() {
+        let stereo = [1.0, -0.5, 0.25, 0.75];
+        let mut output = [0.0; 2];
+
+        write_output_channels(&stereo, &mut output, 1);
+
+        assert_eq!(output, [0.25, 0.5]);
+    }
+
+    #[test]
+    fn preserves_stereo_and_silences_extra_channels() {
+        let stereo = [1.0, -0.5];
+        let mut stereo_output = [0.0; 2];
+        let mut surround_output = [0.0; 4];
+
+        write_output_channels(&stereo, &mut stereo_output, 2);
+        write_output_channels(&stereo, &mut surround_output, 4);
+
+        assert_eq!(stereo_output, stereo);
+        assert_eq!(surround_output, [1.0, -0.5, 0.0, 0.0]);
     }
 }
