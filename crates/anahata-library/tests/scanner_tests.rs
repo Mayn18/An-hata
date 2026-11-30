@@ -222,6 +222,25 @@ fn duplicates_are_hidden_and_promoted_when_the_original_disappears() {
 }
 
 #[test]
+fn changed_original_reveals_a_copy_that_is_no_longer_duplicate() {
+    let fx = Fixture::new("changed_duplicate");
+    let original = fx.music.join("original.wav");
+    wav(&original, 9);
+    fx.scan();
+    std::fs::copy(&original, fx.music.join("copy.wav")).unwrap();
+    assert_eq!(fx.scan().duplicates, 1);
+    assert_eq!(Queries::list_tracks(&fx.db, 10, 0).unwrap().len(), 1);
+
+    wav(&original, 10);
+    bump_mtime(&original);
+    fx.scan();
+
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM tracks WHERE duplicate_of IS NOT NULL"), 0);
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM tracks WHERE is_visible = 1"), 2);
+    assert_eq!(Queries::list_tracks(&fx.db, 10, 0).unwrap().len(), 2);
+}
+
+#[test]
 fn unreachable_root_does_not_delete_or_hide_tracks() {
     let fx = Fixture::new("drive");
     wav(&fx.music.join("a.wav"), 1);
@@ -245,6 +264,21 @@ fn unreachable_root_does_not_delete_or_hide_tracks() {
 }
 
 #[test]
+fn empty_root_with_existing_tracks_is_treated_as_unavailable() {
+    let fx = Fixture::new("empty_root");
+    wav(&fx.music.join("a.wav"), 1);
+    fx.scan();
+    let folder_id = fx.folder_id();
+    std::fs::remove_file(fx.music.join("a.wav")).unwrap();
+
+    let result = Scanner::scan_folder(&fx.db, folder_id, &ScanOptions::default());
+    assert!(matches!(result, Err(LibraryError::FileUnavailable(_))));
+    assert_eq!(Queries::list_tracks(&fx.db, 10, 0).unwrap().len(), 1);
+    assert_eq!(fx.sql::<String>("SELECT status FROM tracks"), "ok");
+    assert_eq!(fx.sql::<String>("SELECT availability FROM library_folders"), "unavailable");
+}
+
+#[test]
 fn cancelled_scan_never_marks_tracks_missing() {
     let fx = Fixture::new("cancel");
     wav(&fx.music.join("a.wav"), 1);
@@ -262,6 +296,30 @@ fn cancelled_scan_never_marks_tracks_missing() {
 
     let s = fx.scan();
     assert_eq!(s.missing, 1, "a complete scan afterwards does mark it");
+}
+
+#[test]
+fn cancellation_during_walk_is_honoured_before_indexing() {
+    let fx = Fixture::new("cancel_walk");
+    wav(&fx.music.join("a.wav"), 1);
+    fx.scan();
+    std::fs::remove_file(fx.music.join("a.wav")).unwrap();
+
+    let cancel = Arc::new(AtomicBool::new(false));
+    let cancel_on_progress = Arc::clone(&cancel);
+    let opts = ScanOptions {
+        cancel: Some(cancel),
+        on_progress: Some(Arc::new(move |progress| {
+            if progress.phase == anahata_library::ScanPhase::Walking {
+                cancel_on_progress.store(true, std::sync::atomic::Ordering::Relaxed);
+            }
+        })),
+    };
+    let summary = Scanner::scan_folder(&fx.db, fx.folder_id(), &opts).unwrap();
+
+    assert!(summary.cancelled);
+    assert_eq!(summary.missing, 0);
+    assert_eq!(fx.sql::<String>("SELECT status FROM tracks"), "ok");
 }
 
 #[test]
@@ -308,7 +366,65 @@ fn unreadable_file_is_recorded_once_and_not_listed() {
     assert_eq!(fx.sql::<String>("SELECT status FROM tracks WHERE rel_path = 'broken.mp3'"), "unreadable");
 
     let s = fx.scan();
-    assert_eq!((s.errors, s.skipped), (0, 2), "unchanged unreadable files are not re-parsed");
+    assert_eq!((s.errors, s.skipped), (1, 1), "unchanged unreadable files are retried");
+
+    std::fs::remove_file(fx.music.join("broken.mp3")).unwrap();
+    let s = fx.scan();
+    assert_eq!(s.missing, 1, "deleted unreadable files must become missing");
+    assert_eq!(
+        fx.sql::<String>("SELECT status FROM tracks WHERE rel_path = 'broken.mp3'"),
+        "missing"
+    );
+}
+
+#[test]
+fn metadata_failure_does_not_mark_an_observed_existing_file_missing() {
+    let fx = Fixture::new("metadata_failure");
+    let path = fx.music.join("track.wav");
+    wav(&path, 1);
+    fx.scan();
+
+    std::fs::write(&path, b"not readable audio").unwrap();
+    bump_mtime(&path);
+    let summary = fx.scan();
+
+    assert_eq!(summary.missing, 0);
+    assert_eq!(
+        fx.sql::<String>("SELECT status FROM tracks WHERE rel_path = 'track.wav'"),
+        "unreadable"
+    );
+}
+
+#[test]
+fn unchanged_file_that_becomes_readable_is_retried() {
+    let fx = Fixture::new("retry_unreadable");
+    let path = fx.music.join("retry.wav");
+    std::fs::write(&path, vec![0; 17_684]).unwrap();
+    let old_mtime = std::fs::metadata(&path).unwrap().modified().unwrap();
+    assert_eq!(fx.scan().errors, 1);
+
+    wav(&path, 4);
+    File::options()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .set_modified(old_mtime)
+        .unwrap();
+    let summary = fx.scan();
+
+    assert_eq!(summary.updated, 1);
+    assert_eq!(summary.errors, 0);
+    assert_eq!(fx.sql::<String>("SELECT status FROM tracks WHERE rel_path = 'retry.wav'"), "ok");
+}
+
+#[test]
+fn metadata_detection_uses_file_contents_not_extension() {
+    let fx = Fixture::new("mislabelled");
+    let path = fx.music.join("wave_as_ogg.ogg");
+    wav(&path, 7);
+
+    let metadata = anahata_library::extract_metadata(path).unwrap();
+    assert_eq!(metadata.codec.as_deref(), Some("wav"));
 }
 
 #[test]

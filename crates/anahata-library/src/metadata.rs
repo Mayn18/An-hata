@@ -29,6 +29,8 @@ pub fn extract_metadata<P: AsRef<Path>>(path: P) -> LibraryResult<TrackMetadata>
     let path_ref = path.as_ref();
     let tagged_file = Probe::open(path_ref)
         .map_err(|e| LibraryError::Metadata(format!("Probe open error: {e}")))?
+        .guess_file_type()
+        .map_err(|e| LibraryError::Metadata(format!("File type detection error: {e}")))?
         .read()
         .map_err(|e| LibraryError::Metadata(format!("Tag read error: {e}")))?;
 

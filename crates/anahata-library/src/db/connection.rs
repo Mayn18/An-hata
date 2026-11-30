@@ -1,11 +1,12 @@
 use std::path::{Path, PathBuf};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread::{self, JoinHandle};
 
 use rusqlite::{Connection, OpenFlags};
 
-use crate::db::migrations::run_migrations;
+use crate::db::migrations::prepare_database;
 use crate::error::{LibraryError, LibraryResult};
 
 pub struct ReaderPool {
@@ -75,13 +76,51 @@ impl WriterHandle {
     pub fn new<P: AsRef<Path>>(db_path: P) -> LibraryResult<Self> {
         let path_buf = db_path.as_ref().to_path_buf();
         let (job_tx, job_rx) = mpsc::channel::<Option<WriteJob>>();
+        let (startup_tx, startup_rx) = mpsc::channel();
 
         let worker_handle = thread::Builder::new()
             .name("db-writer".to_string())
             .spawn(move || {
-                Self::writer_loop(path_buf, job_rx);
+                let mut conn = match Connection::open(&path_buf) {
+                    Ok(conn) => conn,
+                    Err(error) => {
+                        let _ = startup_tx.send(Err(LibraryError::Database(error)));
+                        return;
+                    }
+                };
+                let setup = (|| {
+                    conn.pragma_update(None, "foreign_keys", "ON")?;
+                    conn.pragma_update(None, "busy_timeout", 5000)?;
+                    prepare_database(&mut conn, &path_buf)?;
+                    conn.pragma_update(None, "journal_mode", "WAL")?;
+                    conn.pragma_update(None, "synchronous", "NORMAL")?;
+                    Ok::<(), LibraryError>(())
+                })();
+                if let Err(error) = setup {
+                    log::error!("Failed to initialize database at {}: {error}", path_buf.display());
+                    let _ = startup_tx.send(Err(error));
+                    return;
+                }
+                if startup_tx.send(Ok(())).is_err() {
+                    return;
+                }
+                Self::writer_loop(conn, job_rx);
             })
             .map_err(|e| LibraryError::Internal(format!("Failed to spawn writer thread: {e}")))?;
+
+        match startup_rx.recv() {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => {
+                let _ = worker_handle.join();
+                return Err(error);
+            }
+            Err(_) => {
+                let _ = worker_handle.join();
+                return Err(LibraryError::Internal(
+                    "Database writer stopped before initialization completed".to_string(),
+                ));
+            }
+        }
 
         Ok(Self {
             job_tx,
@@ -95,7 +134,11 @@ impl WriterHandle {
     {
         let (res_tx, res_rx) = mpsc::channel();
         let job = Box::new(move |conn: &mut Connection| {
-            let res = f(conn);
+            let res = catch_unwind(AssertUnwindSafe(|| f(conn))).unwrap_or_else(|_| {
+                Err(LibraryError::Internal(
+                    "Database writer job panicked".to_string(),
+                ))
+            });
             let _ = res_tx.send(res);
             Ok(())
         });
@@ -109,27 +152,7 @@ impl WriterHandle {
             .map_err(|_| LibraryError::Internal("Database writer dropped response".to_string()))?
     }
 
-    fn writer_loop(path: PathBuf, job_rx: Receiver<Option<WriteJob>>) {
-        let mut conn = match Connection::open(&path) {
-            Ok(c) => c,
-            Err(e) => {
-                log::error!("Failed to open write connection at {}: {e}", path.display());
-                return;
-            }
-        };
-
-        if let Err(e) = conn.pragma_update(None, "journal_mode", "WAL") {
-            log::error!("Failed to enable WAL: {e}");
-        }
-        let _ = conn.pragma_update(None, "synchronous", "NORMAL");
-        let _ = conn.pragma_update(None, "foreign_keys", "ON");
-        let _ = conn.pragma_update(None, "busy_timeout", 5000);
-
-        if let Err(e) = run_migrations(&mut conn) {
-            log::error!("Failed to run migrations: {e}");
-            return;
-        }
-
+    fn writer_loop(mut conn: Connection, job_rx: Receiver<Option<WriteJob>>) {
         while let Ok(Some(job)) = job_rx.recv() {
             if let Err(e) = job(&mut conn) {
                 log::error!("Write job failed: {e}");
@@ -161,10 +184,6 @@ impl Database {
         }
 
         let writer = WriterHandle::new(&path_buf)?;
-
-        // Wait a tiny moment to ensure initial migration is finished by writer
-        writer.execute(|_| Ok(()))?;
-
         let readers = ReaderPool::new(&path_buf, 4)?;
 
         Ok(Self {

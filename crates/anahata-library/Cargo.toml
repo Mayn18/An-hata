@@ -6,11 +6,10 @@ authors = ["Anāhata Developers"]
 description = "SQLite database, library scanner, and metadata indexer for Anāhata"
 
 [dependencies]
-rusqlite = { version = "0.31", features = ["bundled"] }
+rusqlite = { version = "0.41", default-features = false, features = ["bundled", "cache"] }
 lofty = "0.21"
 blake3 = { version = "1", default-features = false, features = ["pure"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
 thiserror = "1.0"
 log = "0.4"
 walkdir = "2.5"

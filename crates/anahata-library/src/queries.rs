@@ -11,7 +11,9 @@ pub struct TrackRow {
     pub artist: String,
     pub album: String,
     pub duration_ms: u64,
+    #[serde(skip)]
     pub rel_path: String,
+    #[serde(skip)]
     pub folder_location: String,
 }
 
