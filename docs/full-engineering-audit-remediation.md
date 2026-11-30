@@ -36,7 +36,7 @@ work was present before this continuation and has been preserved.
 | FE-004 | Fixed | Scrubber changes are local during drag and commit once on pointer/recognized keyboard release. Tests cover a single seek and ignore unrelated key releases. |
 | FE-005 | Fixed | Seeking is disabled without a known duration; a DOM regression checks the disabled state. |
 | FE-006 | Fixed | App components subscribe to specific Zustand selectors rather than the whole store. |
-| FE-007 | Partially fixed | Albums and Playlists are removed from navigation because they are dead ends. Folder removal is not implemented: deletion/confirmation semantics need a data-safety decision. |
+| FE-007 | Partially fixed | Folder removal is not implemented: deletion/confirmation semantics need a data-safety decision. Albums remain out of the main navigation, while Playlists now provide create, rename, delete, open, add, remove, and playback views. Playlist-track reordering remains open. |
 | FE-008 | Partially fixed | Player, search, scan, navigation, track, and slider controls have accessible names/state and visible focus styling. Keyboard shortcuts and real assistive-technology testing remain open. |
 | FE-009 | Fixed | The false “Lossless & Gapless” claim was removed. |
 | FE-010 | Deferred | Persisting volume/shuffle/repeat requires defining settings migration/default and startup semantics; no persistence behavior was guessed. |

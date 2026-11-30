@@ -24,7 +24,7 @@ Still to write: PLATFORM_STRATEGY, SECURITY_AND_RELIABILITY (expanded), ROADMAP,
 
 ## Implementation update (2026-11-30)
 - Added the in-memory backend playback queue: load/replace, add to end or next, reorder, remove, clear, jump to item, and queue revision events.
-- Added persistent SQLite playlists: create, rename, delete, list, ordered track membership, add/remove tracks, and track reordering.
+- Added persistent SQLite playlists: create, rename, delete, list, ordered track membership, and add/remove tracks. Playlist-track reordering is not yet implemented.
 - Wired playlist and queue operations into the Tauri bridge and React UI. Queue persistence and restoration across application restarts remain open.
 
 ## Decisions awaiting owner
