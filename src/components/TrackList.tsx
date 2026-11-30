@@ -26,26 +26,22 @@ export const TrackList: React.FC = () => {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-end justify-between gap-5 px-7 pb-5 pt-7 sm:px-9 sm:pt-9">
+      <div className="flex shrink-0 items-end justify-between gap-5 px-8 pb-6 pt-4">
         <div className="min-w-0">
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-secondary/70">
-            <span className="h-px w-5 bg-primary/60" />
-            {searching ? 'Search results' : 'Your collection'}
-          </div>
-          <h2 className="truncate text-[clamp(1.7rem,3vw,2.4rem)] font-semibold tracking-[-0.045em] text-ink">
-            {searching ? `“${searchQuery.trim()}”` : 'All songs'}
+          <h2 className="view-title truncate text-[34px] leading-tight text-ink">
+            {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
           </h2>
-          <p className="mt-1.5 text-xs text-secondary/80">
+          <p className="mt-2 text-[12px] text-secondary">
             {searching
               ? tracks.length === 200 ? 'Up to 200 matching tracks' : `${tracks.length} matching ${tracks.length === 1 ? 'track' : 'tracks'}`
-              : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'track' : 'tracks'} · showing ${tracks.length.toLocaleString()}`}
+              : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'track' : 'tracks'}`}
           </p>
         </div>
         {tracks.length > 0 && (
           <button
             type="button"
             onClick={() => playTrack(tracks[0])}
-            className="focus-ring mb-1 flex h-10 shrink-0 items-center gap-2 rounded-full bg-primary px-4 text-xs font-semibold text-background shadow-lg shadow-primary/10 transition hover:brightness-105 active:scale-[0.98]"
+            className="focus-ring mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-background transition hover:brightness-105 active:scale-[0.98]"
           >
             <Play className="h-4 w-4 fill-current" />
             Play shown
@@ -53,13 +49,13 @@ export const TrackList: React.FC = () => {
         )}
       </div>
 
-      <div className="mx-5 mb-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.085] bg-black/[0.08] shadow-[inset_0_1px_0_rgb(255_255_255/0.04)] sm:mx-7">
+      <div className="mx-8 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
         {tracks.length === 0 && !isLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
-            <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-secondary">
-              {searching ? <SearchX className="h-6 w-6" strokeWidth={1.5} /> : <Disc3 className="h-7 w-7" strokeWidth={1.4} />}
+            <div className="mb-5 text-secondary/60">
+              {searching ? <SearchX className="h-8 w-8" strokeWidth={1.4} /> : <Disc3 className="h-9 w-9" strokeWidth={1.2} />}
             </div>
-            <h3 className="text-sm font-semibold text-ink">
+            <h3 className="text-base font-medium text-ink">
               {searching ? 'No tracks found' : folders.length === 0 ? 'Start with your music folder' : 'No playable tracks yet'}
             </h3>
             <p className="mt-2 max-w-sm text-xs leading-5 text-secondary">
@@ -83,13 +79,13 @@ export const TrackList: React.FC = () => {
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-[13px]">
-              <thead className="sticky top-0 z-[1] bg-surface/95 text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/75 backdrop-blur-xl">
+              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
                 <tr>
-                  <th scope="col" className="w-14 border-b border-white/[0.07] px-4 py-3 text-center font-medium">#</th>
-                  <th scope="col" className="border-b border-white/[0.07] px-3 py-3 font-medium">Title</th>
-                  <th scope="col" className="w-[23%] border-b border-white/[0.07] px-3 py-3 font-medium">Artist</th>
-                  <th scope="col" className="w-[23%] border-b border-white/[0.07] px-3 py-3 font-medium">Album</th>
-                  <th scope="col" className="w-20 border-b border-white/[0.07] px-5 py-3 text-right font-medium">
+                  <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
+                  <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Title</th>
+                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Artist</th>
+                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Album</th>
+                  <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
                     <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
                   </th>
                 </tr>
@@ -114,7 +110,7 @@ export const TrackList: React.FC = () => {
                         isCurrent ? 'bg-primary/[0.075]' : 'hover:bg-white/[0.035]'
                       }`}
                     >
-                      <td className="border-b border-white/[0.045] px-3 py-1 text-center">
+                      <td className="border-b border-border/10 px-3 py-1 text-center">
                         <button
                           type="button"
                           onClick={() => isCurrent ? togglePlay() : playTrack(track)}
@@ -135,14 +131,14 @@ export const TrackList: React.FC = () => {
                           )}
                         </button>
                       </td>
-                      <td className="max-w-0 border-b border-white/[0.045] px-3 py-1">
+                      <td className="max-w-0 border-b border-border/10 px-3 py-1">
                         <span className={`block truncate font-medium ${isCurrent ? 'text-primary' : 'text-ink/90'}`}>
                           {track.title}
                         </span>
                       </td>
-                      <td className="max-w-0 truncate border-b border-white/[0.045] px-3 py-1 text-secondary">{track.artist}</td>
-                      <td className="max-w-0 truncate border-b border-white/[0.045] px-3 py-1 text-secondary/85">{track.album}</td>
-                      <td className="border-b border-white/[0.045] px-5 py-1 text-right font-mono text-[11px] tabular-nums text-secondary/75">
+                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary">{track.artist}</td>
+                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary/85">{track.album}</td>
+                      <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-secondary/75">
                         {formatDuration(track.duration_ms)}
                       </td>
                     </tr>
@@ -161,8 +157,8 @@ export const TrackList: React.FC = () => {
         )}
 
         {!searching && tracks.length > 0 && tracks.length < totalTracks && (
-          <div className="flex shrink-0 items-center justify-between border-t border-white/[0.07] px-4 py-3">
-            <span className="text-[11px] text-secondary/75">More of your library is just below</span>
+          <div className="flex shrink-0 items-center justify-between border-t border-border/15 px-2 py-3">
+            <span className="text-[11px] text-secondary/75">Showing {tracks.length.toLocaleString()} of {totalTracks.toLocaleString()}</span>
             <button
               type="button"
               onClick={() => void loadMoreTracks()}

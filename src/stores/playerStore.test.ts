@@ -215,17 +215,17 @@ describe('player store regressions', () => {
     container.remove();
   });
 
-  it('lets the user switch to the light appearance', async () => {
+  it('lets the user switch to the Parchment appearance', async () => {
     const onThemeChange = vi.fn();
     const container = document.createElement('div');
     const root = createRoot(container);
-    await act(async () => root.render(React.createElement(SettingsView, { theme: 'dark', onThemeChange })));
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'obsidian', onThemeChange })));
 
     await act(async () => {
       container.querySelector<HTMLButtonElement>('button[aria-pressed="false"]')?.click();
     });
 
-    expect(onThemeChange).toHaveBeenCalledWith('light');
+    expect(onThemeChange).toHaveBeenCalledWith('parchment');
     await act(async () => root.unmount());
   });
 

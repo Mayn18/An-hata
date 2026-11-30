@@ -67,21 +67,20 @@ export const PlayerBar: React.FC = () => {
     }
   };
 
-  const controlClass = 'focus-ring flex h-9 w-9 items-center justify-center rounded-full text-secondary transition hover:bg-white/[0.07] hover:text-ink disabled:cursor-not-allowed disabled:opacity-35';
+  const controlClass = 'focus-ring flex h-8 w-8 items-center justify-center rounded-full text-secondary transition-colors hover:bg-white/[0.07] hover:text-ink disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
-    <footer className="glass-panel relative z-20 mx-3 mb-3 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-4 rounded-2xl px-4 py-3 sm:px-5">
+    <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-xl px-5 py-3">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-primary/20 via-violet-400/10 to-white/[0.03] text-primary/80 shadow-inner">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_10%,rgb(255_255_255/0.18),transparent_60%)]" />
-          <Disc3 className={`relative h-6 w-6 ${isPlaying ? 'animate-[spin_9s_linear_infinite]' : ''}`} strokeWidth={1.4} />
+        <div className="now-playing-art relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg text-primary/75">
+          <Disc3 className={`h-6 w-6 ${isPlaying ? 'animate-[spin_9s_linear_infinite]' : ''}`} strokeWidth={1.4} />
         </div>
         <div className="min-w-0">
-          <p aria-live="polite" className="truncate text-xs font-semibold text-ink">
+          <p aria-live="polite" className="truncate text-[14px] font-medium text-ink">
             {currentItem ? currentItem.title : 'Nothing playing'}
           </p>
-          <p className="mt-1 truncate text-[10px] text-secondary/80">
-            {playbackError ? <span role="alert" className="text-red-300">{playbackError}</span> : currentItem ? currentItem.artist : 'Choose something from your library'}
+          <p className="mt-1 truncate text-[11px] text-secondary">
+            {playbackError ? <span role="alert" className="text-danger">{playbackError}</span> : currentItem ? currentItem.artist : 'Choose something from your library'}
           </p>
         </div>
       </div>
@@ -99,7 +98,7 @@ export const PlayerBar: React.FC = () => {
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!canPlay}
-            className="focus-ring mx-1 flex h-10 w-10 items-center justify-center rounded-full bg-primary text-background shadow-lg shadow-primary/15 transition hover:scale-[1.04] hover:brightness-105 active:scale-95 disabled:opacity-50"
+            className="focus-ring mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-background transition-transform hover:scale-[1.04] active:scale-95 disabled:opacity-50"
           >
             {isPlaying ? <Pause className="h-[17px] w-[17px] fill-current" /> : <Play className="ml-0.5 h-[17px] w-[17px] fill-current" />}
           </button>
@@ -135,7 +134,7 @@ export const PlayerBar: React.FC = () => {
         {currentItem && (
           <div className="hidden min-w-0 max-w-[42%] items-center gap-1.5 border-r border-white/10 pr-3 lg:flex" title="Queue position">
             <ListMusic className="h-3.5 w-3.5 shrink-0 text-secondary/65" />
-            <span className="truncate text-[10px] text-secondary/75">
+            <span className="truncate text-[11px] text-secondary/75">
               Track {((currentQueueIndex ?? 0) + 1).toLocaleString()}
             </span>
           </div>

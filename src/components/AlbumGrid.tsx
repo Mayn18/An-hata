@@ -1,16 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Disc3, LoaderCircle, Music2, RotateCw, ChevronDown } from 'lucide-react';
+import { Disc3, LoaderCircle, RotateCw, ChevronDown } from 'lucide-react';
 import { api } from '../services/api';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Album } from '../types';
-
-const artworkTones = [
-  'from-cyan-300/35 via-sky-800/30 to-slate-950/60',
-  'from-rose-300/30 via-fuchsia-900/35 to-slate-950/70',
-  'from-amber-200/30 via-orange-900/35 to-slate-950/70',
-  'from-violet-300/35 via-indigo-900/35 to-slate-950/70',
-  'from-emerald-200/25 via-teal-900/40 to-slate-950/70',
-];
 
 export const AlbumGrid: React.FC = () => {
   const [albums, setAlbums] = useState<Album[] | null>(null);
@@ -66,14 +58,10 @@ export const AlbumGrid: React.FC = () => {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-end justify-between px-7 pb-5 pt-7 sm:px-9 sm:pt-9">
+      <div className="flex shrink-0 items-end justify-between gap-5 px-8 pb-6 pt-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-secondary/70">
-            <span className="h-px w-5 bg-primary/60" />
-            Collected records
-          </div>
-          <h2 className="text-[clamp(1.7rem,3vw,2.4rem)] font-semibold tracking-[-0.045em] text-ink">Albums</h2>
-          <p className="mt-1.5 text-xs text-secondary/80">
+          <h2 className="view-title text-[34px] leading-tight text-ink">Albums</h2>
+          <p className="mt-2 text-[12px] text-secondary">
             {albums ? `${albums.length.toLocaleString()} albums ${albums.length >= 200 ? 'loaded' : 'in your library'}` : 'Your music, in full'}
           </p>
         </div>
@@ -90,12 +78,12 @@ export const AlbumGrid: React.FC = () => {
         )}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7">
+      <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-5">
         {failed ? (
-          <div className="glass-subtle flex min-h-56 flex-col items-center justify-center rounded-2xl p-8 text-center">
-            <p className="text-sm font-medium text-ink">Albums couldn’t be loaded</p>
-            <p role="alert" className="mt-2 max-w-md break-words text-xs text-red-300">{failed}</p>
-            <button type="button" onClick={() => setRequestId((id) => id + 1)} className="focus-ring mt-4 rounded-lg border border-white/10 px-3 py-2 text-xs text-secondary hover:text-ink">
+          <div className="flex min-h-56 flex-col items-center justify-center py-12 text-center">
+            <p className="text-base font-medium text-ink">Albums couldn’t be loaded</p>
+            <p role="alert" className="mt-2 max-w-md break-words text-xs text-danger">{failed}</p>
+            <button type="button" onClick={() => setRequestId((id) => id + 1)} className="focus-ring mt-4 px-3 py-2 text-xs text-secondary underline underline-offset-4 hover:text-ink">
               Try again
             </button>
           </div>
@@ -104,11 +92,9 @@ export const AlbumGrid: React.FC = () => {
             <LoaderCircle className="h-4 w-4 animate-spin text-primary" /> Gathering your albums…
           </div>
         ) : albums.length === 0 ? (
-          <div className="glass-subtle flex min-h-64 flex-col items-center justify-center rounded-2xl px-6 text-center">
-            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-primary/80">
-              <Disc3 className="h-7 w-7" strokeWidth={1.4} />
-            </div>
-            <h3 className="text-sm font-semibold text-ink">Your album shelf is waiting</h3>
+          <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
+            <Disc3 className="mb-5 h-9 w-9 text-secondary/60" strokeWidth={1.2} />
+            <h3 className="text-base font-medium text-ink">Your album library is empty</h3>
             <p className="mt-2 max-w-sm text-xs leading-5 text-secondary">
               Add a music folder and albums with tags will appear here.
             </p>
@@ -119,36 +105,48 @@ export const AlbumGrid: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(158px,1fr))] gap-3 sm:grid-cols-[repeat(auto-fill,minmax(176px,1fr))] sm:gap-4">
-            {albums.map((album) => (
-              <button
-                key={album.id}
-                type="button"
-                onClick={() => browseAlbum(album)}
-                aria-label={`Browse ${album.title} by ${album.artist}, ${album.track_count} tracks`}
-                className="focus-ring group min-w-0 rounded-2xl p-2.5 text-left transition duration-200 hover:-translate-y-0.5 hover:bg-white/[0.045] active:translate-y-0"
-              >
-                <div className={`relative mb-3 aspect-square overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br ${artworkTones[album.id % artworkTones.length]} shadow-lg shadow-black/15 transition duration-300 group-hover:shadow-xl`}>
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_25%_10%,rgb(255_255_255/0.28),transparent_55%)]" />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <Disc3 className="h-[34%] w-[34%] text-white/65 drop-shadow-lg transition duration-300 group-hover:scale-105 group-hover:text-white/80" strokeWidth={1.1} />
-                  </div>
-                  <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-black/35 px-2 py-1 text-[9px] font-medium text-white/85 backdrop-blur-md">
-                    <Music2 className="h-3 w-3" /> {album.track_count} {album.track_count === 1 ? 'track' : 'tracks'}
-                  </span>
-                </div>
-                <p className="truncate px-1 text-[13px] font-semibold text-ink/95">{album.title}</p>
-                <p className="mt-1 truncate px-1 text-[11px] text-secondary">{album.artist}{album.year ? ` · ${album.year}` : ''}</p>
-              </button>
-            ))}
+          <div className="min-w-0 overflow-auto">
+            <table className="w-full min-w-[620px] border-separate border-spacing-0 text-left">
+              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
+                <tr>
+                  <th scope="col" className="w-12 border-b border-border/15 py-3" />
+                  <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Album</th>
+                  <th scope="col" className="w-[30%] border-b border-border/15 px-3 py-3 font-medium">Artist</th>
+                  <th scope="col" className="w-24 border-b border-border/15 px-3 py-3 font-medium">Year</th>
+                  <th scope="col" className="w-24 border-b border-border/15 px-3 py-3 text-right font-medium">Tracks</th>
+                </tr>
+              </thead>
+              <tbody>
+                {albums.map((album) => (
+                  <tr key={album.id} className="group transition-colors hover:bg-white/[0.035]">
+                    <td className="border-b border-border/10 py-2.5 pl-3">
+                      <Disc3 className="h-5 w-5 text-secondary/50 transition-colors group-hover:text-primary/80" strokeWidth={1.4} />
+                    </td>
+                    <td className="max-w-0 border-b border-border/10 px-3 py-2.5">
+                      <button
+                        type="button"
+                        onClick={() => browseAlbum(album)}
+                        aria-label={`Browse ${album.title} by ${album.artist}, ${album.track_count} tracks`}
+                        className="focus-ring block max-w-full truncate text-left text-[13px] font-medium text-ink/95"
+                      >
+                        {album.title}
+                      </button>
+                    </td>
+                    <td className="max-w-0 truncate border-b border-border/10 px-3 py-2.5 text-[13px] text-secondary">{album.artist}</td>
+                    <td className="border-b border-border/10 px-3 py-2.5 text-[12px] tabular-nums text-secondary">{album.year ?? '—'}</td>
+                    <td className="border-b border-border/10 px-3 py-2.5 text-right text-[12px] tabular-nums text-secondary">{album.track_count}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
             {hasMore && (
-              <div className="col-span-full flex flex-col items-center gap-2 py-4">
-                {loadMoreError && <p role="alert" className="text-xs text-red-300">{loadMoreError}</p>}
+              <div className="flex flex-col items-center gap-2 py-4">
+                {loadMoreError && <p role="alert" className="text-xs text-danger">{loadMoreError}</p>}
                 <button
                   type="button"
                   onClick={() => void loadMore()}
                   disabled={loadingMore}
-                  className="focus-ring inline-flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-4 text-xs font-medium text-secondary transition hover:border-primary/25 hover:bg-primary/[0.07] hover:text-primary disabled:opacity-50"
+                  className="focus-ring inline-flex h-10 items-center gap-2 px-4 text-xs font-medium text-secondary transition-colors hover:text-primary disabled:opacity-50"
                 >
                   {loadingMore ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ChevronDown className="h-3.5 w-3.5" />}
                   {loadingMore ? 'Loading albums…' : 'Load more albums'}

@@ -14,13 +14,6 @@ export const Header: React.FC = () => {
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const folders = usePlayerStore((s) => s.folders);
   const isLoading = usePlayerStore((s) => s.isLoading);
-  const title = activeView === 'albums' ? 'Albums' : activeView === 'settings' ? 'Settings' : 'Music library';
-  const subtitle = activeView === 'albums'
-    ? 'A home for the records you return to'
-    : activeView === 'settings'
-      ? 'Make Anāhata feel like yours'
-      : 'Your collection, ready when you are';
-
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -33,15 +26,10 @@ export const Header: React.FC = () => {
   }, []);
 
   return (
-    <header className="glass-subtle sticky top-0 z-10 flex min-h-[5.25rem] shrink-0 items-center justify-between gap-5 border-x-0 border-t-0 px-7 py-3">
-      <div className="min-w-0">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-primary/80">{title}</p>
-        <p className="mt-1 truncate text-xs text-secondary/80">{subtitle}</p>
-      </div>
-
-      <div className="flex min-w-0 items-center justify-end gap-2.5">
+    <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-8 py-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
         {activeView !== 'settings' && (
-          <label className="glass-subtle focus-within:ring-2 focus-within:ring-primary/50 relative flex h-10 w-[min(31vw,22rem)] min-w-[12rem] items-center gap-2.5 rounded-xl px-3 text-secondary transition-colors hover:border-white/15">
+          <label className="glass-subtle focus-within:ring-2 focus-within:ring-primary/50 relative mr-auto flex h-10 w-[min(34vw,25rem)] min-w-[12rem] items-center gap-2.5 rounded-lg px-3 text-secondary transition-colors hover:border-white/15">
             {isLoading ? <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-primary" /> : <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />}
             <input
               type="search"
@@ -69,7 +57,7 @@ export const Header: React.FC = () => {
           <button
             onClick={() => cancelScan()}
             aria-label="Cancel scan"
-            className="focus-ring flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-xs font-medium text-secondary transition-colors hover:border-red-300/25 hover:bg-red-400/10 hover:text-red-100"
+            className="focus-ring flex h-9 items-center gap-2 rounded-lg border border-danger/20 px-3 text-xs font-medium text-secondary transition-colors hover:bg-danger/10 hover:text-danger"
           >
             <X className="w-4 h-4" />
             <span className="hidden md:inline">Cancel</span>
@@ -79,7 +67,7 @@ export const Header: React.FC = () => {
             onClick={() => rescanAll()}
             aria-label="Rescan library"
             disabled={!backendAvailable || folders.length === 0}
-            className="focus-ring flex h-10 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-xs font-medium text-secondary transition-colors hover:border-white/20 hover:bg-white/[0.07] hover:text-ink disabled:pointer-events-none disabled:opacity-40"
+            className="focus-ring flex h-9 items-center gap-2 rounded-lg border border-transparent px-3 text-xs font-medium text-secondary transition-colors hover:bg-white/[0.045] hover:text-ink disabled:pointer-events-none disabled:opacity-40"
           >
             <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
             <span className="hidden md:inline">Rescan</span>
@@ -90,7 +78,7 @@ export const Header: React.FC = () => {
           onClick={() => addFolder()}
           aria-label="Add folder"
           disabled={!backendAvailable || scanning}
-          className="focus-ring flex h-10 items-center gap-2 rounded-xl border border-primary/20 bg-primary/[0.13] px-3.5 text-xs font-semibold text-primary shadow-[inset_0_1px_0_rgb(255_255_255/0.1)] transition-all hover:border-primary/35 hover:bg-primary/[0.19] hover:shadow-[0_6px_24px_rgb(var(--color-primary)/0.12)] disabled:pointer-events-none disabled:opacity-40"
+          className="focus-ring flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.1] px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/[0.17] disabled:pointer-events-none disabled:opacity-40"
         >
           <FolderPlus className="h-4 w-4" strokeWidth={1.9} />
           <span className="hidden sm:inline">Add folder</span>

@@ -7,14 +7,16 @@ import { SettingsView } from './components/SettingsView';
 import { AlbumGrid } from './components/AlbumGrid';
 import { usePlayerStore } from './stores/playerStore';
 
-type Theme = 'dark' | 'light';
+export type Theme = 'obsidian' | 'parchment' | 'midnight';
 
 function readTheme(): Theme {
   try {
-    return localStorage.getItem('anahata-theme') === 'light' ? 'light' : 'dark';
+    const savedTheme = localStorage.getItem('anahata-theme');
+    if (savedTheme === 'parchment' || savedTheme === 'midnight') return savedTheme;
+    return savedTheme === 'light' ? 'parchment' : 'obsidian';
   } catch (error) {
     console.warn('Could not read the saved appearance preference:', error);
-    return 'dark';
+    return 'obsidian';
   }
 }
 
@@ -48,25 +50,25 @@ export const App: React.FC = () => {
   }, [init]);
 
   return (
-    <div data-theme={theme} className="relative flex h-screen w-screen flex-col overflow-hidden bg-background text-ink">
-      <div aria-hidden="true" className="pointer-events-none absolute -left-40 -top-56 h-[34rem] w-[34rem] rounded-full bg-primary/10 blur-[110px]" />
-      <div aria-hidden="true" className="pointer-events-none absolute -right-48 top-20 h-[30rem] w-[30rem] rounded-full bg-violet-400/10 blur-[120px]" />
-      <div className="relative flex min-h-0 flex-1 overflow-hidden p-3 pb-0">
+    <div data-theme={theme} className="flex h-screen w-screen overflow-hidden bg-background text-ink">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Header />
           {errorMessage && (
-            <div role="alert" className="mx-6 mt-3 flex items-start justify-between gap-4 rounded-xl border border-red-400/25 bg-red-500/10 px-4 py-3 text-sm text-red-200">
+            <div role="alert" className="mx-8 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
               <span>{errorMessage}</span>
-              <button onClick={dismissError} className="focus-ring shrink-0 rounded px-2 py-1 text-red-100 underline underline-offset-2 hover:bg-red-400/10">Dismiss</button>
+              <button onClick={dismissError} className="focus-ring shrink-0 px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
             </div>
           )}
-          {activeView === 'library' && <TrackList />}
-          {activeView === 'albums' && <AlbumGrid />}
-          {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
-        </main>
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {activeView === 'library' && <TrackList />}
+            {activeView === 'albums' && <AlbumGrid />}
+            {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
+          </main>
+          <PlayerBar />
+        </div>
       </div>
-      <PlayerBar />
     </div>
   );
 };
