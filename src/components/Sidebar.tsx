@@ -1,13 +1,38 @@
-import React from 'react';
-import { Disc3, Library, Settings, AudioLines } from 'lucide-react';
+import React, { useState } from 'react';
+import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
 import { usePlayerStore, type View } from '../stores/playerStore';
 import { updateWithViewTransition } from '../services/viewTransition';
+import { PlaylistNameDialog } from './PlaylistNameDialog';
+import type { Playlist } from '../types';
 
 export const Sidebar: React.FC = () => {
   const activeView = usePlayerStore((s) => s.activeView);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const totalTracks = usePlayerStore((s) => s.totalTracks);
+  const playlists = usePlayerStore((s) => s.playlists);
+  const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
+  const openPlaylist = usePlayerStore((s) => s.openPlaylist);
+  const createPlaylist = usePlayerStore((s) => s.createPlaylist);
+  const renamePlaylist = usePlayerStore((s) => s.renamePlaylist);
+  const deletePlaylist = usePlayerStore((s) => s.deletePlaylist);
   const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPlaylist, setEditingPlaylist] = useState<Playlist | null>(null);
+
+  const openCreateDialog = () => {
+    setEditingPlaylist(null);
+    setDialogOpen(true);
+  };
+
+  const submitPlaylistName = async (name: string) => {
+    if (editingPlaylist) {
+      return renamePlaylist(editingPlaylist.id, name);
+    }
+    const id = await createPlaylist(name);
+    if (id === null) return false;
+    updateWithViewTransition(() => openPlaylist(id));
+    return true;
+  };
 
   const navItems = [
     { id: 'library', label: 'Songs', icon: Library },
@@ -47,6 +72,40 @@ export const Sidebar: React.FC = () => {
           })}
         </nav>
 
+        <div className="mb-2 mt-7 flex items-center justify-between px-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Playlists</p>
+          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-6 w-6 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <nav aria-label="Playlists" className="max-h-[34vh] space-y-0.5 overflow-y-auto">
+          {playlists.map((playlist) => {
+            const isActive = activeView === 'playlist' && selectedPlaylistId === playlist.id;
+            return (
+              <div key={playlist.id} className="group flex min-w-0 items-center">
+                <button
+                  type="button"
+                  onClick={() => updateWithViewTransition(() => openPlaylist(playlist.id))}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`focus-ring motion-control flex min-h-9 min-w-0 flex-1 items-center gap-2 border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-ink'}`}
+                >
+                  <Music2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
+                  <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
+                  <span className="text-[10px] tabular-nums text-secondary/65">{playlist.track_count}</span>
+                </button>
+                <div className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-ink">
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button type="button" onClick={() => { if (window.confirm(`Delete “${playlist.name}”?`)) void deletePlaylist(playlist.id); }} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-danger">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+
         <div className="mx-3 my-6 h-px bg-border/15" />
         <button
           onClick={() => navigateTo('settings')}
@@ -71,6 +130,13 @@ export const Sidebar: React.FC = () => {
           {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
         </p>
       </div>
+      {dialogOpen && (
+        <PlaylistNameDialog
+          initialName={editingPlaylist?.name}
+          onSubmit={submitPlaylistName}
+          onClose={() => setDialogOpen(false)}
+        />
+      )}
     </aside>
   );
 };

@@ -1,7 +1,8 @@
-import React from 'react';
-import { ArrowUp, Clock3, Disc3, ListMusic, Play, Plus, SearchX } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUp, Clock3, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
+import { AddTrackToPlaylistDialog } from './AddTrackToPlaylistDialog';
 
 const formatDuration = (ms: number) => {
   const totalSecs = Math.floor(ms / 1000);
@@ -23,6 +24,9 @@ export const TrackList: React.FC = () => {
   const loadMoreTracks = usePlayerStore((s) => s.loadMoreTracks);
   const addToQueue = usePlayerStore((s) => s.addToQueue);
   const playNext = usePlayerStore((s) => s.playNext);
+  const playlists = usePlayerStore((s) => s.playlists);
+  const addTrackToPlaylist = usePlayerStore((s) => s.addTrackToPlaylist);
+  const [trackForPlaylist, setTrackForPlaylist] = useState<Track | null>(null);
 
   const searching = Boolean(searchQuery.trim());
 
@@ -80,7 +84,7 @@ export const TrackList: React.FC = () => {
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[700px] border-separate border-spacing-0 text-left text-[13px]">
+            <table className="w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
               <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
                 <tr>
                   <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
@@ -90,7 +94,7 @@ export const TrackList: React.FC = () => {
                   <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
                     <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
                   </th>
-                  <th scope="col" aria-label="Queue actions" className="w-20 border-b border-border/15" />
+                  <th scope="col" aria-label="Track actions" className="w-28 border-b border-border/15" />
                 </tr>
               </thead>
               <tbody>
@@ -172,6 +176,16 @@ export const TrackList: React.FC = () => {
                           >
                             <Plus className="h-4 w-4" />
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => setTrackForPlaylist(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Add ${track.title} to playlist`}
+                            title="Add to playlist"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <ListPlus className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -210,6 +224,14 @@ export const TrackList: React.FC = () => {
           </div>
         )}
       </div>
+      {trackForPlaylist && (
+        <AddTrackToPlaylistDialog
+          track={trackForPlaylist}
+          playlists={playlists}
+          onAdd={addTrackToPlaylist}
+          onClose={() => setTrackForPlaylist(null)}
+        />
+      )}
     </section>
   );
 };

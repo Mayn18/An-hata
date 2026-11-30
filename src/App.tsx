@@ -5,6 +5,7 @@ import { TrackList } from './components/TrackList';
 import { PlayerBar } from './components/PlayerBar';
 import { SettingsView } from './components/SettingsView';
 import { AlbumGrid } from './components/AlbumGrid';
+import { PlaylistView } from './components/PlaylistView';
 import { usePlayerStore } from './stores/playerStore';
 
 export type Theme = 'obsidian' | 'parchment' | 'midnight';
@@ -25,6 +26,7 @@ export const App: React.FC = () => {
   const activeView = usePlayerStore((s) => s.activeView);
   const errorMessage = usePlayerStore((s) => s.errorMessage);
   const dismissError = usePlayerStore((s) => s.dismissError);
+  const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
   const [theme, setTheme] = useState<Theme>(readTheme);
 
   useEffect(() => {
@@ -66,6 +68,7 @@ export const App: React.FC = () => {
               {activeView === 'library' && <TrackList />}
               {activeView === 'albums' && <AlbumGrid />}
               {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
+              {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
             </div>
           </main>
           <PlayerBar />

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-library-remove-track-from-playlist"
+description = "Enables the library_remove_track_from_playlist command without any pre-configured scope."
+commands.allow = ["library_remove_track_from_playlist"]
+
+[[permission]]
+identifier = "deny-library-remove-track-from-playlist"
+description = "Denies the library_remove_track_from_playlist command without any pre-configured scope."
+commands.deny = ["library_remove_track_from_playlist"]

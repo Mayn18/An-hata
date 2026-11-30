@@ -1,5 +1,7 @@
 use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::db::connection::Database;
 use crate::error::LibraryResult;
@@ -27,6 +29,13 @@ pub struct AlbumRow {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PlaylistRow {
+    pub id: i64,
+    pub name: String,
+    pub track_count: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FolderRow {
     pub id: i64,
     pub location: String,
@@ -51,6 +60,141 @@ fn map_track_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrackRow> {
 }
 
 impl Queries {
+    pub fn list_playlists(db: &Database) -> LibraryResult<Vec<PlaylistRow>> {
+        db.readers.with_connection(|conn| {
+            let mut statement = conn.prepare_cached(
+                "SELECT p.id, p.name, COUNT(t.id)
+                 FROM playlists p
+                 LEFT JOIN playlist_tracks pt ON pt.playlist_id = p.id
+                 LEFT JOIN tracks t ON t.id = pt.track_id AND t.is_visible = 1
+                 GROUP BY p.id
+                 ORDER BY p.created_at ASC, p.id ASC;",
+            )?;
+            let rows = statement.query_map([], |row| {
+                Ok(PlaylistRow {
+                    id: row.get(0)?,
+                    name: row.get(1)?,
+                    track_count: row.get::<_, i64>(2)?.max(0) as u64,
+                })
+            })?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        })
+    }
+
+    pub fn list_playlist_tracks(db: &Database, playlist_id: i64) -> LibraryResult<Vec<TrackRow>> {
+        db.readers.with_connection(|conn| {
+            let mut statement = conn.prepare_cached(
+                "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
+                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location
+                 FROM playlist_tracks pt
+                 JOIN tracks t ON t.id = pt.track_id AND t.is_visible = 1
+                 JOIN library_folders f ON t.folder_id = f.id
+                 LEFT JOIN albums al ON al.id = t.album_id
+                 WHERE pt.playlist_id = ?1
+                 ORDER BY pt.position ASC, pt.id ASC;",
+            )?;
+            let rows = statement.query_map([playlist_id], map_track_row)?;
+            Ok(rows.collect::<Result<Vec<_>, _>>()?)
+        })
+    }
+
+    pub fn create_playlist(db: &Database, name: &str) -> LibraryResult<i64> {
+        let name = validated_playlist_name(name)?;
+        let playlist_id = Arc::new(Mutex::new(None));
+        let result_id = Arc::clone(&playlist_id);
+        db.writer.execute(move |conn| {
+            let now = current_timestamp();
+            conn.execute(
+                "INSERT INTO playlists (name, created_at, updated_at) VALUES (?1, ?2, ?2);",
+                params![name, now],
+            )?;
+            *result_id.lock().map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))? = Some(conn.last_insert_rowid());
+            Ok(())
+        })?;
+        playlist_id
+            .lock()
+            .map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))?
+            .ok_or_else(|| crate::error::LibraryError::Internal("Playlist was not created".into()))
+    }
+
+    pub fn rename_playlist(db: &Database, playlist_id: i64, name: &str) -> LibraryResult<()> {
+        let name = validated_playlist_name(name)?;
+        db.writer.execute(move |conn| {
+            let changed = conn.execute(
+                "UPDATE playlists SET name = ?1, updated_at = ?2 WHERE id = ?3;",
+                params![name, current_timestamp(), playlist_id],
+            )?;
+            if changed == 0 {
+                return Err(crate::error::LibraryError::Internal("Playlist was not found".into()));
+            }
+            Ok(())
+        })
+    }
+
+    pub fn delete_playlist(db: &Database, playlist_id: i64) -> LibraryResult<()> {
+        db.writer.execute(move |conn| {
+            let changed = conn.execute("DELETE FROM playlists WHERE id = ?1;", [playlist_id])?;
+            if changed == 0 {
+                return Err(crate::error::LibraryError::Internal("Playlist was not found".into()));
+            }
+            Ok(())
+        })
+    }
+
+    pub fn add_track_to_playlist(db: &Database, playlist_id: i64, track_id: i64) -> LibraryResult<()> {
+        db.writer.execute(move |conn| {
+            let transaction = conn.transaction()?;
+            let playlist_exists: bool = transaction.query_row(
+                "SELECT EXISTS(SELECT 1 FROM playlists WHERE id = ?1);",
+                [playlist_id],
+                |row| row.get(0),
+            )?;
+            if !playlist_exists {
+                return Err(crate::error::LibraryError::Internal("Playlist was not found".into()));
+            }
+            let track_exists: bool = transaction.query_row(
+                "SELECT EXISTS(SELECT 1 FROM tracks WHERE id = ?1 AND is_visible = 1);",
+                [track_id],
+                |row| row.get(0),
+            )?;
+            if !track_exists {
+                return Err(crate::error::LibraryError::Internal("Track is not available in the library".into()));
+            }
+            let already_added: bool = transaction.query_row(
+                "SELECT EXISTS(SELECT 1 FROM playlist_tracks WHERE playlist_id = ?1 AND track_id = ?2);",
+                params![playlist_id, track_id],
+                |row| row.get(0),
+            )?;
+            if !already_added {
+                let position: i64 = transaction.query_row(
+                    "SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_tracks WHERE playlist_id = ?1;",
+                    [playlist_id],
+                    |row| row.get(0),
+                )?;
+                transaction.execute(
+                    "INSERT INTO playlist_tracks (playlist_id, track_id, position, added_at) VALUES (?1, ?2, ?3, ?4);",
+                    params![playlist_id, track_id, position, current_timestamp()],
+                )?;
+                transaction.execute("UPDATE playlists SET updated_at = ?1 WHERE id = ?2;", params![current_timestamp(), playlist_id])?;
+            }
+            transaction.commit()?;
+            Ok(())
+        })
+    }
+
+    pub fn remove_track_from_playlist(db: &Database, playlist_id: i64, track_id: i64) -> LibraryResult<()> {
+        db.writer.execute(move |conn| {
+            let transaction = conn.transaction()?;
+            transaction.execute(
+                "DELETE FROM playlist_tracks WHERE playlist_id = ?1 AND track_id = ?2;",
+                params![playlist_id, track_id],
+            )?;
+            transaction.execute("UPDATE playlists SET updated_at = ?1 WHERE id = ?2;", params![current_timestamp(), playlist_id])?;
+            transaction.commit()?;
+            Ok(())
+        })
+    }
+
     pub fn list_tracks(db: &Database, limit: usize, offset: usize) -> LibraryResult<Vec<TrackRow>> {
         db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare_cached(
@@ -208,4 +352,22 @@ impl Queries {
             Ok(out)
         })
     }
+}
+
+fn validated_playlist_name(name: &str) -> LibraryResult<String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err(crate::error::LibraryError::Internal("Playlist name cannot be empty".into()));
+    }
+    if name.chars().count() > 80 {
+        return Err(crate::error::LibraryError::Internal("Playlist name cannot exceed 80 characters".into()));
+    }
+    Ok(name.to_string())
+}
+
+fn current_timestamp() -> i64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs() as i64
 }

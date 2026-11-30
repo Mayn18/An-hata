@@ -23,6 +23,12 @@ export interface Folder {
   track_count: number;
 }
 
+export interface Playlist {
+  id: number;
+  name: string;
+  track_count: number;
+}
+
 export interface ScanSummary {
   scan_id: number;
   files_seen: number;

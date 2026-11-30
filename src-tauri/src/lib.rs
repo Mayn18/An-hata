@@ -11,7 +11,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anahata_library::{
-    AlbumRow, Database, FolderRow, Queries, ScanOptions, ScanSummary, Scanner, TrackRow,
+    AlbumRow, Database, FolderRow, PlaylistRow, Queries, ScanOptions, ScanSummary, Scanner, TrackRow,
 };
 use anahata_player::{
     PlaybackManager, PlayerCommand, PlayerEvent, PlayerObserver, PlayerState, QueueItem, RepeatMode,
@@ -106,6 +106,43 @@ fn library_list_albums(state: State<'_, AppState>, limit: usize, offset: usize) 
 #[tauri::command]
 fn library_list_folders(state: State<'_, AppState>) -> CmdResult<Vec<FolderRow>> {
     Queries::list_folders(&state.db).map_err(err)
+}
+
+#[tauri::command]
+fn library_list_playlists(state: State<'_, AppState>) -> CmdResult<Vec<PlaylistRow>> {
+    Queries::list_playlists(&state.db).map_err(err)
+}
+
+#[tauri::command]
+fn library_list_playlist_tracks(state: State<'_, AppState>, playlist_id: i64) -> CmdResult<Vec<TrackView>> {
+    Queries::list_playlist_tracks(&state.db, playlist_id)
+        .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
+        .map_err(err)
+}
+
+#[tauri::command]
+fn library_create_playlist(state: State<'_, AppState>, name: String) -> CmdResult<i64> {
+    Queries::create_playlist(&state.db, &name).map_err(err)
+}
+
+#[tauri::command]
+fn library_rename_playlist(state: State<'_, AppState>, playlist_id: i64, name: String) -> CmdResult<()> {
+    Queries::rename_playlist(&state.db, playlist_id, &name).map_err(err)
+}
+
+#[tauri::command]
+fn library_delete_playlist(state: State<'_, AppState>, playlist_id: i64) -> CmdResult<()> {
+    Queries::delete_playlist(&state.db, playlist_id).map_err(err)
+}
+
+#[tauri::command]
+fn library_add_track_to_playlist(state: State<'_, AppState>, playlist_id: i64, track_id: i64) -> CmdResult<()> {
+    Queries::add_track_to_playlist(&state.db, playlist_id, track_id).map_err(err)
+}
+
+#[tauri::command]
+fn library_remove_track_from_playlist(state: State<'_, AppState>, playlist_id: i64, track_id: i64) -> CmdResult<()> {
+    Queries::remove_track_from_playlist(&state.db, playlist_id, track_id).map_err(err)
 }
 
 /// Opens the native folder picker and registers the chosen folder. Returns `None` if cancelled.
@@ -353,6 +390,13 @@ pub fn run() {
             library_search_tracks,
             library_list_albums,
             library_list_folders,
+            library_list_playlists,
+            library_list_playlist_tracks,
+            library_create_playlist,
+            library_rename_playlist,
+            library_delete_playlist,
+            library_add_track_to_playlist,
+            library_remove_track_from_playlist,
             library_add_folder,
             library_scan_folder,
             library_cancel_scan,

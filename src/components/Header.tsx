@@ -14,6 +14,7 @@ export const Header: React.FC = () => {
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const folders = usePlayerStore((s) => s.folders);
   const isLoading = usePlayerStore((s) => s.isLoading);
+  const showLibraryTools = activeView === 'library' || activeView === 'albums';
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -28,7 +29,7 @@ export const Header: React.FC = () => {
   return (
     <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-8 py-3">
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        {activeView !== 'settings' && (
+        {showLibraryTools && (
           <label className="glass-subtle motion-control focus-within:ring-2 focus-within:ring-primary/50 relative mr-auto flex h-10 w-[min(34vw,25rem)] min-w-[12rem] items-center gap-2.5 rounded-lg px-3 text-secondary hover:border-white/15">
             {isLoading ? <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-primary" /> : <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />}
             <input
@@ -45,7 +46,7 @@ export const Header: React.FC = () => {
           </label>
         )}
 
-        {scanning && (
+        {showLibraryTools && scanning && (
           <span className="hidden whitespace-nowrap text-[11px] tabular-nums text-secondary sm:inline" role="status" aria-live="polite">
             {scanProgress && scanProgress.files_total > 0
               ? `Scanning · ${scanProgress.files_done.toLocaleString()} / ${scanProgress.files_total.toLocaleString()}`
@@ -53,7 +54,7 @@ export const Header: React.FC = () => {
           </span>
         )}
 
-        {scanning ? (
+        {showLibraryTools && (scanning ? (
           <button
             onClick={() => cancelScan()}
             aria-label="Cancel scan"
@@ -72,7 +73,7 @@ export const Header: React.FC = () => {
             <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
             <span className="hidden md:inline">Rescan</span>
           </button>
-        )}
+        ))}
 
         <button
           onClick={() => addFolder()}

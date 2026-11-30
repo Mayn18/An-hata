@@ -4,6 +4,7 @@ import type {
   Album,
   Folder,
   PlaybackPosition,
+  Playlist,
   PlayerState,
   RepeatMode,
   ScanProgress,
@@ -22,6 +23,16 @@ export const api = {
   searchTracks: (query: string, limit = 200) => invoke<Track[]>('library_search_tracks', { query, limit }),
   listAlbums: (limit = 200, offset = 0) => invoke<Album[]>('library_list_albums', { limit, offset }),
   listFolders: () => invoke<Folder[]>('library_list_folders'),
+  listPlaylists: () => invoke<Playlist[]>('library_list_playlists'),
+  listPlaylistTracks: (playlistId: number) => invoke<Track[]>('library_list_playlist_tracks', { playlistId }),
+  createPlaylist: (name: string) => invoke<number>('library_create_playlist', { name }),
+  renamePlaylist: (playlistId: number, name: string) =>
+    invoke<void>('library_rename_playlist', { playlistId, name }),
+  deletePlaylist: (playlistId: number) => invoke<void>('library_delete_playlist', { playlistId }),
+  addTrackToPlaylist: (playlistId: number, trackId: number) =>
+    invoke<void>('library_add_track_to_playlist', { playlistId, trackId }),
+  removeTrackFromPlaylist: (playlistId: number, trackId: number) =>
+    invoke<void>('library_remove_track_from_playlist', { playlistId, trackId }),
   /** Opens the native folder picker; resolves to null if the user cancels. */
   addFolder: () => invoke<Folder | null>('library_add_folder'),
   scanFolder: (folderId: number) => invoke<ScanSummary>('library_scan_folder', { folderId }),

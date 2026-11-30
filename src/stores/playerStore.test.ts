@@ -10,6 +10,8 @@ import { Header } from '../components/Header';
 import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
 import { QueueDrawer } from '../components/QueueDrawer';
+import { PlaylistView } from '../components/PlaylistView';
+import { AddTrackToPlaylistDialog } from '../components/AddTrackToPlaylistDialog';
 import { api } from '../services/api';
 import { updateWithViewTransition } from '../services/viewTransition';
 import type { ScanSummary, Track } from '../types';
@@ -22,6 +24,14 @@ vi.mock('../services/api', () => ({
     searchTracks: vi.fn(),
     listAlbums: vi.fn(),
     listFolders: vi.fn(),
+    listPlaylists: vi.fn(),
+    listPlaylistTracks: vi.fn(),
+    createPlaylist: vi.fn(),
+    renamePlaylist: vi.fn(),
+    deletePlaylist: vi.fn(),
+    addTrackToPlaylist: vi.fn(),
+    removeTrackFromPlaylist: vi.fn(),
+    playTracks: vi.fn(),
     addToQueue: vi.fn(),
     playNext: vi.fn(),
     reorderQueue: vi.fn(),
@@ -65,6 +75,11 @@ describe('player store regressions', () => {
       tracks: [],
       totalTracks: 0,
       folders: [],
+      playlists: [],
+      selectedPlaylistId: null,
+      playlistTracks: [],
+      playlistTracksLoading: false,
+      activeView: 'library',
       searchQuery: '',
       isLoading: false,
       up_next: [],
@@ -79,6 +94,8 @@ describe('player store regressions', () => {
     vi.mocked(api.searchTracks).mockResolvedValue([]);
     vi.mocked(api.listAlbums).mockResolvedValue([]);
     vi.mocked(api.listFolders).mockResolvedValue([]);
+    vi.mocked(api.listPlaylists).mockResolvedValue([]);
+    vi.mocked(api.listPlaylistTracks).mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -171,6 +188,83 @@ describe('player store regressions', () => {
     expect(usePlayerStore.getState().up_next).toEqual([]);
   });
 
+  it('creates a playlist, loads its tracks, and plays it through the existing queue', async () => {
+    const playlistTracks = [track(17, 'First'), track(29, 'Second')];
+    vi.mocked(api.createPlaylist).mockResolvedValue(8);
+    vi.mocked(api.listPlaylists).mockResolvedValue([{ id: 8, name: 'Road songs', track_count: 2 }]);
+    vi.mocked(api.listPlaylistTracks).mockResolvedValue(playlistTracks);
+    vi.mocked(api.playTracks).mockResolvedValue();
+
+    const playlistId = await usePlayerStore.getState().createPlaylist('Road songs');
+    expect(playlistId).toBe(8);
+    expect(usePlayerStore.getState().playlists[0].name).toBe('Road songs');
+
+    usePlayerStore.getState().openPlaylist(playlistId!);
+    await usePlayerStore.getState().loadPlaylistTracks(playlistId!);
+    await usePlayerStore.getState().playPlaylist(playlistId!);
+
+    expect(api.listPlaylistTracks).toHaveBeenCalledWith(8);
+    expect(api.playTracks).toHaveBeenCalledWith([17, 29], 17);
+    expect(usePlayerStore.getState().playlistTracks).toEqual(playlistTracks);
+  });
+
+  it('adds and removes playlist membership using playlist and library track ids', async () => {
+    vi.mocked(api.addTrackToPlaylist).mockResolvedValue();
+    vi.mocked(api.removeTrackFromPlaylist).mockResolvedValue();
+
+    expect(await usePlayerStore.getState().addTrackToPlaylist(5, 42)).toBe(true);
+    await usePlayerStore.getState().removeTrackFromPlaylist(5, 42);
+
+    expect(api.addTrackToPlaylist).toHaveBeenCalledWith(5, 42);
+    expect(api.removeTrackFromPlaylist).toHaveBeenCalledWith(5, 42);
+  });
+
+  it('lets the Songs view add a track to a selected playlist', async () => {
+    const onAdd = vi.fn().mockResolvedValue(true);
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(AddTrackToPlaylistDialog, {
+      track: track(42, 'Queue target'),
+      playlists: [{ id: 5, name: 'Road songs', track_count: 0 }],
+      onAdd,
+      onClose: vi.fn(),
+    })));
+
+    await act(async () => {
+      Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+        .find((button) => button.textContent?.includes('Road songs'))
+        ?.click();
+    });
+
+    expect(onAdd).toHaveBeenCalledWith(5, 42);
+    await act(async () => root.unmount());
+  });
+
+  it('removes a song from the selected playlist and reloads backend membership', async () => {
+    const playlistTrack = track(42, 'Playlist song');
+    usePlayerStore.setState({
+      activeView: 'playlist',
+      selectedPlaylistId: 5,
+      playlists: [{ id: 5, name: 'Road songs', track_count: 1 }],
+    });
+    vi.mocked(api.listPlaylistTracks).mockResolvedValueOnce([playlistTrack]).mockResolvedValueOnce([]);
+    vi.mocked(api.listPlaylists).mockResolvedValue([{ id: 5, name: 'Road songs', track_count: 0 }]);
+    vi.mocked(api.removeTrackFromPlaylist).mockResolvedValue();
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(PlaylistView, { playlistId: 5 })));
+    expect(container.textContent).toContain('Playlist song');
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Remove Playlist song from playlist"]')?.click();
+    });
+
+    expect(api.removeTrackFromPlaylist).toHaveBeenCalledWith(5, 42);
+    expect(container.textContent).not.toContain('Playlist song');
+    await act(async () => root.unmount());
+  });
+
   it('uses accessible move controls to request backend ordering by queue-item id', async () => {
     const queued = [
       { id: 21, track_id: 4, title: 'First', artist: 'June' },
@@ -238,14 +332,15 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
-  it('does not expose incomplete Albums or Playlists screens', async () => {
+  it('shows playlist navigation without exposing an incomplete playlists placeholder', async () => {
     const container = document.createElement('div');
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(Sidebar)));
 
     expect(container.textContent).toContain('Songs');
     expect(container.textContent).toContain('Settings');
-    expect(container.textContent).not.toContain('Playlists');
+    expect(container.textContent).toContain('Playlists');
+    expect(container.textContent).not.toContain('Playlists are not built yet');
     await act(async () => root.unmount());
   });
 
