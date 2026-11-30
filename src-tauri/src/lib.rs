@@ -14,7 +14,7 @@ use anahata_library::{
     AlbumRow, Database, FolderRow, Queries, ScanOptions, ScanSummary, Scanner, TrackRow,
 };
 use anahata_player::{
-    PlaybackManager, PlayerCommand, PlayerEvent, PlayerObserver, PlayerState, RepeatMode,
+    PlaybackManager, PlayerCommand, PlayerEvent, PlayerObserver, PlayerState, QueueItem, RepeatMode,
 };
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -185,6 +185,43 @@ fn player_play_tracks(state: State<'_, AppState>, track_ids: Vec<i64>, start_tra
         .send(PlayerCommand::LoadQueue { items, start_index })
 }
 
+fn queue_item_for_track(state: &AppState, track_id: i64) -> CmdResult<QueueItem> {
+    let row = Queries::tracks_by_ids(&state.db, &[track_id])
+        .map_err(err)?
+        .into_iter()
+        .next()
+        .ok_or_else(|| format!("Track {track_id} is not available in the library"))?;
+    let (mut items, _) = queue_from_rows(vec![row], None);
+    Ok(items.remove(0))
+}
+
+#[tauri::command]
+fn player_add_to_queue(state: State<'_, AppState>, track_id: i64) -> CmdResult<()> {
+    let item = queue_item_for_track(&state, track_id)?;
+    state.player.send(PlayerCommand::Enqueue(item))
+}
+
+#[tauri::command]
+fn player_play_next(state: State<'_, AppState>, track_id: i64) -> CmdResult<()> {
+    let item = queue_item_for_track(&state, track_id)?;
+    state.player.send(PlayerCommand::PlayNext(item))
+}
+
+#[tauri::command]
+fn player_reorder_queue(
+    state: State<'_, AppState>,
+    queue_item_ids: Vec<u64>,
+    expected_revision: u64,
+) -> CmdResult<()> {
+    if queue_item_ids.len() > 10_000 {
+        return Err("Too many queue items requested".to_string());
+    }
+    state.player.send(PlayerCommand::ReorderUpcoming {
+        item_ids: queue_item_ids,
+        expected_revision,
+    })
+}
+
 #[tauri::command]
 fn player_play(state: State<'_, AppState>) -> CmdResult<()> {
     state.player.send(PlayerCommand::Play)
@@ -320,6 +357,9 @@ pub fn run() {
             library_scan_folder,
             library_cancel_scan,
             player_play_tracks,
+            player_add_to_queue,
+            player_play_next,
+            player_reorder_queue,
             player_play,
             player_pause,
             player_toggle,

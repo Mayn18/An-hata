@@ -30,6 +30,13 @@ export const api = {
   // Player (tracks are always referred to by library id, never by path)
   playTracks: (trackIds: number[], startTrackId: number | null) =>
     invoke<void>('player_play_tracks', { trackIds, startTrackId }),
+  addToQueue: (trackId: number) => invoke<void>('player_add_to_queue', { trackId }),
+  playNext: (trackId: number) => invoke<void>('player_play_next', { trackId }),
+  reorderQueue: (queueItemIds: number[], expectedRevision: number) =>
+    invoke<void>('player_reorder_queue', { queueItemIds, expectedRevision }),
+  playQueueItem: (queueItemId: number) => invoke<void>('player_play_item', { queueItemId }),
+  removeQueueItem: (queueItemId: number) => invoke<void>('player_remove_queue_item', { queueItemId }),
+  clearQueue: () => invoke<void>('player_clear_queue'),
   toggle: () => invoke<void>('player_toggle'),
   next: () => invoke<void>('player_next'),
   previous: () => invoke<void>('player_previous'),

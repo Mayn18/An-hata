@@ -107,6 +107,14 @@
     backdrop-filter: blur(20px) saturate(115%);
   }
 
+  .queue-popover {
+    background: rgb(var(--glass-fill) / 0.94);
+    border: 1px solid rgb(var(--glass-edge) / 0.12);
+    box-shadow: 0 16px 38px rgb(0 0 0 / 0.24), inset 0 1px rgb(255 255 255 / 0.1);
+    backdrop-filter: blur(20px) saturate(115%);
+    animation: feedback-enter var(--motion-control) var(--ease-standard) both;
+  }
+
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/70 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }

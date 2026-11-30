@@ -176,3 +176,65 @@ fn test_step_forward_never_wraps() {
     assert!(q.step_forward().is_none());
     assert_eq!(q.current_item().unwrap().title, "B", "failed step must not move");
 }
+
+#[test]
+fn enqueue_appends_and_assigns_stable_queue_ids() {
+    let mut q = Queue::new();
+    let first_id = q.enqueue(make_item(0, "A"));
+    let second_id = q.enqueue(make_item(0, "B"));
+
+    assert_ne!(first_id, second_id);
+    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["A", "B"]);
+}
+
+#[test]
+fn play_next_inserts_after_current_without_reordering_other_tracks() {
+    let mut q = Queue::new();
+    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(0));
+
+    q.play_next(make_item(0, "X"));
+
+    assert_eq!(q.current_item().unwrap().title, "A");
+    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["X", "B", "C"]);
+}
+
+#[test]
+fn reorder_upcoming_requires_current_revision_and_exact_ids() {
+    let mut q = Queue::new();
+    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(0));
+    let ids: Vec<u64> = q.upcoming_items().iter().map(|item| item.id).rev().collect();
+    let revision = q.revision();
+
+    q.reorder_upcoming(&ids, revision).unwrap();
+    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["C", "B"]);
+    assert!(q.reorder_upcoming(&ids, revision).is_err(), "stale revisions must not mutate the queue");
+    assert!(q.reorder_upcoming(&[ids[0]], q.revision()).is_err(), "partial reorder must be rejected");
+}
+
+#[test]
+fn clear_upcoming_retains_current_and_history_but_exhausted_clear_removes_all() {
+    let mut q = Queue::new();
+    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(1));
+
+    assert_eq!(q.clear_upcoming(), 1);
+    assert_eq!(q.current_item().unwrap().title, "B");
+    assert!(q.upcoming_items().is_empty());
+    assert_eq!(q.len(), 2, "previous history is retained");
+
+    q.next();
+    assert!(q.is_exhausted());
+    assert_eq!(q.clear_upcoming(), 2);
+    assert!(q.is_empty());
+    assert!(q.upcoming_items().is_empty());
+}
+
+#[test]
+fn enqueue_after_exhaustion_does_not_resurface_played_tracks() {
+    let mut q = Queue::new();
+    q.load(vec![make_item(1, "A")], Some(0));
+    assert!(q.next().is_none());
+
+    q.enqueue(make_item(0, "B"));
+
+    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["B"]);
+}

@@ -78,6 +78,7 @@ impl<B: AudioBackend> Player<B> {
             queue_revision: self.queue.revision(),
             current_queue_index: self.queue.current_queue_index(),
             current_item: self.queue.current_item().cloned(),
+            up_next: self.queue.upcoming_items(),
             position: self.position(),
             volume: self.volume,
             shuffle: self.queue.is_shuffle(),
@@ -110,7 +111,7 @@ impl<B: AudioBackend> Player<B> {
 
     fn refresh_snapshot(&self) {
         if let Ok(mut snapshot) = self.snapshot.lock() {
-            *snapshot = self.state();
+            snapshot.position = self.position();
         }
     }
 
@@ -206,6 +207,8 @@ impl<B: AudioBackend> Player<B> {
     fn restore_current(&mut self, id: Option<u64>) {
         if let Some(id) = id {
             self.queue.play_item(id);
+        } else {
+            self.queue.clear_current();
         }
     }
 
@@ -234,6 +237,12 @@ impl<B: AudioBackend> Player<B> {
                         }
                     }
                 } else {
+                    if self.queue.current_item().is_none()
+                        && !self.queue.is_exhausted()
+                        && self.queue.skip_next().is_none()
+                    {
+                        return;
+                    }
                     self.start_or_fail();
                 }
             }
@@ -317,10 +326,42 @@ impl<B: AudioBackend> Player<B> {
                     self.finish_queue();
                 }
             }
+            PlayerCommand::Enqueue(item) => {
+                self.queue.enqueue(item);
+                self.notify(PlayerEvent::QueueChanged {
+                    revision: self.queue.revision(),
+                    length: self.queue.len(),
+                });
+                self.emit_state();
+            }
+            PlayerCommand::PlayNext(item) => {
+                self.queue.play_next(item);
+                self.notify(PlayerEvent::QueueChanged {
+                    revision: self.queue.revision(),
+                    length: self.queue.len(),
+                });
+                self.emit_state();
+            }
+            PlayerCommand::ReorderUpcoming { item_ids, expected_revision } => {
+                match self.queue.reorder_upcoming(&item_ids, expected_revision) {
+                    Ok(()) => {
+                        self.notify(PlayerEvent::QueueChanged {
+                            revision: self.queue.revision(),
+                            length: self.queue.len(),
+                        });
+                        self.emit_state();
+                    }
+                    Err(message) => self.report_control_error(message),
+                }
+            }
             PlayerCommand::ClearQueue => {
-                self.queue.clear();
-                self.notify(PlayerEvent::QueueChanged { revision: self.queue.revision(), length: 0 });
-                self.finish_queue();
+                if self.queue.clear_upcoming() > 0 {
+                    self.notify(PlayerEvent::QueueChanged {
+                        revision: self.queue.revision(),
+                        length: self.queue.len(),
+                    });
+                    self.emit_state();
+                }
             }
             PlayerCommand::RemoveQueueItem(id) => {
                 let outcome = self.queue.remove_item(id);

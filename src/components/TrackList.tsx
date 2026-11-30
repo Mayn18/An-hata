@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock3, Disc3, ListMusic, Play, SearchX } from 'lucide-react';
+import { ArrowUp, Clock3, Disc3, ListMusic, Play, Plus, SearchX } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
 
@@ -21,6 +21,8 @@ export const TrackList: React.FC = () => {
   const addFolder = usePlayerStore((s) => s.addFolder);
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const loadMoreTracks = usePlayerStore((s) => s.loadMoreTracks);
+  const addToQueue = usePlayerStore((s) => s.addToQueue);
+  const playNext = usePlayerStore((s) => s.playNext);
 
   const searching = Boolean(searchQuery.trim());
 
@@ -78,7 +80,7 @@ export const TrackList: React.FC = () => {
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-[13px]">
+            <table className="w-full min-w-[700px] border-separate border-spacing-0 text-left text-[13px]">
               <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
                 <tr>
                   <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
@@ -88,15 +90,16 @@ export const TrackList: React.FC = () => {
                   <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
                     <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
                   </th>
+                  <th scope="col" aria-label="Queue actions" className="w-20 border-b border-border/15" />
                 </tr>
               </thead>
               <tbody>
                 {tracks.length === 0 && isLoading && (
                   <tr>
-                    <td colSpan={5} role="status" aria-label="Loading tracks" className="py-4">
+                    <td colSpan={6} role="status" aria-label="Loading tracks" className="py-4">
                       <div className="space-y-1">
                         {Array.from({ length: 6 }, (_, index) => (
-                          <div key={index} className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem] items-center gap-3 border-b border-border/10 px-3 py-3">
+                          <div key={index} className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 border-b border-border/10 px-3 py-3">
                             <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
                             <span className="skeleton-block h-3 w-3/5 rounded-sm" />
                             <span className="skeleton-block h-3 w-2/3 rounded-sm" />
@@ -147,13 +150,37 @@ export const TrackList: React.FC = () => {
                       <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-secondary/75">
                         {formatDuration(track.duration_ms)}
                       </td>
+                      <td className="border-b border-border/10 px-2 py-1">
+                        <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => void playNext(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Play ${track.title} next`}
+                            title="Play next"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void addToQueue(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Add ${track.title} to queue`}
+                            title="Add to queue"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })}
                 {isLoading && tracks.length > 0 && (
                   <tr>
-                    <td colSpan={5} role="status" aria-label="Loading more tracks" className="py-2">
-                      <div className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem] items-center gap-3 px-3 py-2">
+                    <td colSpan={6} role="status" aria-label="Loading more tracks" className="py-2">
+                      <div className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 px-3 py-2">
                         <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
                         <span className="skeleton-block h-3 w-3/5 rounded-sm" />
                         <span className="skeleton-block h-3 w-2/3 rounded-sm" />

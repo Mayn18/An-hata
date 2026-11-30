@@ -24,6 +24,7 @@ interface PlayerStore extends PlayerState {
   isLoading: boolean;
   activeView: View;
   backendAvailable: boolean;
+  queueLoaded: boolean;
   scanning: boolean;
   scanProgress: ScanProgress | null;
   lastScan: ScanSummary | null;
@@ -40,6 +41,12 @@ interface PlayerStore extends PlayerState {
   dismissError: () => void;
   playTrack: (track: Track) => void;
   togglePlay: () => void;
+  addToQueue: (track: Track) => Promise<void>;
+  playNext: (track: Track) => Promise<void>;
+  playQueueItem: (queueItemId: number) => Promise<void>;
+  removeQueueItem: (queueItemId: number) => Promise<void>;
+  clearQueue: () => Promise<void>;
+  reorderQueue: (queueItemIds: number[], expectedRevision: number) => Promise<void>;
   nextTrack: () => void;
   prevTrack: () => void;
   seek: (ms: number) => void;
@@ -53,6 +60,7 @@ const idleState: PlayerState = {
   queue_revision: 0,
   current_queue_index: null,
   current_item: null,
+  up_next: [],
   position: { position_ms: 0, duration_ms: null, playing: false },
   volume: 0.8,
   shuffle: false,
@@ -81,6 +89,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     isLoading: false,
     activeView: 'library',
     backendAvailable: false,
+    queueLoaded: false,
     scanning: false,
     scanProgress: null,
     lastScan: null,
@@ -106,8 +115,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
 
       try {
         const [state, folders] = await Promise.all([api.getPlayerState(), api.listFolders()]);
-        set({ ...state, folders, positionAnchorAt: Date.now() });
+        set({ ...state, folders, positionAnchorAt: Date.now(), queueLoaded: true });
       } catch (e) {
+        set({ queueLoaded: true });
         report(e);
       }
       await get().fetchTracks();
@@ -200,12 +210,60 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     },
 
     togglePlay: () => {
-      const { current_item, tracks } = get();
-      if (!current_item && tracks.length > 0) {
+      const { current_item, tracks, up_next } = get();
+      if (!current_item && up_next.length === 0 && tracks.length > 0) {
         get().playTrack(tracks[0]);
         return;
       }
       run(api.toggle());
+    },
+
+    addToQueue: async (track) => {
+      try {
+        await api.addToQueue(track.id);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    playNext: async (track) => {
+      try {
+        await api.playNext(track.id);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    playQueueItem: async (queueItemId) => {
+      try {
+        await api.playQueueItem(queueItemId);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    removeQueueItem: async (queueItemId) => {
+      try {
+        await api.removeQueueItem(queueItemId);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    clearQueue: async () => {
+      try {
+        await api.clearQueue();
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    reorderQueue: async (queueItemIds, expectedRevision) => {
+      try {
+        await api.reorderQueue(queueItemIds, expectedRevision);
+      } catch (e) {
+        report(e);
+      }
     },
 
     nextTrack: () => run(api.next()),

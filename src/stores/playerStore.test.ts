@@ -9,6 +9,7 @@ import { AlbumGrid } from '../components/AlbumGrid';
 import { Header } from '../components/Header';
 import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
+import { QueueDrawer } from '../components/QueueDrawer';
 import { api } from '../services/api';
 import { updateWithViewTransition } from '../services/viewTransition';
 import type { ScanSummary, Track } from '../types';
@@ -21,6 +22,12 @@ vi.mock('../services/api', () => ({
     searchTracks: vi.fn(),
     listAlbums: vi.fn(),
     listFolders: vi.fn(),
+    addToQueue: vi.fn(),
+    playNext: vi.fn(),
+    reorderQueue: vi.fn(),
+    playQueueItem: vi.fn(),
+    removeQueueItem: vi.fn(),
+    clearQueue: vi.fn(),
     scanFolder: vi.fn(),
     seek: vi.fn(),
   },
@@ -60,6 +67,9 @@ describe('player store regressions', () => {
       folders: [],
       searchQuery: '',
       isLoading: false,
+      up_next: [],
+      queue_revision: 0,
+      queueLoaded: false,
       scanning: false,
       lastScan: null,
       errorMessage: null,
@@ -142,6 +152,62 @@ describe('player store regressions', () => {
     expect(usePlayerStore.getState().tracks).toHaveLength(201);
     const loadedTracks = usePlayerStore.getState().tracks;
     expect(loadedTracks[loadedTracks.length - 1]).toEqual(nextTrack);
+  });
+
+  it('sends library ids and the backend queue revision for queue operations', async () => {
+    const selectedTrack = track(42, 'Queue target');
+    usePlayerStore.setState({ queue_revision: 17 });
+    vi.mocked(api.addToQueue).mockResolvedValue();
+    vi.mocked(api.playNext).mockResolvedValue();
+    vi.mocked(api.reorderQueue).mockResolvedValue();
+
+    await usePlayerStore.getState().addToQueue(selectedTrack);
+    await usePlayerStore.getState().playNext(selectedTrack);
+    await usePlayerStore.getState().reorderQueue([4, 8], 17);
+
+    expect(api.addToQueue).toHaveBeenCalledWith(42);
+    expect(api.playNext).toHaveBeenCalledWith(42);
+    expect(api.reorderQueue).toHaveBeenCalledWith([4, 8], 17);
+    expect(usePlayerStore.getState().up_next).toEqual([]);
+  });
+
+  it('uses accessible move controls to request backend ordering by queue-item id', async () => {
+    const queued = [
+      { id: 21, track_id: 4, title: 'First', artist: 'June' },
+      { id: 34, track_id: 8, title: 'Second', artist: 'Milo' },
+    ];
+    usePlayerStore.setState({ up_next: queued, queue_revision: 6, queueLoaded: true });
+    vi.mocked(api.reorderQueue).mockResolvedValue();
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(QueueDrawer, { id: 'queue-panel', onClose: vi.fn() })));
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Move Second up"]')?.click();
+    });
+
+    expect(api.reorderQueue).toHaveBeenCalledWith([34, 21], 6);
+    expect(usePlayerStore.getState().up_next).toEqual(queued);
+    await act(async () => root.unmount());
+  });
+
+  it('removes a queue occurrence by its stable queue-item id', async () => {
+    usePlayerStore.setState({
+      up_next: [{ id: 55, track_id: 4, title: 'Queued song', artist: 'June' }],
+      queueLoaded: true,
+    });
+    vi.mocked(api.removeQueueItem).mockResolvedValue();
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(QueueDrawer, { id: 'queue-panel', onClose: vi.fn() })));
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label="Remove Queued song from queue"]')?.click();
+    });
+
+    expect(api.removeQueueItem).toHaveBeenCalledWith(55);
+    expect(usePlayerStore.getState().up_next).toHaveLength(1);
+    await act(async () => root.unmount());
   });
 
   it('disables the scrubber when duration is unknown', async () => {

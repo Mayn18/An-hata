@@ -13,6 +13,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { interpolatedPositionMs, usePlayerStore } from '../stores/playerStore';
+import { QueueDrawer } from './QueueDrawer';
 
 export const PlayerBar: React.FC = () => {
   const currentItem = usePlayerStore((s) => s.current_item);
@@ -25,6 +26,8 @@ export const PlayerBar: React.FC = () => {
   const volume = usePlayerStore((s) => s.volume);
   const shuffle = usePlayerStore((s) => s.shuffle);
   const repeat = usePlayerStore((s) => s.repeat);
+  const upNext = usePlayerStore((s) => s.up_next);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const togglePlay = usePlayerStore((s) => s.togglePlay);
   const nextTrack = usePlayerStore((s) => s.nextTrack);
   const prevTrack = usePlayerStore((s) => s.prevTrack);
@@ -32,10 +35,12 @@ export const PlayerBar: React.FC = () => {
   const setVolume = usePlayerStore((s) => s.setVolume);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
   const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
+  const [queueOpen, setQueueOpen] = useState(false);
+  const queueButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const isPlaying = status === 'Playing';
   const hasTrack = currentItem !== null;
-  const canPlay = hasTrack || tracks.length > 0;
+  const canPlay = hasTrack || tracks.length > 0 || upNext.length > 0;
   const duration = position.duration_ms;
   const [scrubPercent, setScrubPercent] = useState<number | null>(null);
   const [, forceTick] = useState(0);
@@ -45,6 +50,23 @@ export const PlayerBar: React.FC = () => {
     const timer = setInterval(() => forceTick((n) => n + 1), 250);
     return () => clearInterval(timer);
   }, [isPlaying]);
+
+  useEffect(() => {
+    if (!queueOpen) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setQueueOpen(false);
+        queueButtonRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [queueOpen]);
+
+  const closeQueue = () => {
+    setQueueOpen(false);
+    queueButtonRef.current?.focus();
+  };
 
   const positionMs = interpolatedPositionMs({ position, status, positionAnchorAt });
   const progressPercent = scrubPercent ?? (duration ? Math.min(100, (positionMs / duration) * 100) : 0);
@@ -134,6 +156,19 @@ export const PlayerBar: React.FC = () => {
       </div>
 
       <div className="flex min-w-0 items-center justify-end gap-2">
+        <button
+          ref={queueButtonRef}
+          type="button"
+          onClick={() => setQueueOpen((open) => !open)}
+          aria-label={`Up Next, ${upNext.length} ${upNext.length === 1 ? 'track' : 'tracks'}`}
+          aria-expanded={queueOpen}
+          aria-controls="queue-panel"
+          disabled={!backendAvailable}
+          className="focus-ring motion-control flex h-9 items-center gap-2 rounded-full px-2 text-secondary hover:bg-white/[0.07] hover:text-ink disabled:opacity-40"
+        >
+          <ListMusic className="h-4 w-4" />
+          <span className="min-w-4 text-[11px] tabular-nums">{upNext.length}</span>
+        </button>
         {currentItem && (
           <div className="hidden min-w-0 max-w-[42%] items-center gap-1.5 border-r border-white/10 pr-3 lg:flex" title="Queue position">
             <ListMusic className="h-3.5 w-3.5 shrink-0 text-secondary/65" />
@@ -162,6 +197,7 @@ export const PlayerBar: React.FC = () => {
           className="focus-ring player-range h-1 w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
         />
       </div>
+      {queueOpen && <QueueDrawer id="queue-panel" onClose={closeQueue} />}
     </footer>
   );
 };

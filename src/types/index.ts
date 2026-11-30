@@ -67,6 +67,7 @@ export interface PlayerState {
   queue_revision: number;
   current_queue_index: number | null;
   current_item: QueueItem | null;
+  up_next: QueueItem[];
   position: PlaybackPosition;
   volume: number;
   shuffle: boolean;

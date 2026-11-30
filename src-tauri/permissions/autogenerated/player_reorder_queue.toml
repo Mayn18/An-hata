@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-player-reorder-queue"
+description = "Enables the player_reorder_queue command without any pre-configured scope."
+commands.allow = ["player_reorder_queue"]
+
+[[permission]]
+identifier = "deny-player-reorder-queue"
+description = "Denies the player_reorder_queue command without any pre-configured scope."
+commands.deny = ["player_reorder_queue"]
