@@ -10,7 +10,7 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'settings';
+export type View = 'library' | 'albums' | 'settings';
 
 const PAGE = 200;
 
@@ -31,6 +31,7 @@ interface PlayerStore extends PlayerState {
 
   init: () => Promise<() => void>;
   fetchTracks: () => Promise<void>;
+  loadMoreTracks: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   setActiveView: (view: View) => void;
   addFolder: () => Promise<void>;
@@ -124,6 +125,26 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
           api.listFolders(),
         ]);
         if (seq === requestSeq) set({ tracks, totalTracks, folders, isLoading: false });
+      } catch (e) {
+        if (seq === requestSeq) {
+          set({ isLoading: false });
+          report(e);
+        }
+      }
+    },
+
+    loadMoreTracks: async () => {
+      if (get().isLoading || get().searchQuery.trim() || get().tracks.length >= get().totalTracks) return;
+      const seq = requestSeq;
+      const offset = get().tracks.length;
+      set({ isLoading: true });
+      try {
+        const tracks = await api.listTracks(PAGE, offset);
+        if (seq === requestSeq && !get().searchQuery.trim() && get().tracks.length === offset) {
+          set((state) => ({ tracks: [...state.tracks, ...tracks], isLoading: false }));
+        } else if (seq === requestSeq) {
+          set({ isLoading: false });
+        }
       } catch (e) {
         if (seq === requestSeq) {
           set({ isLoading: false });

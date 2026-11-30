@@ -5,6 +5,9 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PlayerBar } from '../components/PlayerBar';
+import { AlbumGrid } from '../components/AlbumGrid';
+import { Header } from '../components/Header';
+import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
 import { api } from '../services/api';
 import type { ScanSummary, Track } from '../types';
@@ -15,6 +18,7 @@ vi.mock('../services/api', () => ({
     listTracks: vi.fn(),
     countTracks: vi.fn(),
     searchTracks: vi.fn(),
+    listAlbums: vi.fn(),
     listFolders: vi.fn(),
     scanFolder: vi.fn(),
     seek: vi.fn(),
@@ -62,6 +66,7 @@ describe('player store regressions', () => {
     vi.mocked(api.listTracks).mockResolvedValue([]);
     vi.mocked(api.countTracks).mockResolvedValue(0);
     vi.mocked(api.searchTracks).mockResolvedValue([]);
+    vi.mocked(api.listAlbums).mockResolvedValue([]);
     vi.mocked(api.listFolders).mockResolvedValue([]);
   });
 
@@ -124,6 +129,20 @@ describe('player store regressions', () => {
     expect(usePlayerStore.getState().isLoading).toBe(false);
   });
 
+  it('loads the next library page without replacing tracks already shown', async () => {
+    const firstPage = Array.from({ length: 200 }, (_, index) => track(index + 1, `Track ${index + 1}`));
+    const nextTrack = track(201, 'Track 201');
+    usePlayerStore.setState({ tracks: firstPage, totalTracks: 250, isLoading: false, searchQuery: '' });
+    vi.mocked(api.listTracks).mockResolvedValue([nextTrack]);
+
+    await usePlayerStore.getState().loadMoreTracks();
+
+    expect(api.listTracks).toHaveBeenCalledWith(200, 200);
+    expect(usePlayerStore.getState().tracks).toHaveLength(201);
+    const loadedTracks = usePlayerStore.getState().tracks;
+    expect(loadedTracks[loadedTracks.length - 1]).toEqual(nextTrack);
+  });
+
   it('disables the scrubber when duration is unknown', async () => {
     usePlayerStore.setState({
       position: { position_ms: 500, duration_ms: null, playing: true },
@@ -157,10 +176,56 @@ describe('player store regressions', () => {
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(Sidebar)));
 
-    expect(container.textContent).toContain('All Songs');
+    expect(container.textContent).toContain('Songs');
     expect(container.textContent).toContain('Settings');
-    expect(container.textContent).not.toContain('Albums');
     expect(container.textContent).not.toContain('Playlists');
+    await act(async () => root.unmount());
+  });
+
+  it('opens album results in the searchable song library', async () => {
+    vi.mocked(api.listAlbums).mockResolvedValue([
+      { id: 8, title: 'Quiet Hours', artist: 'June', track_count: 7, year: 2024 },
+    ]);
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(AlbumGrid)));
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('[aria-label^="Browse Quiet Hours"]')?.click();
+    });
+
+    expect(usePlayerStore.getState().activeView).toBe('library');
+    expect(usePlayerStore.getState().searchQuery).toBe('Quiet Hours');
+    expect(api.searchTracks).toHaveBeenCalledWith('Quiet Hours', 200);
+    await act(async () => root.unmount());
+  });
+
+  it('focuses library search with Ctrl/Command+K', async () => {
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(Header)));
+
+    const search = container.querySelector<HTMLInputElement>('[aria-label="Search tracks"]');
+    const focus = vi.spyOn(search!, 'focus');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+
+    expect(focus).toHaveBeenCalledOnce();
+    await act(async () => root.unmount());
+    container.remove();
+  });
+
+  it('lets the user switch to the light appearance', async () => {
+    const onThemeChange = vi.fn();
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'dark', onThemeChange })));
+
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>('button[aria-pressed="false"]')?.click();
+    });
+
+    expect(onThemeChange).toHaveBeenCalledWith('light');
     await act(async () => root.unmount());
   });
 

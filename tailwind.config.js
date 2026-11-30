@@ -7,12 +7,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0e1117',
-        surface: '#161b22',
-        surfaceHover: '#1f242c',
-        primary: '#38bdf8',
-        secondary: '#94a3b8',
-        border: '#30363d',
+        background: 'rgb(var(--color-background) / <alpha-value>)',
+        surface: 'rgb(var(--color-surface) / <alpha-value>)',
+        surfaceHover: 'rgb(var(--color-surface-hover) / <alpha-value>)',
+        primary: 'rgb(var(--color-primary) / <alpha-value>)',
+        secondary: 'rgb(var(--color-secondary) / <alpha-value>)',
+        border: 'rgb(var(--color-border) / <alpha-value>)',
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
       }
     },
   },
