@@ -2,6 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --motion-fast: 120ms;
+  --motion-control: 160ms;
+  --motion-view: 190ms;
+  --ease-standard: cubic-bezier(0.22, 0.68, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
 :root,
 [data-theme="obsidian"] {
   color-scheme: dark;
@@ -104,6 +112,141 @@
   }
 }
 
+.motion-control {
+  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
+  transition-duration: var(--motion-control);
+  transition-timing-function: var(--ease-standard);
+}
+
+.motion-row {
+  transition-property: background-color, color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-standard);
+}
+
+.view-content {
+  view-transition-name: view-content;
+}
+
+::view-transition-group(view-content) {
+  animation-duration: var(--motion-view);
+}
+
+::view-transition-old(view-content) {
+  animation: view-exit var(--motion-fast) var(--ease-exit) both;
+}
+
+::view-transition-new(view-content) {
+  animation: view-enter var(--motion-view) var(--ease-standard) both;
+}
+
+.track-info-enter {
+  animation: track-info-enter var(--motion-control) var(--ease-standard) both;
+}
+
+.play-state-icon {
+  animation: play-state-enter var(--motion-fast) var(--ease-standard) both;
+}
+
+.feedback-enter {
+  animation: feedback-enter var(--motion-control) var(--ease-standard) both;
+}
+
+.record-disc {
+  animation: record-spin 9s linear infinite;
+  animation-play-state: paused;
+}
+
+.record-disc.is-playing {
+  animation-play-state: running;
+}
+
+.skeleton-block {
+  background-color: rgb(var(--color-secondary) / 0.18);
+  animation: skeleton-breathe 1.2s ease-in-out infinite alternate;
+}
+
+.player-range {
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    rgb(var(--color-primary)) 0%,
+    rgb(var(--color-primary)) var(--range-progress),
+    rgb(var(--color-secondary) / 0.24) var(--range-progress),
+    rgb(var(--color-secondary) / 0.24) 100%
+  );
+  transition: background var(--motion-control) linear;
+}
+
+.player-range.is-scrubbing {
+  transition: none;
+}
+
+.player-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--color-primary));
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+
+.player-range:hover::-webkit-slider-thumb {
+  transform: scale(1.2);
+}
+
+.player-range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(var(--color-primary));
+  transition: transform var(--motion-fast) var(--ease-standard);
+}
+
+.player-range::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--color-secondary) / 0.24);
+}
+
+@keyframes view-enter {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@keyframes view-exit {
+  to { opacity: 0; transform: translateY(-2px); }
+}
+
+@keyframes track-info-enter {
+  from { opacity: 0; transform: translateY(3px); }
+}
+
+@keyframes play-state-enter {
+  from { opacity: 0; transform: scale(0.82); }
+}
+
+@keyframes feedback-enter {
+  from { opacity: 0; transform: translateY(3px); }
+}
+
+@keyframes record-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes skeleton-breathe {
+  from { opacity: 0.42; }
+  to { opacity: 0.78; }
+}
+
+@supports not (view-transition-name: view-content) {
+  .view-content {
+    animation: view-enter var(--motion-view) var(--ease-standard) both;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
@@ -156,8 +299,13 @@ body {
   *::before,
   *::after {
     scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     transition-duration: 0.01ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

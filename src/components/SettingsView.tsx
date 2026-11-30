@@ -43,7 +43,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                   type="button"
                   onClick={() => onThemeChange(id)}
                   aria-pressed={theme === id}
-                  className={`focus-ring inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium transition ${
+                  className={`focus-ring motion-control inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium ${
                     theme === id ? 'border-primary/25 bg-primary/[0.12] text-primary' : 'border-transparent text-secondary hover:bg-white/[0.045] hover:text-ink'
                   }`}
                 >
@@ -64,7 +64,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
             </div>
             <div className="flex items-center gap-2">
               {scanning ? (
-                <button type="button" onClick={() => void cancelScan()} className="focus-ring h-9 rounded-lg border border-danger/20 px-3 text-xs text-danger transition hover:bg-danger/10">
+                <button type="button" onClick={() => void cancelScan()} className="focus-ring motion-control h-9 rounded-lg border border-danger/20 px-3 text-xs text-danger hover:bg-danger/10 active:scale-[0.98]">
                   Cancel scan
                 </button>
               ) : (
@@ -72,7 +72,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                   type="button"
                   onClick={() => void rescanAll()}
                   disabled={!backendAvailable || folders.length === 0}
-                  className="focus-ring inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-secondary transition hover:bg-white/[0.06] hover:text-ink disabled:opacity-40"
+                  className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-secondary hover:bg-white/[0.06] hover:text-ink active:scale-[0.98] disabled:opacity-40"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Rescan
                 </button>
@@ -81,7 +81,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                 type="button"
                 onClick={() => void addFolder()}
                 disabled={!backendAvailable || scanning}
-                className="focus-ring inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.12] px-3 text-xs font-medium text-primary transition hover:bg-primary/20 disabled:opacity-40"
+                className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.12] px-3 text-xs font-medium text-primary hover:bg-primary/20 active:scale-[0.98] disabled:opacity-40"
               >
                 <FolderPlus className="h-3.5 w-3.5" /> Add folder
               </button>
@@ -89,7 +89,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
           </div>
 
           {scanning && (
-            <div role="status" aria-live="polite" className="mb-3 border-l-2 border-primary/45 bg-primary/[0.06] px-3 py-2 text-[11px] text-primary">
+            <div role="status" aria-live="polite" className="feedback-enter mb-3 border-l-2 border-primary/45 bg-primary/[0.06] px-3 py-2 text-[11px] text-primary">
               {scanProgress && scanProgress.files_total > 0
                 ? `Scanning ${scanProgress.files_done.toLocaleString()} of ${scanProgress.files_total.toLocaleString()} files`
                 : 'Preparing scan…'}

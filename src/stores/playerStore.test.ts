@@ -10,6 +10,7 @@ import { Header } from '../components/Header';
 import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
 import { api } from '../services/api';
+import { updateWithViewTransition } from '../services/viewTransition';
 import type { ScanSummary, Track } from '../types';
 import { usePlayerStore } from './playerStore';
 
@@ -215,6 +216,31 @@ describe('player store regressions', () => {
     container.remove();
   });
 
+  it('commits navigation inside the native view transition', () => {
+    const update = vi.fn();
+    const startViewTransition = vi.fn((callback: () => void) => callback());
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: startViewTransition });
+
+    updateWithViewTransition(update);
+
+    expect(startViewTransition).toHaveBeenCalledOnce();
+    expect(update).toHaveBeenCalledOnce();
+    Reflect.deleteProperty(document, 'startViewTransition');
+  });
+
+  it('bypasses native view transitions when reduced motion is enabled', () => {
+    const update = vi.fn();
+    const startViewTransition = vi.fn();
+    Object.defineProperty(document, 'startViewTransition', { configurable: true, value: startViewTransition });
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
+
+    updateWithViewTransition(update);
+
+    expect(update).toHaveBeenCalledOnce();
+    expect(startViewTransition).not.toHaveBeenCalled();
+    Reflect.deleteProperty(document, 'startViewTransition');
+  });
+
   it('lets the user switch to the Parchment appearance', async () => {
     const onThemeChange = vi.fn();
     const container = document.createElement('div');
@@ -226,6 +252,25 @@ describe('player store regressions', () => {
     });
 
     expect(onThemeChange).toHaveBeenCalledWith('parchment');
+    await act(async () => root.unmount());
+  });
+
+  it('rotates the record only while playback is active', async () => {
+    usePlayerStore.setState({
+      current_item: { id: 1, track_id: 1, title: 'Quiet Hours', artist: 'June' },
+      status: 'Paused',
+    });
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(PlayerBar)));
+
+    const disc = container.querySelector('.record-disc');
+    expect(disc?.classList.contains('is-playing')).toBe(false);
+    await act(async () => usePlayerStore.setState({ status: 'Playing' }));
+    expect(disc?.classList.contains('is-playing')).toBe(true);
+    await act(async () => usePlayerStore.setState({ status: 'Paused' }));
+    expect(disc?.classList.contains('is-playing')).toBe(false);
+
     await act(async () => root.unmount());
   });
 

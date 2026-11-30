@@ -1,11 +1,13 @@
 import React from 'react';
 import { Disc3, Library, Settings, AudioLines } from 'lucide-react';
-import { usePlayerStore } from '../stores/playerStore';
+import { usePlayerStore, type View } from '../stores/playerStore';
+import { updateWithViewTransition } from '../services/viewTransition';
 
 export const Sidebar: React.FC = () => {
   const activeView = usePlayerStore((s) => s.activeView);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const totalTracks = usePlayerStore((s) => s.totalTracks);
+  const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
 
   const navItems = [
     { id: 'library', label: 'Songs', icon: Library },
@@ -30,15 +32,15 @@ export const Sidebar: React.FC = () => {
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveView(item.id)}
+                onClick={() => navigateTo(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`focus-ring group flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium transition-colors duration-200 ${
+                className={`focus-ring motion-control group flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
                   isActive
                     ? 'border-primary text-primary'
                     : 'border-transparent text-secondary hover:text-ink'
                 }`}
               >
-                <Icon className={`h-[18px] w-[18px] transition-transform duration-200 ${isActive ? '' : 'group-hover:scale-105'}`} strokeWidth={1.8} />
+                <Icon className={`motion-control h-[18px] w-[18px] ${isActive ? '' : 'group-hover:scale-105'}`} strokeWidth={1.8} />
                 {item.label}
               </button>
             );
@@ -47,9 +49,9 @@ export const Sidebar: React.FC = () => {
 
         <div className="mx-3 my-6 h-px bg-border/15" />
         <button
-          onClick={() => setActiveView('settings')}
+          onClick={() => navigateTo('settings')}
           aria-current={activeView === 'settings' ? 'page' : undefined}
-          className={`focus-ring flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium transition-colors duration-200 ${
+          className={`focus-ring motion-control flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
             activeView === 'settings'
               ? 'border-primary text-primary'
               : 'border-transparent text-secondary hover:text-ink'

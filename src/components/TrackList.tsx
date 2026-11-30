@@ -1,5 +1,5 @@
 import React from 'react';
-import { Clock3, Disc3, ListMusic, LoaderCircle, Play, SearchX } from 'lucide-react';
+import { Clock3, Disc3, ListMusic, Play, SearchX } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
 
@@ -41,7 +41,7 @@ export const TrackList: React.FC = () => {
           <button
             type="button"
             onClick={() => playTrack(tracks[0])}
-            className="focus-ring mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-background transition hover:brightness-105 active:scale-[0.98]"
+            className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-background hover:brightness-105 active:scale-[0.98]"
           >
             <Play className="h-4 w-4 fill-current" />
             Play shown
@@ -70,7 +70,7 @@ export const TrackList: React.FC = () => {
                 type="button"
                 onClick={() => void addFolder()}
                 disabled={!backendAvailable}
-                className="focus-ring mt-5 rounded-xl border border-primary/20 bg-primary/[0.12] px-4 py-2.5 text-xs font-semibold text-primary transition hover:bg-primary/20"
+                className="focus-ring motion-control mt-5 rounded-lg border border-primary/20 bg-primary/[0.12] px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.98]"
               >
                 Add music folder
               </button>
@@ -93,8 +93,18 @@ export const TrackList: React.FC = () => {
               <tbody>
                 {tracks.length === 0 && isLoading && (
                   <tr>
-                    <td colSpan={5} role="status" className="py-16 text-center text-xs text-secondary">
-                      <span className="inline-flex items-center gap-2"><LoaderCircle className="h-4 w-4 animate-spin text-primary" />Gathering your music…</span>
+                    <td colSpan={5} role="status" aria-label="Loading tracks" className="py-4">
+                      <div className="space-y-1">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <div key={index} className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem] items-center gap-3 border-b border-border/10 px-3 py-3">
+                            <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
+                            <span className="skeleton-block h-3 w-3/5 rounded-sm" />
+                            <span className="skeleton-block h-3 w-2/3 rounded-sm" />
+                            <span className="skeleton-block h-3 w-1/2 rounded-sm" />
+                            <span className="skeleton-block h-3 w-6 justify-self-end rounded-sm" />
+                          </div>
+                        ))}
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -106,7 +116,7 @@ export const TrackList: React.FC = () => {
                     <tr
                       key={track.id}
                       onDoubleClick={() => playTrack(track)}
-                      className={`group cursor-default transition-colors duration-150 ${
+                      className={`motion-row group cursor-default active:bg-primary/[0.12] ${
                         isCurrent ? 'bg-primary/[0.075]' : 'hover:bg-white/[0.035]'
                       }`}
                     >
@@ -115,14 +125,10 @@ export const TrackList: React.FC = () => {
                           type="button"
                           onClick={() => isCurrent ? togglePlay() : playTrack(track)}
                           aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title} by ${track.artist}`}
-                          className="focus-ring flex h-10 w-9 items-center justify-center rounded-lg text-secondary/70 transition-colors hover:bg-primary/10 hover:text-primary group-hover:text-secondary"
+                          className="focus-ring motion-control flex h-10 w-9 items-center justify-center rounded-lg text-secondary/70 hover:bg-primary/10 hover:text-primary group-hover:text-secondary active:scale-95"
                         >
-                          {isPlaying ? (
-                            <span className="flex h-3.5 items-end gap-[2px]" aria-label="Now playing">
-                              <i className="h-2 w-[2px] animate-pulse rounded bg-primary" />
-                              <i className="h-3.5 w-[2px] animate-pulse rounded bg-primary [animation-delay:120ms]" />
-                              <i className="h-2.5 w-[2px] animate-pulse rounded bg-primary [animation-delay:240ms]" />
-                            </span>
+                          {isCurrent ? (
+                            <Disc3 className="h-4 w-4 text-primary" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
                           ) : (
                             <>
                               <Play className="hidden h-3.5 w-3.5 fill-current group-hover:block" />
@@ -146,8 +152,14 @@ export const TrackList: React.FC = () => {
                 })}
                 {isLoading && tracks.length > 0 && (
                   <tr>
-                    <td colSpan={5} className="py-4 text-center text-xs text-secondary">
-                      <span className="inline-flex items-center gap-2"><LoaderCircle className="h-3.5 w-3.5 animate-spin" />Loading tracks…</span>
+                    <td colSpan={5} role="status" aria-label="Loading more tracks" className="py-2">
+                      <div className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem] items-center gap-3 px-3 py-2">
+                        <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
+                        <span className="skeleton-block h-3 w-3/5 rounded-sm" />
+                        <span className="skeleton-block h-3 w-2/3 rounded-sm" />
+                        <span className="skeleton-block h-3 w-1/2 rounded-sm" />
+                        <span className="skeleton-block h-3 w-6 justify-self-end rounded-sm" />
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -163,7 +175,7 @@ export const TrackList: React.FC = () => {
               type="button"
               onClick={() => void loadMoreTracks()}
               disabled={isLoading}
-              className="focus-ring inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-medium text-secondary transition hover:border-primary/25 hover:bg-primary/[0.07] hover:text-primary disabled:opacity-50"
+              className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-medium text-secondary hover:border-primary/25 hover:bg-primary/[0.07] hover:text-primary active:scale-[0.98] disabled:opacity-50"
             >
               <ListMusic className="h-3.5 w-3.5" />
               {isLoading ? 'Loading…' : 'Load more'}

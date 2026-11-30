@@ -67,16 +67,16 @@ export const PlayerBar: React.FC = () => {
     }
   };
 
-  const controlClass = 'focus-ring flex h-8 w-8 items-center justify-center rounded-full text-secondary transition-colors hover:bg-white/[0.07] hover:text-ink disabled:cursor-not-allowed disabled:opacity-35';
+  const controlClass = 'focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
     <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-xl px-5 py-3">
       <div className="flex min-w-0 items-center gap-3">
         <div className="now-playing-art relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg text-primary/75">
-          <Disc3 className={`h-6 w-6 ${isPlaying ? 'animate-[spin_9s_linear_infinite]' : ''}`} strokeWidth={1.4} />
+          <Disc3 className={`record-disc h-6 w-6 ${isPlaying ? 'is-playing' : ''}`} strokeWidth={1.4} />
         </div>
         <div className="min-w-0">
-          <p aria-live="polite" className="truncate text-[14px] font-medium text-ink">
+          <p key={currentItem?.track_id ?? 'idle'} aria-live="polite" className="track-info-enter truncate text-[14px] font-medium text-ink">
             {currentItem ? currentItem.title : 'Nothing playing'}
           </p>
           <p className="mt-1 truncate text-[11px] text-secondary">
@@ -98,9 +98,11 @@ export const PlayerBar: React.FC = () => {
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!canPlay}
-            className="focus-ring mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-background transition-transform hover:scale-[1.04] active:scale-95 disabled:opacity-50"
+            className={`focus-ring motion-control mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-background hover:scale-[1.04] active:scale-95 disabled:opacity-50 ${isPlaying ? 'scale-[1.02]' : ''}`}
           >
-            {isPlaying ? <Pause className="h-[17px] w-[17px] fill-current" /> : <Play className="ml-0.5 h-[17px] w-[17px] fill-current" />}
+            <span key={isPlaying ? 'pause' : 'play'} className="play-state-icon flex items-center justify-center">
+              {isPlaying ? <Pause className="h-[17px] w-[17px] fill-current" /> : <Play className="ml-0.5 h-[17px] w-[17px] fill-current" />}
+            </span>
           </button>
           <button type="button" onClick={nextTrack} aria-label="Next track" disabled={!canPlay} className={controlClass}>
             <SkipForward className="h-[17px] w-[17px] fill-current" />
@@ -123,8 +125,9 @@ export const PlayerBar: React.FC = () => {
             onPointerUp={handleSeekCommit}
             onPointerCancel={() => setScrubPercent(null)}
             onKeyUp={handleSeekKeyUp}
+            style={{ '--range-progress': `${progressPercent}%` } as React.CSSProperties}
             aria-label="Playback position"
-            className="focus-ring h-1 min-w-0 flex-1 cursor-pointer accent-primary disabled:cursor-not-allowed disabled:opacity-40"
+            className={`focus-ring player-range h-1 min-w-0 flex-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${scrubPercent !== null ? 'is-scrubbing' : ''}`}
           />
           <span className="w-8 shrink-0 font-mono text-[9px] tabular-nums text-secondary/80">{formatTime(duration ?? 0)}</span>
         </div>
@@ -143,7 +146,7 @@ export const PlayerBar: React.FC = () => {
           type="button"
           onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
           aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-          className="focus-ring flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary transition hover:bg-white/[0.07] hover:text-ink"
+          className="focus-ring motion-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-95"
         >
           {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>
@@ -154,8 +157,9 @@ export const PlayerBar: React.FC = () => {
           step="0.01"
           value={volume}
           onChange={(e) => setVolume(parseFloat(e.target.value))}
+          style={{ '--range-progress': `${volume * 100}%` } as React.CSSProperties}
           aria-label="Volume"
-          className="focus-ring h-1 w-[clamp(3.5rem,8vw,6rem)] cursor-pointer accent-primary"
+          className="focus-ring player-range h-1 w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
         />
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Disc3, LoaderCircle, RotateCw, ChevronDown } from 'lucide-react';
 import { api } from '../services/api';
+import { updateWithViewTransition } from '../services/viewTransition';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Album } from '../types';
 
@@ -37,8 +38,10 @@ export const AlbumGrid: React.FC = () => {
   }, [requestId]);
 
   const browseAlbum = (album: Album) => {
-    void setSearchQuery(album.title);
-    setActiveView('library');
+    updateWithViewTransition(() => {
+      void setSearchQuery(album.title);
+      setActiveView('library');
+    });
   };
 
   const loadMore = async () => {
@@ -70,7 +73,7 @@ export const AlbumGrid: React.FC = () => {
             type="button"
             onClick={() => setRequestId((id) => id + 1)}
             aria-label="Refresh albums"
-            className="focus-ring mb-1 flex h-9 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 text-xs text-secondary transition hover:bg-white/[0.07] hover:text-ink"
+            className="focus-ring motion-control mb-1 flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-[0.98]"
           >
             <RotateCw className="h-3.5 w-3.5" />
             Refresh
@@ -88,8 +91,16 @@ export const AlbumGrid: React.FC = () => {
             </button>
           </div>
         ) : albums === null ? (
-          <div role="status" className="flex min-h-56 items-center justify-center gap-2 text-xs text-secondary">
-            <LoaderCircle className="h-4 w-4 animate-spin text-primary" /> Gathering your albums…
+          <div role="status" aria-label="Loading albums" className="space-y-1 pt-3">
+            {Array.from({ length: 6 }, (_, index) => (
+              <div key={index} className="grid grid-cols-[3rem_minmax(0,1fr)_minmax(0,30%)_6rem_6rem] items-center gap-3 border-b border-border/10 py-3">
+                <span className="skeleton-block h-5 w-5 justify-self-center rounded-full" />
+                <span className="skeleton-block h-3 w-3/5 rounded-sm" />
+                <span className="skeleton-block h-3 w-2/3 rounded-sm" />
+                <span className="skeleton-block h-3 w-8 rounded-sm" />
+                <span className="skeleton-block h-3 w-6 justify-self-end rounded-sm" />
+              </div>
+            ))}
           </div>
         ) : albums.length === 0 ? (
           <div className="flex min-h-64 flex-col items-center justify-center px-6 text-center">
@@ -99,7 +110,7 @@ export const AlbumGrid: React.FC = () => {
               Add a music folder and albums with tags will appear here.
             </p>
             {folders.length === 0 && (
-              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring mt-5 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-background transition hover:brightness-105 disabled:opacity-40">
+              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring motion-control mt-5 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-background hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
                 Add music folder
               </button>
             )}
@@ -118,16 +129,16 @@ export const AlbumGrid: React.FC = () => {
               </thead>
               <tbody>
                 {albums.map((album) => (
-                  <tr key={album.id} className="group transition-colors hover:bg-white/[0.035]">
+                  <tr key={album.id} className="motion-row group hover:bg-white/[0.035]">
                     <td className="border-b border-border/10 py-2.5 pl-3">
-                      <Disc3 className="h-5 w-5 text-secondary/50 transition-colors group-hover:text-primary/80" strokeWidth={1.4} />
+                      <Disc3 className="motion-control h-5 w-5 text-secondary/50 group-hover:text-primary/80" strokeWidth={1.4} />
                     </td>
                     <td className="max-w-0 border-b border-border/10 px-3 py-2.5">
                       <button
                         type="button"
                         onClick={() => browseAlbum(album)}
                         aria-label={`Browse ${album.title} by ${album.artist}, ${album.track_count} tracks`}
-                        className="focus-ring block max-w-full truncate text-left text-[13px] font-medium text-ink/95"
+                        className="focus-ring motion-control block max-w-full truncate text-left text-[13px] font-medium text-ink/95 hover:text-primary active:scale-[0.99]"
                       >
                         {album.title}
                       </button>
@@ -146,7 +157,7 @@ export const AlbumGrid: React.FC = () => {
                   type="button"
                   onClick={() => void loadMore()}
                   disabled={loadingMore}
-                  className="focus-ring inline-flex h-10 items-center gap-2 px-4 text-xs font-medium text-secondary transition-colors hover:text-primary disabled:opacity-50"
+                  className="focus-ring motion-control inline-flex h-10 items-center gap-2 px-4 text-xs font-medium text-secondary hover:text-primary active:scale-[0.98] disabled:opacity-50"
                 >
                   {loadingMore ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <ChevronDown className="h-3.5 w-3.5" />}
                   {loadingMore ? 'Loading albums…' : 'Load more albums'}
