@@ -7,7 +7,7 @@ use anahata_audio::{AudioEngine, EngineEvent};
 
 use crate::backend::AudioBackend;
 use crate::queue::Queue;
-use crate::types::{PlaybackPosition, PlaybackStatus, PlayerCommand, PlayerEvent, PlayerState, QueueItem};
+use crate::types::{PlaybackPosition, PlaybackStatus, PlayerCommand, PlayerEvent, PlayerState, QueueItem, RepeatMode};
 
 /// Pressing Previous after this much of a track has played restarts it instead of going back.
 const RESTART_THRESHOLD_SECS: f64 = 3.0;
@@ -108,15 +108,28 @@ impl<B: AudioBackend> Player<B> {
         self.notify(PlayerEvent::StateChanged(state));
     }
 
+    fn refresh_snapshot(&self) {
+        if let Ok(mut snapshot) = self.snapshot.lock() {
+            *snapshot = self.state();
+        }
+    }
+
     fn report_error(&mut self, message: String) {
         log::error!("{message}");
         self.last_error = Some(message.clone());
         self.notify(PlayerEvent::Error(message));
     }
 
+    fn report_control_error(&mut self, message: String) {
+        self.report_error(message);
+        self.emit_state();
+    }
+
     /// Stops the backend and settles into `status`.
     fn halt(&mut self, status: PlaybackStatus) {
-        let _ = self.backend.stop();
+        if let Err(error) = self.backend.stop() {
+            self.report_error(format!("Failed to stop playback: {error}"));
+        }
         self.status = status;
         self.last_position_report = 0;
         self.emit_state();
@@ -151,17 +164,36 @@ impl<B: AudioBackend> Player<B> {
     /// Plays the current item; if it cannot be played, hops forward (without wrapping) until
     /// something starts. Returns whether anything is now playing.
     fn play_current_or_skip_forward(&mut self) -> bool {
-        if self.queue.current_item().is_none() {
-            return false;
-        }
-        loop {
+        let attempts = self.queue.len();
+        for attempt in 0..attempts {
             if self.try_play_current().is_ok() {
                 return true;
             }
-            if self.queue.step_forward().is_none() {
+            if attempt + 1 == attempts {
+                return false;
+            }
+            if self.queue.step_forward().is_none()
+                && (self.queue.repeat_mode() != RepeatMode::All || self.queue.skip_next().is_none())
+            {
                 return false;
             }
         }
+        false
+    }
+
+    fn play_after_failed_current(&mut self) -> bool {
+        let remaining_items = self.queue.len().saturating_sub(1);
+        for _ in 0..remaining_items {
+            if self.queue.step_forward().is_none()
+                && (self.queue.repeat_mode() != RepeatMode::All || self.queue.skip_next().is_none())
+            {
+                return false;
+            }
+            if self.try_play_current().is_ok() {
+                return true;
+            }
+        }
+        false
     }
 
     /// Starts the current item and, if nothing at all could be played, settles into Error.
@@ -180,22 +212,42 @@ impl<B: AudioBackend> Player<B> {
     pub fn handle(&mut self, cmd: PlayerCommand) {
         match cmd {
             PlayerCommand::Shutdown => {
-                let _ = self.backend.stop();
+                if let Err(error) = self.backend.stop() {
+                    log::error!("Failed to stop playback during shutdown: {error}");
+                }
             }
             PlayerCommand::Play => {
                 if self.status == PlaybackStatus::Paused && self.backend.has_current_file() {
-                    let _ = self.backend.resume();
-                    self.status = PlaybackStatus::Playing;
-                    self.emit_state();
+                    if let Some(event) = self.backend.poll_event() {
+                        self.handle_backend_event(event);
+                    } else {
+                        match self.backend.resume() {
+                            Ok(()) => {
+                                self.status = PlaybackStatus::Playing;
+                                self.emit_state();
+                            }
+                            Err(error) => {
+                                self.report_control_error(format!(
+                                    "Failed to resume playback: {error}"
+                                ));
+                            }
+                        }
+                    }
                 } else {
                     self.start_or_fail();
                 }
             }
             PlayerCommand::Pause => {
                 if self.status == PlaybackStatus::Playing {
-                    let _ = self.backend.pause();
-                    self.status = PlaybackStatus::Paused;
-                    self.emit_state();
+                    match self.backend.pause() {
+                        Ok(()) => {
+                            self.status = PlaybackStatus::Paused;
+                            self.emit_state();
+                        }
+                        Err(error) => {
+                            self.report_control_error(format!("Failed to pause playback: {error}"));
+                        }
+                    }
                 }
             }
             PlayerCommand::Toggle => match self.status {
@@ -235,7 +287,9 @@ impl<B: AudioBackend> Player<B> {
             }
             PlayerCommand::SetVolume(vol) => {
                 self.volume = vol.clamp(0.0, 1.0);
-                let _ = self.backend.set_volume(self.volume);
+                if let Err(error) = self.backend.set_volume(self.volume) {
+                    self.report_error(format!("Failed to set volume: {error}"));
+                }
                 self.emit_state();
             }
             PlayerCommand::SetShuffle(shuffle) => {
@@ -288,13 +342,12 @@ impl<B: AudioBackend> Player<B> {
 
     /// Periodic maintenance: reacts to engine events and reports position. Call about every 50 ms.
     pub fn tick(&mut self) {
-        while let Some(event) = self.backend.poll_event() {
-            if self.status != PlaybackStatus::Playing {
-                continue;
-            }
-            match event {
-                EngineEvent::TrackFinished { .. } => self.on_track_finished(),
-                EngineEvent::TrackFailed { message, .. } => self.on_track_failed(message),
+        if self.status == PlaybackStatus::Playing {
+            while self.status == PlaybackStatus::Playing {
+                let Some(event) = self.backend.poll_event() else {
+                    break;
+                };
+                self.handle_backend_event(event);
             }
         }
 
@@ -304,6 +357,14 @@ impl<B: AudioBackend> Player<B> {
                 self.last_position_report = pos;
                 self.notify(PlayerEvent::PositionAnchor(self.position()));
             }
+        }
+        self.refresh_snapshot();
+    }
+
+    fn handle_backend_event(&mut self, event: EngineEvent) {
+        match event {
+            EngineEvent::TrackFinished { .. } => self.on_track_finished(),
+            EngineEvent::TrackFailed { message, .. } => self.on_track_failed(message),
         }
     }
 
@@ -318,7 +379,7 @@ impl<B: AudioBackend> Player<B> {
     fn on_track_failed(&mut self, message: String) {
         let title = self.queue.current_item().map(|i| i.title.clone()).unwrap_or_default();
         self.report_error(format!("Playback of \"{title}\" failed: {message}"));
-        if self.queue.step_forward().is_some() && self.play_current_or_skip_forward() {
+        if self.play_after_failed_current() {
             return;
         }
         self.halt(PlaybackStatus::Error);
@@ -347,8 +408,10 @@ impl PlaybackManager {
         Self { cmd_tx, snapshot, worker_handle: Some(worker_handle) }
     }
 
-    pub fn send(&self, cmd: PlayerCommand) {
-        let _ = self.cmd_tx.send(cmd);
+    pub fn send(&self, cmd: PlayerCommand) -> Result<(), String> {
+        self.cmd_tx
+            .send(cmd)
+            .map_err(|_| "Playback manager is unavailable".to_string())
     }
 
     /// The most recently published player state (updated on every state change).
@@ -391,9 +454,34 @@ impl PlaybackManager {
 
 impl Drop for PlaybackManager {
     fn drop(&mut self) {
-        let _ = self.cmd_tx.send(PlayerCommand::Shutdown);
-        if let Some(h) = self.worker_handle.take() {
-            let _ = h.join();
+        if self.cmd_tx.send(PlayerCommand::Shutdown).is_err() {
+            log::debug!("Playback manager already stopped during shutdown");
         }
+        if let Some(h) = self.worker_handle.take() {
+            if h.join().is_err() {
+                log::error!("Playback manager thread panicked during shutdown");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn send_reports_a_stopped_manager_thread() {
+        let (cmd_tx, cmd_rx) = mpsc::channel();
+        drop(cmd_rx);
+        let manager = PlaybackManager {
+            cmd_tx,
+            snapshot: Arc::new(Mutex::new(PlayerState::idle())),
+            worker_handle: None,
+        };
+
+        assert_eq!(
+            manager.send(PlayerCommand::Play),
+            Err("Playback manager is unavailable".to_string())
+        );
     }
 }

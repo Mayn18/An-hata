@@ -24,6 +24,36 @@ fn test_queue_sequential_navigation() {
 }
 
 #[test]
+fn test_shuffle_load_starts_with_selected_item() {
+    let mut q = Queue::new();
+    q.set_shuffle(true);
+    q.load(
+        (1..=20).map(|id| make_item(id, &format!("Track {id}"))).collect(),
+        Some(13),
+    );
+
+    assert_eq!(q.current_item().unwrap().id, 14);
+    assert_eq!(q.current_queue_index(), Some(0));
+    let mut played = vec![q.current_item().unwrap().id];
+    while let Some(item) = q.skip_next() {
+        played.push(item.id);
+    }
+    assert_eq!(played.len(), 20);
+    assert_eq!(played[0], 14);
+}
+
+#[test]
+fn next_after_queue_end_starts_from_first_item() {
+    let mut q = Queue::new();
+    q.load(vec![make_item(1, "A"), make_item(2, "B")], Some(0));
+
+    assert_eq!(q.skip_next().unwrap().title, "B");
+    assert!(q.skip_next().is_none());
+    assert!(q.current_item().is_none());
+    assert_eq!(q.skip_next().unwrap().title, "A");
+}
+
+#[test]
 fn test_queue_repeat_modes() {
     let mut q = Queue::new();
     let items = vec![make_item(1, "Track 1"), make_item(2, "Track 2")];

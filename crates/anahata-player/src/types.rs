@@ -21,6 +21,7 @@ pub enum RepeatMode {
 pub struct QueueItem {
     pub id: u64,
     pub track_id: i64,
+    #[serde(skip)]
     pub path: PathBuf,
     pub title: String,
     pub artist: String,

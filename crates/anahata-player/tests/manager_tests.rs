@@ -14,6 +14,7 @@ struct FakeBackend {
     started: Vec<PathBuf>,
     events: VecDeque<EngineEvent>,
     paused: bool,
+    pause_error: bool,
     position: f64,
     seeks: Vec<f64>,
 }
@@ -41,6 +42,9 @@ impl AudioBackend for FakeBackend {
         Ok(())
     }
     fn pause(&mut self) -> AudioResult<()> {
+        if self.pause_error {
+            return Err(AudioError::Internal("pause failed".into()));
+        }
         self.paused = true;
         Ok(())
     }
@@ -213,6 +217,20 @@ fn failure_on_last_track_ends_in_error() {
 }
 
 #[test]
+fn repeat_all_wraps_when_next_track_cannot_be_played() {
+    let (mut p, _) = player(&["a", "b", "c"]);
+    p.handle(PlayerCommand::SetRepeat(RepeatMode::All));
+    p.handle(PlayerCommand::Next);
+    p.backend_mut().broken.insert(PathBuf::from("/m/c.flac"));
+    p.backend_mut().finish_current();
+    p.tick();
+
+    assert_eq!(current_title(&p), "a");
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(p.backend().current, Some(PathBuf::from("/m/a.flac")));
+}
+
+#[test]
 fn removing_a_track_before_current_keeps_the_same_song() {
     let (mut p, _) = player(&["a", "b", "c", "d"]);
     p.handle(PlayerCommand::PlayItem(3)); // c
@@ -274,10 +292,50 @@ fn pause_resume_and_previous_restart() {
 }
 
 #[test]
-fn snapshot_tracks_latest_state() {
+fn finish_event_while_paused_is_processed_when_play_resumes() {
     let (mut p, _) = player(&["a", "b"]);
+    p.handle(PlayerCommand::Pause);
+    p.backend_mut().finish_current();
+
+    p.tick();
+    assert_eq!(p.status(), PlaybackStatus::Paused);
+    assert_eq!(p.backend().events.len(), 1);
+
+    p.handle(PlayerCommand::Play);
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(current_title(&p), "b");
+    assert_eq!(p.backend().started.len(), 2);
+}
+
+#[test]
+fn failed_pause_is_reported_without_claiming_the_player_paused() {
+    let (mut p, rec) = player(&["a"]);
+    p.backend_mut().pause_error = true;
+
+    p.handle(PlayerCommand::Pause);
+
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(errors(&rec), 1);
+    assert!(p
+        .state()
+        .error
+        .unwrap()
+        .contains("Failed to pause playback"));
+}
+
+#[test]
+fn snapshot_tracks_latest_state() {
+    let snapshot = Arc::new(Mutex::new(anahata_player::PlayerState::idle()));
+    let mut p = Player::with_snapshot(FakeBackend::default(), vec![], Arc::clone(&snapshot));
+    p.handle(PlayerCommand::LoadQueue {
+        items: vec![item(1, "a")],
+        start_index: Some(0),
+    });
     p.handle(PlayerCommand::SetVolume(0.25));
-    let snap = p.state();
+    p.backend_mut().position = 12.5;
+    p.tick();
+    let snap = snapshot.lock().unwrap().clone();
     assert_eq!(snap.volume, 0.25);
     assert_eq!(snap.current_item.unwrap().title, "a");
+    assert_eq!(snap.position.position_ms, 12_500);
 }

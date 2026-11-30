@@ -135,8 +135,11 @@ impl Queue {
         if let Some(idx) = start_index {
             if idx < self.items.len() {
                 if self.shuffle {
-                    // Find where this item landed in play_order
-                    self.current_index = self.play_order.iter().position(|&x| x == idx);
+                    let position = self.play_order.iter().position(|&x| x == idx);
+                    if let Some(position) = position {
+                        self.play_order.swap(0, position);
+                    }
+                    self.current_index = Some(0);
                 } else {
                     self.current_index = Some(idx);
                 }
@@ -194,15 +197,15 @@ impl Queue {
         if self.items.is_empty() {
             return None;
         }
-        let cur = self.current_index.unwrap_or(0);
         let last = self.play_order.len() - 1;
-        if cur < last {
-            self.current_index = Some(cur + 1);
-        } else if self.repeat == RepeatMode::Off {
-            self.current_index = None;
-            return None;
-        } else {
-            self.current_index = Some(0);
+        match self.current_index {
+            None => self.current_index = Some(0),
+            Some(cur) if cur < last => self.current_index = Some(cur + 1),
+            Some(_) if self.repeat == RepeatMode::Off => {
+                self.current_index = None;
+                return None;
+            }
+            Some(_) => self.current_index = Some(0),
         }
         self.current_item()
     }
