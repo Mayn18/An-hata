@@ -22,6 +22,11 @@ Still to write: PLATFORM_STRATEGY, SECURITY_AND_RELIABILITY (expanded), ROADMAP,
 5. Android: no folder monitoring; rescan on launch/manual.
 6. Workspace split into three Rust crates + thin Tauri shell.
 
+## Implementation update (2026-11-30)
+- Added the in-memory backend playback queue: load/replace, add to end or next, reorder, remove, clear, jump to item, and queue revision events.
+- Added persistent SQLite playlists: create, rename, delete, list, ordered track membership, add/remove tracks, and track reordering.
+- Wired playlist and queue operations into the Tauri bridge and React UI. Queue persistence and restoration across application restarts remain open.
+
 ## Decisions awaiting owner
 | # | Question | My recommendation |
 |---|---|---|
