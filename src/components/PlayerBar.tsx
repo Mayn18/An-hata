@@ -14,24 +14,24 @@ import {
 import { interpolatedPositionMs, usePlayerStore } from '../stores/playerStore';
 
 export const PlayerBar: React.FC = () => {
-  const {
-    current_item,
-    status,
-    position,
-    volume,
-    shuffle,
-    repeat,
-    togglePlay,
-    nextTrack,
-    prevTrack,
-    seek,
-    setVolume,
-    toggleShuffle,
-    toggleRepeat,
-  } = usePlayerStore();
+  const current_item = usePlayerStore((s) => s.current_item);
+  const status = usePlayerStore((s) => s.status);
+  const playbackError = usePlayerStore((s) => s.error);
+  const position = usePlayerStore((s) => s.position);
+  const volume = usePlayerStore((s) => s.volume);
+  const shuffle = usePlayerStore((s) => s.shuffle);
+  const repeat = usePlayerStore((s) => s.repeat);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const nextTrack = usePlayerStore((s) => s.nextTrack);
+  const prevTrack = usePlayerStore((s) => s.prevTrack);
+  const seek = usePlayerStore((s) => s.seek);
+  const setVolume = usePlayerStore((s) => s.setVolume);
+  const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
+  const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
 
   const isPlaying = status === 'Playing';
-  const duration = position.duration_ms || 1;
+  const duration = position.duration_ms;
+  const [scrubPercent, setScrubPercent] = useState<number | null>(null);
 
   // The backend reports position about once a second; interpolate for a smooth scrubber.
   const [, forceTick] = useState(0);
@@ -41,7 +41,8 @@ export const PlayerBar: React.FC = () => {
     return () => clearInterval(timer);
   }, [isPlaying]);
   const positionMs = interpolatedPositionMs(usePlayerStore.getState());
-  const progressPercent = Math.min(100, (positionMs / duration) * 100);
+  const progressPercent = scrubPercent
+    ?? (duration ? Math.min(100, (positionMs / duration) * 100) : 0);
 
   const formatTime = (ms: number) => {
     const totalSecs = Math.floor(ms / 1000);
@@ -51,9 +52,21 @@ export const PlayerBar: React.FC = () => {
   };
 
   const handleSeekChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const percent = parseFloat(e.target.value);
+    setScrubPercent(parseFloat(e.target.value));
+  };
+
+  const handleSeekCommit = (e: React.SyntheticEvent<HTMLInputElement>) => {
+    if (!duration) return;
+    const percent = parseFloat(e.currentTarget.value);
     const newPos = (percent / 100) * duration;
+    setScrubPercent(null);
     seek(newPos);
+  };
+
+  const handleSeekKeyUp = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'PageUp', 'PageDown'].includes(e.key)) {
+      handleSeekCommit(e);
+    }
   };
 
   return (
@@ -67,9 +80,15 @@ export const PlayerBar: React.FC = () => {
           <p className="text-sm font-semibold text-slate-100 truncate">
             {current_item ? current_item.title : 'No track playing'}
           </p>
-          <p className="text-xs text-secondary truncate mt-0.5">
-            {current_item ? current_item.artist : 'Select a track to start playback'}
-          </p>
+          {playbackError ? (
+            <p className="text-xs text-red-400 truncate mt-0.5" role="alert">
+              {playbackError}
+            </p>
+          ) : (
+            <p className="text-xs text-secondary truncate mt-0.5">
+              {current_item ? current_item.artist : 'Select a track to start playback'}
+            </p>
+          )}
         </div>
       </div>
 
@@ -78,6 +97,8 @@ export const PlayerBar: React.FC = () => {
         <div className="flex items-center gap-6">
           <button
             onClick={toggleShuffle}
+            aria-label="Toggle shuffle"
+            aria-pressed={shuffle}
             className={`transition-colors ${shuffle ? 'text-primary' : 'text-secondary hover:text-slate-200'}`}
             title="Toggle Shuffle"
           >
@@ -86,6 +107,7 @@ export const PlayerBar: React.FC = () => {
 
           <button
             onClick={prevTrack}
+            aria-label="Previous track"
             className="text-secondary hover:text-slate-100 transition-colors"
             title="Previous track"
           >
@@ -94,6 +116,7 @@ export const PlayerBar: React.FC = () => {
 
           <button
             onClick={togglePlay}
+            aria-label={isPlaying ? 'Pause' : 'Play'}
             className="w-10 h-10 rounded-full bg-slate-100 text-black flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-md shadow-white/10"
             title={isPlaying ? 'Pause' : 'Play'}
           >
@@ -106,6 +129,7 @@ export const PlayerBar: React.FC = () => {
 
           <button
             onClick={nextTrack}
+            aria-label="Next track"
             className="text-secondary hover:text-slate-100 transition-colors"
             title="Next track"
           >
@@ -114,6 +138,8 @@ export const PlayerBar: React.FC = () => {
 
           <button
             onClick={toggleRepeat}
+            aria-label={`Repeat: ${repeat}`}
+            aria-pressed={repeat !== 'Off'}
             className={`transition-colors ${repeat !== 'Off' ? 'text-primary' : 'text-secondary hover:text-slate-200'}`}
             title={`Repeat: ${repeat}`}
           >
@@ -133,8 +159,12 @@ export const PlayerBar: React.FC = () => {
               max="100"
               step="0.1"
               value={progressPercent || 0}
+              disabled={!duration}
               onChange={handleSeekChange}
-              className="w-full h-1.5 bg-surfaceHover rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
+              onPointerUp={handleSeekCommit}
+              onKeyUp={handleSeekKeyUp}
+              aria-label="Playback position"
+              className="w-full h-1.5 bg-surfaceHover rounded-lg appearance-none cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             />
           </div>
           <span className="text-[11px] font-mono text-secondary w-10">
@@ -147,6 +177,7 @@ export const PlayerBar: React.FC = () => {
       <div className="w-1/4 flex items-center justify-end gap-3">
         <button
           onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
+          aria-label={volume === 0 ? 'Unmute' : 'Mute'}
           className="text-secondary hover:text-slate-100 transition-colors"
         >
           {volume === 0 ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
@@ -158,7 +189,8 @@ export const PlayerBar: React.FC = () => {
           step="0.01"
           value={volume}
           onChange={(e) => setVolume(parseFloat(e.target.value))}
-          className="w-24 h-1.5 bg-surfaceHover rounded-lg appearance-none cursor-pointer accent-primary focus:outline-none"
+          aria-label="Volume"
+          className="w-24 h-1.5 bg-surfaceHover rounded-lg appearance-none cursor-pointer accent-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
         />
       </div>
     </footer>

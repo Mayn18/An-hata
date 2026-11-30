@@ -2,7 +2,8 @@ import React from 'react';
 import { usePlayerStore } from '../stores/playerStore';
 
 export const SettingsView: React.FC = () => {
-  const { folders, lastScan } = usePlayerStore();
+  const folders = usePlayerStore((s) => s.folders);
+  const lastScan = usePlayerStore((s) => s.lastScan);
   return (
     <div className="flex-1 overflow-y-auto p-8 text-slate-300">
       <h3 className="text-xl font-bold mb-4 text-white">Library folders</h3>

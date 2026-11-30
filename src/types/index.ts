@@ -4,8 +4,6 @@ export interface Track {
   artist: string;
   album: string;
   duration_ms: number;
-  rel_path: string;
-  folder_location: string;
 }
 
 export interface Album {

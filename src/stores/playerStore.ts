@@ -10,7 +10,7 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'playlists' | 'albums' | 'settings';
+export type View = 'library' | 'settings';
 
 const PAGE = 200;
 
@@ -116,29 +116,25 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     fetchTracks: async () => {
       const seq = ++requestSeq;
       set({ isLoading: true });
+      const query = get().searchQuery.trim();
       try {
         const [tracks, totalTracks, folders] = await Promise.all([
-          api.listTracks(PAGE, 0),
+          query ? api.searchTracks(query, PAGE) : api.listTracks(PAGE, 0),
           api.countTracks(),
           api.listFolders(),
         ]);
         if (seq === requestSeq) set({ tracks, totalTracks, folders, isLoading: false });
       } catch (e) {
-        if (seq === requestSeq) set({ isLoading: false });
-        report(e);
+        if (seq === requestSeq) {
+          set({ isLoading: false });
+          report(e);
+        }
       }
     },
 
     setSearchQuery: async (query: string) => {
       set({ searchQuery: query });
-      if (!query.trim()) return get().fetchTracks();
-      const seq = ++requestSeq;
-      try {
-        const tracks = await api.searchTracks(query, PAGE);
-        if (seq === requestSeq) set({ tracks });
-      } catch (e) {
-        report(e);
-      }
+      await get().fetchTracks();
     },
 
     setActiveView: (activeView) => set({ activeView }),
@@ -158,8 +154,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       try {
         const folders = await api.listFolders();
         for (const f of folders) {
-          if (get().lastScan?.cancelled) break;
-          await runScan(f.id);
+          const result = await runScan(f.id);
+          if (!result || result.cancelled) break;
         }
       } catch (e) {
         report(e);
@@ -214,18 +210,20 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     },
   };
 
-  async function runScan(folderId: number) {
-    if (get().scanning) return;
+  async function runScan(folderId: number): Promise<ScanSummary | null> {
+    if (get().scanning) return null;
     set({ scanning: true, scanProgress: null });
+    let result: ScanSummary | null = null;
     try {
-      const lastScan = await api.scanFolder(folderId);
-      set({ lastScan });
+      result = await api.scanFolder(folderId);
+      set({ lastScan: result });
     } catch (e) {
       report(e);
     } finally {
       set({ scanning: false, scanProgress: null });
       await get().fetchTracks();
     }
+    return result;
   }
 });
 

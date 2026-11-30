@@ -1,14 +1,13 @@
 import React from 'react';
-import { Library, Disc3, ListMusic, Settings, Music2 } from 'lucide-react';
+import { Library, Settings, Music2 } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 
 export const Sidebar: React.FC = () => {
-  const { activeView, setActiveView } = usePlayerStore();
+  const activeView = usePlayerStore((s) => s.activeView);
+  const setActiveView = usePlayerStore((s) => s.setActiveView);
 
   const navItems = [
     { id: 'library', label: 'All Songs', icon: Library },
-    { id: 'albums', label: 'Albums', icon: Disc3 },
-    { id: 'playlists', label: 'Playlists', icon: ListMusic },
     { id: 'settings', label: 'Settings', icon: Settings },
   ] as const;
 
@@ -33,6 +32,7 @@ export const Sidebar: React.FC = () => {
               <button
                 key={item.id}
                 onClick={() => setActiveView(item.id)}
+                aria-current={isActive ? 'page' : undefined}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                   isActive
                     ? 'bg-primary/10 text-primary border border-primary/20'
@@ -48,7 +48,7 @@ export const Sidebar: React.FC = () => {
       </div>
 
       <div className="px-3 py-4 border-t border-border/40 text-xs text-secondary">
-        <p>Lossless & Gapless Engine</p>
+        <p>Audio player</p>
         <p className="text-[10px] text-secondary/60 mt-0.5">Symphonia + CPAL Powered</p>
       </div>
     </aside>

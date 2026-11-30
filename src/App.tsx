@@ -3,12 +3,14 @@ import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { TrackList } from './components/TrackList';
 import { PlayerBar } from './components/PlayerBar';
-import { AlbumGrid } from './components/AlbumGrid';
 import { SettingsView } from './components/SettingsView';
 import { usePlayerStore } from './stores/playerStore';
 
 export const App: React.FC = () => {
-  const { init, activeView, errorMessage, dismissError } = usePlayerStore();
+  const init = usePlayerStore((s) => s.init);
+  const activeView = usePlayerStore((s) => s.activeView);
+  const errorMessage = usePlayerStore((s) => s.errorMessage);
+  const dismissError = usePlayerStore((s) => s.dismissError);
 
   useEffect(() => {
     let off: (() => void) | undefined;
@@ -36,12 +38,6 @@ export const App: React.FC = () => {
             </div>
           )}
           {activeView === 'library' && <TrackList />}
-          {activeView === 'albums' && <AlbumGrid />}
-          {activeView === 'playlists' && (
-            <div className="flex-1 flex items-center justify-center text-secondary">
-              <p>Playlists are not built yet.</p>
-            </div>
-          )}
           {activeView === 'settings' && <SettingsView />}
         </main>
       </div>

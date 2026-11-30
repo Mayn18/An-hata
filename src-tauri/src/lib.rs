@@ -6,6 +6,7 @@
 
 mod bridge;
 
+use serde::Serialize;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -16,7 +17,7 @@ use anahata_player::{
     PlaybackManager, PlayerCommand, PlayerEvent, PlayerObserver, PlayerState, RepeatMode,
 };
 use tauri::{AppHandle, Emitter, Manager, State};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use bridge::{clamp_limit, queue_from_rows};
 
@@ -51,6 +52,27 @@ pub struct AppState {
 
 type CmdResult<T> = Result<T, String>;
 
+#[derive(Serialize)]
+struct TrackView {
+    id: i64,
+    title: String,
+    artist: String,
+    album: String,
+    duration_ms: u64,
+}
+
+impl From<TrackRow> for TrackView {
+    fn from(track: TrackRow) -> Self {
+        Self {
+            id: track.id,
+            title: track.title,
+            artist: track.artist,
+            album: track.album,
+            duration_ms: track.duration_ms,
+        }
+    }
+}
+
 fn err<E: std::fmt::Display>(e: E) -> String {
     e.to_string()
 }
@@ -58,8 +80,10 @@ fn err<E: std::fmt::Display>(e: E) -> String {
 // ---------------------------------------------------------------- library
 
 #[tauri::command]
-fn library_list_tracks(state: State<'_, AppState>, limit: usize, offset: usize) -> CmdResult<Vec<TrackRow>> {
-    Queries::list_tracks(&state.db, clamp_limit(limit), offset).map_err(err)
+fn library_list_tracks(state: State<'_, AppState>, limit: usize, offset: usize) -> CmdResult<Vec<TrackView>> {
+    Queries::list_tracks(&state.db, clamp_limit(limit), offset)
+        .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
+        .map_err(err)
 }
 
 #[tauri::command]
@@ -68,8 +92,10 @@ fn library_count_tracks(state: State<'_, AppState>) -> CmdResult<u64> {
 }
 
 #[tauri::command]
-fn library_search_tracks(state: State<'_, AppState>, query: String, limit: usize) -> CmdResult<Vec<TrackRow>> {
-    Queries::search_tracks(&state.db, &query, clamp_limit(limit)).map_err(err)
+fn library_search_tracks(state: State<'_, AppState>, query: String, limit: usize) -> CmdResult<Vec<TrackView>> {
+    Queries::search_tracks(&state.db, &query, clamp_limit(limit))
+        .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
+        .map_err(err)
 }
 
 #[tauri::command]
@@ -111,7 +137,9 @@ async fn library_scan_folder(app: AppHandle, state: State<'_, AppState>, folder_
     let opts = ScanOptions {
         cancel: Some(cancel),
         on_progress: Some(Arc::new(move |p| {
-            let _ = progress_app.emit("library://scan-progress", p);
+            if let Err(error) = progress_app.emit("library://scan-progress", p) {
+                log::debug!("Failed to emit scan progress: {error}");
+            }
         })),
     };
 
@@ -121,7 +149,9 @@ async fn library_scan_folder(app: AppHandle, state: State<'_, AppState>, folder_
         *slot = None;
     }
     let summary = result.map_err(err)?.map_err(err)?;
-    let _ = app.emit("library://scan-finished", &summary);
+    if let Err(error) = app.emit("library://scan-finished", &summary) {
+        log::warn!("Failed to emit scan completion: {error}");
+    }
     Ok(summary)
 }
 
@@ -150,73 +180,74 @@ fn player_play_tracks(state: State<'_, AppState>, track_ids: Vec<i64>, start_tra
         return Err("None of the requested tracks exist in the library".to_string());
     }
     let (items, start_index) = queue_from_rows(rows, start_track_id);
-    state.player.send(PlayerCommand::LoadQueue { items, start_index });
-    Ok(())
+    state
+        .player
+        .send(PlayerCommand::LoadQueue { items, start_index })
 }
 
 #[tauri::command]
-fn player_play(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Play);
+fn player_play(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Play)
 }
 
 #[tauri::command]
-fn player_pause(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Pause);
+fn player_pause(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Pause)
 }
 
 #[tauri::command]
-fn player_toggle(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Toggle);
+fn player_toggle(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Toggle)
 }
 
 #[tauri::command]
-fn player_stop(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Stop);
+fn player_stop(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Stop)
 }
 
 #[tauri::command]
-fn player_next(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Next);
+fn player_next(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Next)
 }
 
 #[tauri::command]
-fn player_previous(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::Previous);
+fn player_previous(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Previous)
 }
 
 #[tauri::command]
-fn player_seek(state: State<'_, AppState>, position_ms: u64) {
-    state.player.send(PlayerCommand::Seek(position_ms));
+fn player_seek(state: State<'_, AppState>, position_ms: u64) -> CmdResult<()> {
+    state.player.send(PlayerCommand::Seek(position_ms))
 }
 
 #[tauri::command]
-fn player_set_volume(state: State<'_, AppState>, volume: f32) {
-    state.player.send(PlayerCommand::SetVolume(volume));
+fn player_set_volume(state: State<'_, AppState>, volume: f32) -> CmdResult<()> {
+    state.player.send(PlayerCommand::SetVolume(volume))
 }
 
 #[tauri::command]
-fn player_set_shuffle(state: State<'_, AppState>, enabled: bool) {
-    state.player.send(PlayerCommand::SetShuffle(enabled));
+fn player_set_shuffle(state: State<'_, AppState>, enabled: bool) -> CmdResult<()> {
+    state.player.send(PlayerCommand::SetShuffle(enabled))
 }
 
 #[tauri::command]
-fn player_set_repeat(state: State<'_, AppState>, mode: RepeatMode) {
-    state.player.send(PlayerCommand::SetRepeat(mode));
+fn player_set_repeat(state: State<'_, AppState>, mode: RepeatMode) -> CmdResult<()> {
+    state.player.send(PlayerCommand::SetRepeat(mode))
 }
 
 #[tauri::command]
-fn player_play_item(state: State<'_, AppState>, queue_item_id: u64) {
-    state.player.send(PlayerCommand::PlayItem(queue_item_id));
+fn player_play_item(state: State<'_, AppState>, queue_item_id: u64) -> CmdResult<()> {
+    state.player.send(PlayerCommand::PlayItem(queue_item_id))
 }
 
 #[tauri::command]
-fn player_remove_queue_item(state: State<'_, AppState>, queue_item_id: u64) {
-    state.player.send(PlayerCommand::RemoveQueueItem(queue_item_id));
+fn player_remove_queue_item(state: State<'_, AppState>, queue_item_id: u64) -> CmdResult<()> {
+    state.player.send(PlayerCommand::RemoveQueueItem(queue_item_id))
 }
 
 #[tauri::command]
-fn player_clear_queue(state: State<'_, AppState>) {
-    state.player.send(PlayerCommand::ClearQueue);
+fn player_clear_queue(state: State<'_, AppState>) -> CmdResult<()> {
+    state.player.send(PlayerCommand::ClearQueue)
 }
 
 #[tauri::command]
@@ -226,14 +257,55 @@ fn player_get_state(state: State<'_, AppState>) -> PlayerState {
 
 // -------------------------------------------------------------------- app
 
+fn startup_database_error_message(path: &std::path::Path, error: &anahata_library::LibraryError) -> String {
+    format!(
+        "Anāhata could not open or validate the library database.\n\n\
+         Database: {}\n\n\
+         {error}\n\n\
+         The original database file has not been deleted or replaced.",
+        path.display()
+    )
+}
+
 pub fn run() {
     let _ = env_logger::try_init();
 
-    tauri::Builder::default()
+    let result = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let data_dir = app.path().app_data_dir()?;
-            let db = Arc::new(Database::open(data_dir.join("library.db"))?);
+            let data_dir = match app.path().app_data_dir() {
+                Ok(path) => path,
+                Err(error) => {
+                    let message = format!(
+                        "Anāhata could not locate a safe application data directory.\n\n\
+                         {error}\n\n\
+                         No library database was created or modified."
+                    );
+                    log::error!("{message}");
+                    let app_handle = app.handle().clone();
+                    app.dialog()
+                        .message(message)
+                        .title("Anāhata - Startup error")
+                        .kind(MessageDialogKind::Error)
+                        .show(move |_| app_handle.exit(1));
+                    return Err(Box::new(error));
+                }
+            };
+            let db_path = data_dir.join("library.db");
+            let db = match Database::open(&db_path) {
+                Ok(db) => Arc::new(db),
+                Err(error) => {
+                    let message = startup_database_error_message(&db_path, &error);
+                    log::error!("{message}");
+                    let app_handle = app.handle().clone();
+                    app.dialog()
+                        .message(message)
+                        .title("Anāhata - Database error")
+                        .kind(MessageDialogKind::Error)
+                        .show(move |_| app_handle.exit(1));
+                    return Err(Box::new(error));
+                }
+            };
             let player = PlaybackManager::start(vec![Arc::new(TauriObserver { app: app.handle().clone() })]);
             app.manage(AppState { player, db, active_scan: Mutex::new(None) });
             Ok(())
@@ -263,6 +335,57 @@ pub fn run() {
             player_clear_queue,
             player_get_state,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running Anāhata");
+        .run(tauri::generate_context!());
+
+    if let Err(error) = result {
+        log::error!("Anāhata exited because of a startup or runtime error: {error}");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn startup_database_error_message_identifies_preservation() {
+        let path = std::path::Path::new("/home/user/.local/share/Anahata/library.db");
+        let error = anahata_library::LibraryError::DatabaseIntegrity {
+            path: path.to_path_buf(),
+            detail: "corruption".to_string(),
+        };
+        let message = startup_database_error_message(path, &error);
+        assert!(message.contains("could not open or validate"));
+        assert!(message.contains("library.db"));
+        assert!(message.contains("has not been deleted or replaced"));
+    }
+
+    #[test]
+    fn serialized_track_and_queue_state_do_not_expose_file_paths() {
+        let track = TrackRow {
+            id: 1,
+            title: "Song".to_string(),
+            artist: "Artist".to_string(),
+            album: "Album".to_string(),
+            duration_ms: 1000,
+            rel_path: "private/song.flac".to_string(),
+            folder_location: "/home/user/Music".to_string(),
+        };
+        let row_json = serde_json::to_value(&track).unwrap();
+        assert!(row_json.get("rel_path").is_none());
+        assert!(row_json.get("folder_location").is_none());
+
+        let track_json = serde_json::to_value(TrackView::from(track)).unwrap();
+        assert!(track_json.get("rel_path").is_none());
+        assert!(track_json.get("folder_location").is_none());
+
+        let queue_item = anahata_player::QueueItem {
+            id: 1,
+            track_id: 1,
+            path: "/home/user/Music/private/song.flac".into(),
+            title: "Song".to_string(),
+            artist: "Artist".to_string(),
+        };
+        let queue_json = serde_json::to_value(queue_item).unwrap();
+        assert!(queue_json.get("path").is_none());
+    }
 }

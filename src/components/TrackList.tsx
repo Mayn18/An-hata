@@ -4,8 +4,15 @@ import { usePlayerStore } from '../stores/playerStore';
 import { Track } from '../types';
 
 export const TrackList: React.FC = () => {
-  const { tracks, totalTracks, current_item, status, playTrack, togglePlay, isLoading, searchQuery, folders } =
-    usePlayerStore();
+  const tracks = usePlayerStore((s) => s.tracks);
+  const totalTracks = usePlayerStore((s) => s.totalTracks);
+  const current_item = usePlayerStore((s) => s.current_item);
+  const status = usePlayerStore((s) => s.status);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const isLoading = usePlayerStore((s) => s.isLoading);
+  const searchQuery = usePlayerStore((s) => s.searchQuery);
+  const folders = usePlayerStore((s) => s.folders);
 
   const formatDuration = (ms: number) => {
     const totalSecs = Math.floor(ms / 1000);
@@ -70,6 +77,7 @@ export const TrackList: React.FC = () => {
                           playTrack(track);
                         }
                       }}
+                      aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
                       className="w-6 h-6 rounded flex items-center justify-center text-slate-300 group-hover:text-primary transition-colors"
                     >
                       {isPlaying ? (
