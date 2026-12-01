@@ -73,6 +73,7 @@ fn upgrades_v1_transactionally_with_indexes_and_backup() {
     assert_eq!(version, 1);
     assert_eq!(folders, 1);
 
+    drop(backup);
     drop(db);
     std::fs::remove_dir_all(dir).unwrap();
 }

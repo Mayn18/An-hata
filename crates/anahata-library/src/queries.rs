@@ -111,10 +111,11 @@ impl Queries {
             *result_id.lock().map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))? = Some(conn.last_insert_rowid());
             Ok(())
         })?;
-        playlist_id
+        let result = playlist_id
             .lock()
             .map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))?
-            .ok_or_else(|| crate::error::LibraryError::Internal("Playlist was not created".into()))
+            .ok_or_else(|| crate::error::LibraryError::Internal("Playlist was not created".into()));
+        result
     }
 
     pub fn rename_playlist(db: &Database, playlist_id: i64, name: &str) -> LibraryResult<()> {
