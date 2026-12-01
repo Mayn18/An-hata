@@ -21,6 +21,7 @@ pub enum EngineEvent {
 
 pub struct AudioEngine {
     output: Option<AudioOutput>,
+    output_error: Option<String>,
     current_voice: Option<Voice>,
     current_path: Option<PathBuf>,
     volume: f32,
@@ -30,19 +31,20 @@ pub struct AudioEngine {
 
 impl AudioEngine {
     /// Initializes the audio engine. Tries to open the default CPAL output device.
-    /// If no audio device is found (e.g. headless CI), returns Ok with output = None.
+    /// Output initialization errors are returned when playback is requested, allowing the
+    /// playback manager to remain alive and report the failure through its normal state path.
     pub fn new() -> AudioResult<Self> {
-        let output = match AudioOutput::start() {
-            Ok(out) => Some(out),
-            Err(AudioError::DeviceUnavailable(msg)) => {
-                log::warn!("Audio device unavailable: {msg}. Running in headless/silent mode.");
-                None
+        let (output, output_error) = match AudioOutput::start() {
+            Ok(output) => (Some(output), None),
+            Err(error) => {
+                log::error!("Audio output initialization failed: {error}");
+                (None, Some(error.to_string()))
             }
-            Err(e) => return Err(e),
         };
 
         Ok(Self {
             output,
+            output_error,
             current_voice: None,
             current_path: None,
             volume: 1.0,
@@ -84,6 +86,13 @@ impl AudioEngine {
     ///
     /// On error the previous track is left untouched, so the caller can decide what to do.
     pub fn play_file<P: AsRef<Path>>(&mut self, path: P) -> AudioResult<()> {
+        if self.output.is_none() {
+            return Err(AudioError::DeviceUnavailable(
+                self.output_error
+                    .clone()
+                    .unwrap_or_else(|| "No audio output is available".to_string()),
+            ));
+        }
         self.install_voice(path.as_ref(), 0.0)?;
         if let Some(ref output) = self.output {
             output.send_command(AudioOutputCommand::Resume)?;
@@ -206,5 +215,31 @@ impl AudioEngine {
     /// Returns the output sample rate decoded audio is converted to.
     pub fn sample_rate(&self) -> u32 {
         self.output_rate()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn playback_without_an_output_device_returns_an_error_without_spawning_a_voice() {
+        let mut engine = AudioEngine {
+            output: None,
+            output_error: Some("no output device".to_string()),
+            current_voice: None,
+            current_path: None,
+            volume: 1.0,
+            voice_id_counter: AtomicU64::new(1),
+            event_reported: false,
+        };
+
+        let error = engine.play_file("missing.wav").unwrap_err();
+
+        assert!(
+            matches!(error, AudioError::DeviceUnavailable(message) if message == "no output device")
+        );
+        assert!(engine.current_voice.is_none());
+        assert!(engine.current_path.is_none());
     }
 }

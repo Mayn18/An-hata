@@ -1,40 +1,150 @@
 import React from 'react';
+import { Check, Circle, FolderPlus, Moon, RefreshCw, Sun } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
+import type { Theme } from '../App';
 
-export const SettingsView: React.FC = () => {
-  const { folders, lastScan } = usePlayerStore();
+interface SettingsViewProps {
+  theme: Theme;
+  onThemeChange: (theme: Theme) => void;
+}
+
+export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange }) => {
+  const folders = usePlayerStore((s) => s.folders);
+  const lastScan = usePlayerStore((s) => s.lastScan);
+  const addFolder = usePlayerStore((s) => s.addFolder);
+  const rescanAll = usePlayerStore((s) => s.rescanAll);
+  const cancelScan = usePlayerStore((s) => s.cancelScan);
+  const scanning = usePlayerStore((s) => s.scanning);
+  const scanProgress = usePlayerStore((s) => s.scanProgress);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
+
   return (
-    <div className="flex-1 overflow-y-auto p-8 text-slate-300">
-      <h3 className="text-xl font-bold mb-4 text-white">Library folders</h3>
-      {folders.length === 0 ? (
-        <p className="text-sm text-secondary">No folders yet. Use “Add Folder” in the header.</p>
-      ) : (
-        <ul className="space-y-2">
-          {folders.map((f) => (
-            <li key={f.id} className="rounded-lg border border-border/60 bg-surface/40 px-4 py-3">
-              <p className="text-sm font-medium text-slate-100 truncate">{f.display_name}</p>
-              <p className="text-xs text-secondary truncate">{f.location}</p>
-              <p className="text-xs text-secondary/80 mt-1">
-                {f.track_count} tracks ·{' '}
-                {f.availability === 'unavailable' ? 'not reachable (drive unplugged?)' : f.availability}
-                {f.last_scan_at ? ` · last scanned ${new Date(f.last_scan_at).toLocaleString()}` : ' · never scanned'}
-              </p>
-            </li>
-          ))}
-        </ul>
-      )}
+    <section className="min-h-0 flex-1 overflow-y-auto px-7 pb-8 pt-7 sm:px-9 sm:pt-9">
+      <div className="mb-7">
+        <h2 className="view-title text-[34px]">Settings</h2>
+        <p className="mt-1.5 text-xs text-secondary/80">A few thoughtful touches for your listening space.</p>
+      </div>
 
-      {lastScan && (
-        <div className="mt-8">
-          <h3 className="text-xl font-bold mb-3 text-white">Last scan</h3>
-          <p className="text-sm text-secondary">
-            {lastScan.cancelled ? 'Cancelled. ' : ''}
-            {lastScan.files_seen} files seen · {lastScan.added} added · {lastScan.updated} updated · {lastScan.moved} moved ·{' '}
-            {lastScan.missing} missing · {lastScan.duplicates} duplicates · {lastScan.skipped} unchanged ·{' '}
-            {lastScan.unsupported} unsupported · {lastScan.errors} errors
-          </p>
-        </div>
-      )}
-    </div>
+      <div className="mx-auto grid max-w-4xl gap-4">
+        <section className="border-b border-border/20 pb-5">
+          <div className="flex flex-wrap items-start justify-between gap-5">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Appearance</h3>
+              <p className="mt-1 text-xs text-secondary">Choose a comfortable look for your listening space.</p>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Color theme">
+              {([
+                { id: 'obsidian', label: 'Obsidian', Icon: Moon },
+                { id: 'parchment', label: 'Parchment', Icon: Sun },
+                { id: 'midnight', label: 'Midnight', Icon: Circle },
+              ] as const).map(({ id, label, Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => onThemeChange(id)}
+                  aria-pressed={theme === id}
+                  className={`focus-ring motion-control inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium ${
+                    theme === id ? 'border-primary/25 bg-primary/[0.12] text-primary' : 'border-transparent text-secondary hover:bg-white/[0.045] hover:text-ink'
+                  }`}
+                >
+                  <span className={`theme-swatch-${id} h-3.5 w-3.5 rounded-full border`} aria-hidden="true" />
+                  <Icon className="h-3.5 w-3.5" /> {label}
+                  {theme === id && <Check className="h-3 w-3" />}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="border-b border-border/20 py-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-semibold text-ink">Music folders</h3>
+              <p className="mt-1 text-xs text-secondary">Anāhata indexes your files in place. Your music is never moved.</p>
+            </div>
+            <div className="flex items-center gap-2">
+              {scanning ? (
+                <button type="button" onClick={() => void cancelScan()} className="focus-ring motion-control h-9 rounded-lg border border-danger/20 px-3 text-xs text-danger hover:bg-danger/10 active:scale-[0.98]">
+                  Cancel scan
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => void rescanAll()}
+                  disabled={!backendAvailable || folders.length === 0}
+                  className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-secondary hover:bg-white/[0.06] hover:text-ink active:scale-[0.98] disabled:opacity-40"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Rescan
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => void addFolder()}
+                disabled={!backendAvailable || scanning}
+                className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.12] px-3 text-xs font-medium text-primary hover:bg-primary/20 active:scale-[0.98] disabled:opacity-40"
+              >
+                <FolderPlus className="h-3.5 w-3.5" /> Add folder
+              </button>
+            </div>
+          </div>
+
+          {scanning && (
+            <div role="status" aria-live="polite" className="feedback-enter mb-3 border-l-2 border-primary/45 bg-primary/[0.06] px-3 py-2 text-[11px] text-primary">
+              {scanProgress && scanProgress.files_total > 0
+                ? `Scanning ${scanProgress.files_done.toLocaleString()} of ${scanProgress.files_total.toLocaleString()} files`
+                : 'Preparing scan…'}
+            </div>
+          )}
+
+          {folders.length === 0 ? (
+            <p className="border-t border-border/10 py-5 text-xs text-secondary">No folders added yet.</p>
+          ) : (
+            <ul className="divide-y divide-white/[0.07]">
+              {folders.map((folder) => (
+                <li key={folder.id} className="flex min-w-0 items-center gap-3 py-3 first:pt-1 last:pb-1">
+                  <FolderPlus className="h-4 w-4 shrink-0 text-secondary/70" strokeWidth={1.6} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-medium text-ink/90">{folder.display_name}</p>
+                    <p className="mt-1 truncate text-[10px] text-secondary/75">{folder.location}</p>
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <span className={`inline-flex items-center gap-1.5 text-[10px] ${folder.availability === 'available' ? 'text-primary/90' : 'text-warning'}`}>
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+                      {folder.availability === 'unavailable' ? 'Unavailable' : folder.availability === 'unknown' ? 'Not scanned' : 'Available'}
+                    </span>
+                    <p className="mt-1 text-[10px] tabular-nums text-secondary/65">
+                      {folder.track_count.toLocaleString()} tracks · {folder.last_scan_at ? new Date(folder.last_scan_at).toLocaleDateString() : 'Never scanned'}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        {lastScan && (
+          <section className="py-5">
+            <h3 className="text-sm font-semibold text-ink">Latest library scan</h3>
+            <p className="mt-1 text-xs text-secondary">
+              {lastScan.cancelled ? 'Scan cancelled · ' : 'Scan complete · '}
+              {lastScan.files_seen.toLocaleString()} files checked
+            </p>
+            <div className="mt-4 grid grid-cols-2 sm:grid-cols-4">
+              {[
+                ['Added', lastScan.added],
+                ['Updated', lastScan.updated],
+                ['Missing', lastScan.missing],
+                ['Issues', lastScan.errors + lastScan.unsupported],
+              ].map(([label, count]) => (
+                <div key={label} className="border-l border-border/15 px-3 py-2.5 first:border-l-0">
+                  <p className="text-[10px] text-secondary">{label}</p>
+                  <p className="mt-1 text-sm font-semibold tabular-nums text-ink">{count.toLocaleString()}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+    </section>
   );
 };

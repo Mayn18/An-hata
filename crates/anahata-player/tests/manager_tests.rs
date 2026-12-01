@@ -14,6 +14,7 @@ struct FakeBackend {
     started: Vec<PathBuf>,
     events: VecDeque<EngineEvent>,
     paused: bool,
+    pause_error: bool,
     position: f64,
     seeks: Vec<f64>,
 }
@@ -41,6 +42,9 @@ impl AudioBackend for FakeBackend {
         Ok(())
     }
     fn pause(&mut self) -> AudioResult<()> {
+        if self.pause_error {
+            return Err(AudioError::Internal("pause failed".into()));
+        }
         self.paused = true;
         Ok(())
     }
@@ -182,6 +186,21 @@ fn failed_play_item_restores_position_and_reports() {
 }
 
 #[test]
+fn failed_play_item_with_no_current_restores_all_items_as_upcoming() {
+    let rec = Arc::new(Recorder::default());
+    let mut p = Player::new(FakeBackend::default(), vec![rec.clone() as Arc<dyn PlayerObserver>]);
+    p.handle(PlayerCommand::Enqueue(item(0, "broken")));
+    p.backend_mut().broken.insert(PathBuf::from("/m/broken.flac"));
+    let queue_id = p.queue().upcoming_items()[0].id;
+
+    p.handle(PlayerCommand::PlayItem(queue_id));
+
+    assert!(p.state().current_item.is_none());
+    assert_eq!(p.state().up_next.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["broken"]);
+    assert_eq!(errors(&rec), 1);
+}
+
+#[test]
 fn load_queue_with_nothing_playable_ends_in_error_state() {
     let rec = Arc::new(Recorder::default());
     let mut p = Player::new(FakeBackend::default(), vec![rec.clone() as Arc<dyn PlayerObserver>]);
@@ -210,6 +229,20 @@ fn failure_on_last_track_ends_in_error() {
     p.tick();
     assert_eq!(p.status(), PlaybackStatus::Error);
     assert!(p.state().error.unwrap().contains("corrupt frame"));
+}
+
+#[test]
+fn repeat_all_wraps_when_next_track_cannot_be_played() {
+    let (mut p, _) = player(&["a", "b", "c"]);
+    p.handle(PlayerCommand::SetRepeat(RepeatMode::All));
+    p.handle(PlayerCommand::Next);
+    p.backend_mut().broken.insert(PathBuf::from("/m/c.flac"));
+    p.backend_mut().finish_current();
+    p.tick();
+
+    assert_eq!(current_title(&p), "a");
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(p.backend().current, Some(PathBuf::from("/m/a.flac")));
 }
 
 #[test]
@@ -253,6 +286,63 @@ fn removing_with_shuffle_on_keeps_current_and_order() {
 }
 
 #[test]
+fn enqueue_and_play_next_are_applied_before_later_progression() {
+    let (mut p, _) = player(&["a", "b", "c"]);
+    p.handle(PlayerCommand::Enqueue(item(0, "d")));
+    p.handle(PlayerCommand::PlayNext(item(0, "x")));
+
+    assert_eq!(
+        p.state().up_next.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(),
+        vec!["x", "b", "c", "d"]
+    );
+    p.handle(PlayerCommand::Next);
+    assert_eq!(current_title(&p), "x");
+    assert_eq!(p.state().up_next.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["b", "c", "d"]);
+}
+
+#[test]
+fn clear_upcoming_keeps_current_audio_and_stops_future_progression() {
+    let (mut p, _) = player(&["a", "b", "c"]);
+    p.handle(PlayerCommand::ClearQueue);
+
+    assert_eq!(current_title(&p), "a");
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(p.backend().current, Some(PathBuf::from("/m/a.flac")));
+    assert!(p.state().up_next.is_empty());
+
+    p.backend_mut().finish_current();
+    p.tick();
+    assert_eq!(p.status(), PlaybackStatus::Stopped);
+    assert!(p.state().current_item.is_none());
+}
+
+#[test]
+fn stale_reorder_after_progression_does_not_change_upcoming_order() {
+    let (mut p, rec) = player(&["a", "b", "c"]);
+    let old_revision = p.state().queue_revision;
+    let old_order: Vec<u64> = p.state().up_next.iter().map(|item| item.id).rev().collect();
+    p.handle(PlayerCommand::Next);
+    p.handle(PlayerCommand::ReorderUpcoming { item_ids: old_order, expected_revision: old_revision });
+
+    assert_eq!(current_title(&p), "b");
+    assert_eq!(p.state().up_next.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["c"]);
+    assert_eq!(errors(&rec), 1);
+}
+
+#[test]
+fn enqueue_after_exhaustion_starts_a_fresh_up_next_list() {
+    let (mut p, _) = player(&["a"]);
+    p.backend_mut().finish_current();
+    p.tick();
+    assert!(p.state().up_next.is_empty());
+
+    p.handle(PlayerCommand::Enqueue(item(0, "b")));
+    assert_eq!(p.state().up_next.iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["b"]);
+    p.handle(PlayerCommand::Play);
+    assert_eq!(current_title(&p), "b");
+}
+
+#[test]
 fn pause_resume_and_previous_restart() {
     let (mut p, _) = player(&["a", "b"]);
     p.handle(PlayerCommand::Pause);
@@ -274,10 +364,50 @@ fn pause_resume_and_previous_restart() {
 }
 
 #[test]
-fn snapshot_tracks_latest_state() {
+fn finish_event_while_paused_is_processed_when_play_resumes() {
     let (mut p, _) = player(&["a", "b"]);
+    p.handle(PlayerCommand::Pause);
+    p.backend_mut().finish_current();
+
+    p.tick();
+    assert_eq!(p.status(), PlaybackStatus::Paused);
+    assert_eq!(p.backend().events.len(), 1);
+
+    p.handle(PlayerCommand::Play);
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(current_title(&p), "b");
+    assert_eq!(p.backend().started.len(), 2);
+}
+
+#[test]
+fn failed_pause_is_reported_without_claiming_the_player_paused() {
+    let (mut p, rec) = player(&["a"]);
+    p.backend_mut().pause_error = true;
+
+    p.handle(PlayerCommand::Pause);
+
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert_eq!(errors(&rec), 1);
+    assert!(p
+        .state()
+        .error
+        .unwrap()
+        .contains("Failed to pause playback"));
+}
+
+#[test]
+fn snapshot_tracks_latest_state() {
+    let snapshot = Arc::new(Mutex::new(anahata_player::PlayerState::idle()));
+    let mut p = Player::with_snapshot(FakeBackend::default(), vec![], Arc::clone(&snapshot));
+    p.handle(PlayerCommand::LoadQueue {
+        items: vec![item(1, "a")],
+        start_index: Some(0),
+    });
     p.handle(PlayerCommand::SetVolume(0.25));
-    let snap = p.state();
+    p.backend_mut().position = 12.5;
+    p.tick();
+    let snap = snapshot.lock().unwrap().clone();
     assert_eq!(snap.volume, 0.25);
     assert_eq!(snap.current_item.unwrap().title, "a");
+    assert_eq!(snap.position.position_ms, 12_500);
 }

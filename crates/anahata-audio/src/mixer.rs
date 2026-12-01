@@ -158,7 +158,7 @@ impl Mixer {
         // Per-frame gain: master volume ramp times the pause/resume fade.
         let transport_target = if self.is_paused { 0.0 } else { 1.0 };
         let real_frames = read / 2;
-        for (idx, frame) in output.chunks_exact_mut(2).enumerate() {
+        for (idx, frame) in output.as_chunks_mut::<2>().0.iter_mut().enumerate() {
             if self.volume != self.target_volume {
                 let d = self.target_volume - self.volume;
                 self.volume = if d.abs() <= self.volume_step {

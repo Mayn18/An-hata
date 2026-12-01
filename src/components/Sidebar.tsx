@@ -1,56 +1,142 @@
-import React from 'react';
-import { Library, Disc3, ListMusic, Settings, Music2 } from 'lucide-react';
-import { usePlayerStore } from '../stores/playerStore';
+import React, { useState } from 'react';
+import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
+import { usePlayerStore, type View } from '../stores/playerStore';
+import { updateWithViewTransition } from '../services/viewTransition';
+import { PlaylistNameDialog } from './PlaylistNameDialog';
+import type { Playlist } from '../types';
 
 export const Sidebar: React.FC = () => {
-  const { activeView, setActiveView } = usePlayerStore();
+  const activeView = usePlayerStore((s) => s.activeView);
+  const setActiveView = usePlayerStore((s) => s.setActiveView);
+  const totalTracks = usePlayerStore((s) => s.totalTracks);
+  const playlists = usePlayerStore((s) => s.playlists);
+  const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
+  const openPlaylist = usePlayerStore((s) => s.openPlaylist);
+  const createPlaylist = usePlayerStore((s) => s.createPlaylist);
+  const renamePlaylist = usePlayerStore((s) => s.renamePlaylist);
+  const deletePlaylist = usePlayerStore((s) => s.deletePlaylist);
+  const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingPlaylist, setEditingPlaylist] = useState<Playlist | null>(null);
+
+  const openCreateDialog = () => {
+    setEditingPlaylist(null);
+    setDialogOpen(true);
+  };
+
+  const submitPlaylistName = async (name: string) => {
+    if (editingPlaylist) {
+      return renamePlaylist(editingPlaylist.id, name);
+    }
+    const id = await createPlaylist(name);
+    if (id === null) return false;
+    updateWithViewTransition(() => openPlaylist(id));
+    return true;
+  };
 
   const navItems = [
-    { id: 'library', label: 'All Songs', icon: Library },
+    { id: 'library', label: 'Songs', icon: Library },
     { id: 'albums', label: 'Albums', icon: Disc3 },
-    { id: 'playlists', label: 'Playlists', icon: ListMusic },
-    { id: 'settings', label: 'Settings', icon: Settings },
   ] as const;
 
   return (
-    <aside className="w-64 bg-surface border-r border-border flex flex-col justify-between p-4 select-none">
+    <aside className="sidebar-rail z-10 flex w-[12.5rem] shrink-0 flex-col justify-between px-4 pb-5 pt-6">
       <div>
-        <div className="flex items-center gap-3 px-2 py-4 mb-6 border-b border-border/50">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-sky-500/20">
-            <Music2 className="w-6 h-6" />
+        <div className="mb-12 flex items-center gap-3 px-2">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08] text-primary">
+            <AudioLines className="h-6 w-6" strokeWidth={1.8} />
           </div>
-          <div>
-            <h1 className="font-bold text-lg tracking-wider text-slate-100">Anāhata</h1>
-            <p className="text-xs text-secondary">Local Music Player</p>
-          </div>
+          <h1 className="text-[14px] font-semibold tracking-[0.12em] text-ink">ANĀHATA</h1>
         </div>
 
-        <nav className="space-y-1">
+        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Library</p>
+        <nav aria-label="Main navigation" className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveView(item.id)}
-                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                onClick={() => navigateTo(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`focus-ring motion-control group flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
                   isActive
-                    ? 'bg-primary/10 text-primary border border-primary/20'
-                    : 'text-secondary hover:text-slate-200 hover:bg-surfaceHover'
+                    ? 'border-primary text-primary'
+                    : 'border-transparent text-secondary hover:text-ink'
                 }`}
               >
-                <Icon className="w-5 h-5" />
+                <Icon className={`motion-control h-[18px] w-[18px] ${isActive ? '' : 'group-hover:scale-105'}`} strokeWidth={1.8} />
                 {item.label}
               </button>
             );
           })}
         </nav>
+
+        <div className="mb-2 mt-7 flex items-center justify-between px-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Playlists</p>
+          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-6 w-6 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+            <Plus className="h-3.5 w-3.5" />
+          </button>
+        </div>
+        <nav aria-label="Playlists" className="max-h-[34vh] space-y-0.5 overflow-y-auto">
+          {playlists.map((playlist) => {
+            const isActive = activeView === 'playlist' && selectedPlaylistId === playlist.id;
+            return (
+              <div key={playlist.id} className="group flex min-w-0 items-center">
+                <button
+                  type="button"
+                  onClick={() => updateWithViewTransition(() => openPlaylist(playlist.id))}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`focus-ring motion-control flex min-h-9 min-w-0 flex-1 items-center gap-2 border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-ink'}`}
+                >
+                  <Music2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
+                  <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
+                  <span className="text-[10px] tabular-nums text-secondary/65">{playlist.track_count}</span>
+                </button>
+                <div className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-ink">
+                    <Pencil className="h-3 w-3" />
+                  </button>
+                  <button type="button" onClick={() => { if (window.confirm(`Delete “${playlist.name}”?`)) void deletePlaylist(playlist.id); }} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-danger">
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="mx-3 my-6 h-px bg-border/15" />
+        <button
+          onClick={() => navigateTo('settings')}
+          aria-current={activeView === 'settings' ? 'page' : undefined}
+          className={`focus-ring motion-control flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
+            activeView === 'settings'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-secondary hover:text-ink'
+          }`}
+        >
+          <Settings className="h-[18px] w-[18px]" strokeWidth={1.8} />
+          Settings
+        </button>
       </div>
 
-      <div className="px-3 py-4 border-t border-border/40 text-xs text-secondary">
-        <p>Lossless & Gapless Engine</p>
-        <p className="text-[10px] text-secondary/60 mt-0.5">Symphonia + CPAL Powered</p>
+      <div className="border-t border-border/15 px-2 pt-4">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-secondary">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
+          Local library
+        </div>
+        <p className="mt-2 text-[11px] tabular-nums text-secondary/70">
+          {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
+        </p>
       </div>
+      {dialogOpen && (
+        <PlaylistNameDialog
+          initialName={editingPlaylist?.name}
+          onSubmit={submitPlaylistName}
+          onClose={() => setDialogOpen(false)}
+        />
+      )}
     </aside>
   );
 };

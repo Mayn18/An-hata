@@ -1,5 +1,6 @@
 use rand::seq::SliceRandom;
 use rand::thread_rng;
+use std::collections::HashSet;
 
 use crate::types::{QueueItem, RepeatMode};
 
@@ -21,6 +22,7 @@ pub struct Queue {
     repeat: RepeatMode,
     revision: u64,
     next_id: u64,
+    exhausted: bool,
 }
 
 impl Default for Queue {
@@ -39,6 +41,7 @@ impl Queue {
             repeat: RepeatMode::Off,
             revision: 0,
             next_id: 1,
+            exhausted: true,
         }
     }
 
@@ -66,6 +69,23 @@ impl Queue {
 
     pub fn current_queue_index(&self) -> Option<usize> {
         self.current_index
+    }
+
+    pub fn is_exhausted(&self) -> bool {
+        self.exhausted
+    }
+
+    pub fn upcoming_items(&self) -> Vec<QueueItem> {
+        let start = match self.current_index {
+            Some(index) => index + 1,
+            None if !self.exhausted => 0,
+            None => self.play_order.len(),
+        };
+        self.play_order
+            .iter()
+            .skip(start)
+            .filter_map(|&item_index| self.items.get(item_index).cloned())
+            .collect()
     }
 
     pub fn set_repeat(&mut self, mode: RepeatMode) {
@@ -131,12 +151,16 @@ impl Queue {
 
         self.items = items;
         self.rebuild_order();
+        self.exhausted = self.items.is_empty();
 
         if let Some(idx) = start_index {
             if idx < self.items.len() {
                 if self.shuffle {
-                    // Find where this item landed in play_order
-                    self.current_index = self.play_order.iter().position(|&x| x == idx);
+                    let position = self.play_order.iter().position(|&x| x == idx);
+                    if let Some(position) = position {
+                        self.play_order.swap(0, position);
+                    }
+                    self.current_index = Some(0);
                 } else {
                     self.current_index = Some(idx);
                 }
@@ -155,8 +179,127 @@ impl Queue {
     pub fn play_item(&mut self, queue_item_id: u64) -> Option<&QueueItem> {
         let item_idx = self.items.iter().position(|it| it.id == queue_item_id)?;
         let order_idx = self.play_order.iter().position(|&x| x == item_idx)?;
+        if self.current_index != Some(order_idx) || self.exhausted {
+            self.revision += 1;
+        }
         self.current_index = Some(order_idx);
+        self.exhausted = false;
         self.current_item()
+    }
+
+    pub fn clear_current(&mut self) {
+        if self.current_index.take().is_some() {
+            self.exhausted = self.items.is_empty();
+            self.revision += 1;
+        }
+    }
+
+    pub fn enqueue(&mut self, mut item: QueueItem) -> u64 {
+        self.prepare_for_enqueue();
+        item.id = self.allocate_id();
+        let id = item.id;
+        let item_index = self.items.len();
+        self.items.push(item);
+        self.play_order.push(item_index);
+        self.revision += 1;
+        id
+    }
+
+    pub fn play_next(&mut self, mut item: QueueItem) -> u64 {
+        self.prepare_for_enqueue();
+        item.id = self.allocate_id();
+        let id = item.id;
+        let item_index = self.items.len();
+        self.items.push(item);
+        let insert_at = self.current_index.map_or(0, |index| index + 1);
+        self.play_order.insert(insert_at, item_index);
+        self.revision += 1;
+        id
+    }
+
+    /// Reorders only future items. A revision check prevents a stale frontend snapshot from
+    /// overwriting queue progression or another queue mutation.
+    pub fn reorder_upcoming(&mut self, item_ids: &[u64], expected_revision: u64) -> Result<(), String> {
+        if expected_revision != self.revision {
+            return Err("The queue changed before the reorder could be applied".to_string());
+        }
+
+        let start = self.current_index.map_or(0, |index| index + 1);
+        let existing: Vec<usize> = self.play_order.iter().skip(start).copied().collect();
+        if existing.len() != item_ids.len() {
+            return Err("The reorder must include every upcoming queue item".to_string());
+        }
+
+        let requested: Option<Vec<usize>> = item_ids
+            .iter()
+            .map(|id| self.items.iter().position(|item| item.id == *id))
+            .collect();
+        let Some(requested) = requested else {
+            return Err("The reorder contains an unknown queue item".to_string());
+        };
+        if requested.iter().copied().collect::<HashSet<_>>() != existing.iter().copied().collect() {
+            return Err("The reorder may only change the order of upcoming items".to_string());
+        }
+
+        let mut order = self.play_order[..start].to_vec();
+        order.extend(requested);
+        if order != self.play_order {
+            self.play_order = order;
+            self.revision += 1;
+        }
+        Ok(())
+    }
+
+    /// Removes future items while retaining the current item and previous queue history.
+    /// If there is no current item, the exhausted queue is cleared in full.
+    pub fn clear_upcoming(&mut self) -> usize {
+        let keep_order = self.current_index.map_or_else(Vec::new, |index| self.play_order[..=index].to_vec());
+        let mut keep_item = vec![false; self.items.len()];
+        for &item_index in &keep_order {
+            keep_item[item_index] = true;
+        }
+
+        let old_len = self.items.len();
+        let mut remap = vec![usize::MAX; old_len];
+        let mut retained = Vec::with_capacity(keep_order.len());
+        for (old_index, item) in self.items.drain(..).enumerate() {
+            if keep_item[old_index] {
+                remap[old_index] = retained.len();
+                retained.push(item);
+            }
+        }
+
+        let removed = old_len - retained.len();
+        if removed == 0 {
+            self.exhausted = self.current_index.is_none();
+            return 0;
+        }
+
+        self.items = retained;
+        self.play_order = keep_order.iter().map(|&index| remap[index]).collect();
+        self.current_index = self.current_index.map(|_| self.play_order.len() - 1);
+        self.exhausted = self.current_index.is_none();
+        self.revision += 1;
+        removed
+    }
+
+    fn prepare_for_enqueue(&mut self) {
+        if self.exhausted {
+            self.items.clear();
+            self.play_order.clear();
+            self.current_index = None;
+            self.exhausted = false;
+        }
+    }
+
+    fn allocate_id(&mut self) -> u64 {
+        loop {
+            let id = self.next_id;
+            self.next_id = self.next_id.wrapping_add(1).max(1);
+            if !self.items.iter().any(|item| item.id == id) {
+                return id;
+            }
+        }
     }
 
     /// Natural advance, used when a track finishes by itself. Repeat One replays the same track.
@@ -170,17 +313,26 @@ impl Queue {
             RepeatMode::One => self.current_item(),
             RepeatMode::All => {
                 let cur = self.current_index.unwrap_or(0);
-                self.current_index = Some((cur + 1) % self.play_order.len());
+                let next = Some((cur + 1) % self.play_order.len());
+                if self.current_index != next || self.exhausted {
+                    self.revision += 1;
+                }
+                self.current_index = next;
+                self.exhausted = false;
                 self.current_item()
             }
             RepeatMode::Off => {
                 let cur = self.current_index.unwrap_or(0);
                 if cur + 1 < self.play_order.len() {
                     self.current_index = Some(cur + 1);
+                    self.exhausted = false;
+                    self.revision += 1;
                     self.current_item()
                 } else {
                     // Reached end of queue
                     self.current_index = None;
+                    self.exhausted = true;
+                    self.revision += 1;
                     None
                 }
             }
@@ -194,16 +346,20 @@ impl Queue {
         if self.items.is_empty() {
             return None;
         }
-        let cur = self.current_index.unwrap_or(0);
         let last = self.play_order.len() - 1;
-        if cur < last {
-            self.current_index = Some(cur + 1);
-        } else if self.repeat == RepeatMode::Off {
-            self.current_index = None;
-            return None;
-        } else {
-            self.current_index = Some(0);
+        match self.current_index {
+            None => self.current_index = Some(0),
+            Some(cur) if cur < last => self.current_index = Some(cur + 1),
+            Some(_) if self.repeat == RepeatMode::Off => {
+                self.current_index = None;
+                self.exhausted = true;
+                self.revision += 1;
+                return None;
+            }
+            Some(_) => self.current_index = Some(0),
         }
+        self.exhausted = false;
+        self.revision += 1;
         self.current_item()
     }
 
@@ -213,6 +369,8 @@ impl Queue {
         let cur = self.current_index?;
         if cur + 1 < self.play_order.len() {
             self.current_index = Some(cur + 1);
+            self.exhausted = false;
+            self.revision += 1;
             self.current_item()
         } else {
             None
@@ -229,7 +387,11 @@ impl Queue {
             self.current_index = Some(cur - 1);
         } else if self.repeat == RepeatMode::All {
             self.current_index = Some(self.play_order.len() - 1);
+        } else {
+            return None;
         }
+        self.exhausted = false;
+        self.revision += 1;
         self.current_item()
     }
 
@@ -237,6 +399,7 @@ impl Queue {
         self.items.clear();
         self.play_order.clear();
         self.current_index = None;
+        self.exhausted = true;
         self.revision += 1;
     }
 
@@ -272,6 +435,11 @@ impl Queue {
         }
 
         self.revision += 1;
+        if self.current_index.is_some() {
+            self.exhausted = false;
+        } else if removed_current || self.items.is_empty() {
+            self.exhausted = true;
+        }
         RemoveOutcome { removed: true, removed_current }
     }
 

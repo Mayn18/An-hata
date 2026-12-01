@@ -4,8 +4,6 @@ export interface Track {
   artist: string;
   album: string;
   duration_ms: number;
-  rel_path: string;
-  folder_location: string;
 }
 
 export interface Album {
@@ -22,6 +20,12 @@ export interface Folder {
   display_name: string;
   availability: 'available' | 'unavailable' | 'unknown';
   last_scan_at: number | null;
+  track_count: number;
+}
+
+export interface Playlist {
+  id: number;
+  name: string;
   track_count: number;
 }
 
@@ -69,6 +73,7 @@ export interface PlayerState {
   queue_revision: number;
   current_queue_index: number | null;
   current_item: QueueItem | null;
+  up_next: QueueItem[];
   position: PlaybackPosition;
   volume: number;
   shuffle: boolean;

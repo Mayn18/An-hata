@@ -1,14 +1,42 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { Header } from './components/Header';
 import { TrackList } from './components/TrackList';
 import { PlayerBar } from './components/PlayerBar';
-import { AlbumGrid } from './components/AlbumGrid';
 import { SettingsView } from './components/SettingsView';
+import { AlbumGrid } from './components/AlbumGrid';
+import { PlaylistView } from './components/PlaylistView';
 import { usePlayerStore } from './stores/playerStore';
 
+export type Theme = 'obsidian' | 'parchment' | 'midnight';
+
+function readTheme(): Theme {
+  try {
+    const savedTheme = localStorage.getItem('anahata-theme');
+    if (savedTheme === 'parchment' || savedTheme === 'midnight') return savedTheme;
+    return savedTheme === 'light' ? 'parchment' : 'obsidian';
+  } catch (error) {
+    console.warn('Could not read the saved appearance preference:', error);
+    return 'obsidian';
+  }
+}
+
 export const App: React.FC = () => {
-  const { init, activeView, errorMessage, dismissError } = usePlayerStore();
+  const init = usePlayerStore((s) => s.init);
+  const activeView = usePlayerStore((s) => s.activeView);
+  const errorMessage = usePlayerStore((s) => s.errorMessage);
+  const dismissError = usePlayerStore((s) => s.dismissError);
+  const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
+  const [theme, setTheme] = useState<Theme>(readTheme);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem('anahata-theme', theme);
+    } catch (error) {
+      console.warn('Could not save the appearance preference:', error);
+    }
+  }, [theme]);
 
   useEffect(() => {
     let off: (() => void) | undefined;
@@ -24,28 +52,28 @@ export const App: React.FC = () => {
   }, [init]);
 
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-background text-slate-100">
-      <div className="flex flex-1 overflow-hidden">
+    <div data-theme={theme} className="flex h-screen w-screen overflow-hidden bg-background text-ink">
+      <div className="flex min-h-0 flex-1 overflow-hidden">
         <Sidebar />
-        <main className="flex-1 flex flex-col min-w-0 bg-background overflow-hidden">
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <Header />
           {errorMessage && (
-            <div role="alert" className="flex items-start justify-between gap-4 px-8 py-2 text-sm bg-red-500/10 text-red-200 border-b border-red-500/30">
+            <div role="alert" className="feedback-enter mx-8 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
               <span>{errorMessage}</span>
-              <button onClick={dismissError} className="shrink-0 underline underline-offset-2">Dismiss</button>
+              <button onClick={dismissError} className="focus-ring shrink-0 px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
             </div>
           )}
-          {activeView === 'library' && <TrackList />}
-          {activeView === 'albums' && <AlbumGrid />}
-          {activeView === 'playlists' && (
-            <div className="flex-1 flex items-center justify-center text-secondary">
-              <p>Playlists are not built yet.</p>
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            <div key={activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
+              {activeView === 'library' && <TrackList />}
+              {activeView === 'albums' && <AlbumGrid />}
+              {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
+              {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
             </div>
-          )}
-          {activeView === 'settings' && <SettingsView />}
-        </main>
+          </main>
+          <PlayerBar />
+        </div>
       </div>
-      <PlayerBar />
     </div>
   );
 };

@@ -10,6 +10,7 @@
 use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
@@ -285,6 +286,10 @@ impl Scanner {
         let mut entries: Vec<FileEntry> = Vec::new();
         let mut walk_incomplete = false;
         for res in WalkDir::new(root).follow_links(false) {
+            if opts.cancelled() {
+                summary.cancelled = true;
+                break;
+            }
             let entry = match res {
                 Ok(e) => e,
                 Err(e) => {
@@ -311,6 +316,7 @@ impl Scanner {
             let rel = path.strip_prefix(root).ok().and_then(|p| p.to_str());
             let Some(rel_path) = rel.map(str::to_string) else {
                 log::warn!("Skipping path that is not valid UTF-8: {}", path.display());
+                walk_incomplete = true;
                 summary.unsupported += 1;
                 continue;
             };
@@ -318,6 +324,7 @@ impl Scanner {
                 Ok(m) => m,
                 Err(e) => {
                     log::warn!("Cannot stat {}: {e}", path.display());
+                    walk_incomplete = true;
                     summary.errors += 1;
                     continue;
                 }
@@ -329,6 +336,19 @@ impl Scanner {
                 .map(|d| d.as_millis() as i64)
                 .unwrap_or(0);
             entries.push(FileEntry { path: path.to_path_buf(), rel_path, size: meta.len() as i64, mtime_ms, ext });
+        }
+
+        if !summary.cancelled
+            && summary.files_seen == 0
+            && db.readers.with_connection(|conn| {
+                Ok(conn.query_row(
+                    "SELECT EXISTS(SELECT 1 FROM tracks WHERE folder_id = ?1);",
+                    params![folder_id],
+                    |row| row.get::<_, bool>(0),
+                )?)
+            })?
+        {
+            return Err(LibraryError::FileUnavailable(root.to_path_buf()));
         }
 
         let traversal_complete = !walk_incomplete;
@@ -387,7 +407,7 @@ impl Scanner {
             let known = existing.get(&entry.rel_path);
             if let Some(ex) = known {
                 let unchanged = ex.size == entry.size && ex.mtime_ms == entry.mtime_ms;
-                if unchanged && (ex.status == "ok" || ex.status == "unreadable") {
+                if unchanged && ex.status == "ok" {
                     ops.push(Op::Touch(ex.id));
                     summary.skipped += 1;
                     Self::maybe_flush(db, folder_id, scan_id, &mut ops, &counts, opts, total, done)?;
@@ -396,7 +416,9 @@ impl Scanner {
             }
 
             let fingerprint = compute_fingerprint(&entry.path).ok();
-            match extract_metadata(&entry.path) {
+            let metadata = catch_unwind(AssertUnwindSafe(|| extract_metadata(&entry.path)))
+                .unwrap_or_else(|_| Err(LibraryError::Metadata("Metadata parser panicked".to_string())));
+            match metadata {
                 Ok(meta) if is_unsupported_codec(&meta) => {
                     log::info!("Not indexing {} (codec not playable by this build)", entry.path.display());
                     summary.unsupported += 1;
@@ -483,11 +505,11 @@ impl Scanner {
             if mark_missing {
                 missing = tx.execute(
                     "UPDATE tracks SET status = 'missing', missing_since = COALESCE(missing_since, ?3), is_visible = 0
-                     WHERE folder_id = ?1 AND status = 'ok'
+                     WHERE folder_id = ?1 AND status IN ('ok', 'unreadable')
                        AND (last_seen_scan_id IS NULL OR last_seen_scan_id <> ?2);",
                     params![folder_id, scan_id, now],
                 )?;
-                promote_duplicates(&tx)?;
+                reconcile_duplicate_refs(&tx)?;
                 purged = purge_missing(&tx, folder_id, now - PURGE_AFTER_MS)?;
             }
             refresh_aggregates(&tx)?;
@@ -753,29 +775,46 @@ fn write_track(
     Ok((track_id, duplicate_of.is_some()))
 }
 
-/// If the original of a hidden duplicate went missing, the oldest remaining copy takes its place.
-fn promote_duplicates(tx: &Transaction) -> LibraryResult<()> {
-    let orphaned: Vec<i64> = {
+/// Reassigns or reveals copies whose original is missing or no longer has matching content.
+fn reconcile_duplicate_refs(tx: &Transaction) -> LibraryResult<()> {
+    let orphaned: Vec<(i64, i64, Option<String>)> = {
         let mut stmt = tx.prepare(
-            "SELECT DISTINCT d.duplicate_of FROM tracks d JOIN tracks o ON d.duplicate_of = o.id WHERE o.status <> 'ok';",
+            "SELECT d.id, d.file_size, d.fingerprint
+             FROM tracks d JOIN tracks o ON d.duplicate_of = o.id
+             WHERE d.status = 'ok'
+               AND (o.status <> 'ok' OR d.file_size <> o.file_size OR d.fingerprint IS NOT o.fingerprint)
+             ORDER BY d.id;",
         )?;
-        let rows = stmt.query_map([], |r| r.get(0))?;
+        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
         rows.collect::<Result<_, _>>()?
     };
-    for original in orphaned {
-        let promote: Option<i64> = tx
-            .query_row(
-                "SELECT id FROM tracks WHERE duplicate_of = ?1 AND status = 'ok' ORDER BY id LIMIT 1;",
-                params![original],
-                |r| r.get(0),
+    for (track_id, file_size, fingerprint) in orphaned {
+        let replacement = if let Some(fingerprint) = fingerprint {
+            tx.query_row(
+                "SELECT id FROM tracks
+                 WHERE id <> ?1 AND file_size = ?2 AND fingerprint = ?3 AND status = 'ok'
+                   AND is_visible = 1 AND duplicate_of IS NULL
+                 ORDER BY id LIMIT 1;",
+                params![track_id, file_size, fingerprint],
+                |row| row.get::<_, i64>(0),
             )
-            .optional()?;
-        if let Some(p) = promote {
-            tx.execute("UPDATE tracks SET duplicate_of = NULL, is_visible = 1 WHERE id = ?1;", params![p])?;
-            tx.execute(
-                "UPDATE tracks SET duplicate_of = ?1 WHERE duplicate_of = ?2 AND id <> ?1;",
-                params![p, original],
-            )?;
+            .optional()?
+        } else {
+            None
+        };
+        match replacement {
+            Some(original) => {
+                tx.execute(
+                    "UPDATE tracks SET duplicate_of = ?2, is_visible = 0 WHERE id = ?1;",
+                    params![track_id, original],
+                )?;
+            }
+            None => {
+                tx.execute(
+                    "UPDATE tracks SET duplicate_of = NULL, is_visible = 1 WHERE id = ?1;",
+                    params![track_id],
+                )?;
+            }
         }
     }
     Ok(())

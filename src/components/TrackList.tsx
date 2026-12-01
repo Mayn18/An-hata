@@ -1,104 +1,237 @@
-import React from 'react';
-import { Play, Pause, Clock } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUp, Clock3, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
-import { Track } from '../types';
+import type { Track } from '../types';
+import { AddTrackToPlaylistDialog } from './AddTrackToPlaylistDialog';
+
+const formatDuration = (ms: number) => {
+  const totalSecs = Math.floor(ms / 1000);
+  return `${Math.floor(totalSecs / 60)}:${(totalSecs % 60).toString().padStart(2, '0')}`;
+};
 
 export const TrackList: React.FC = () => {
-  const { tracks, totalTracks, current_item, status, playTrack, togglePlay, isLoading, searchQuery, folders } =
-    usePlayerStore();
+  const tracks = usePlayerStore((s) => s.tracks);
+  const totalTracks = usePlayerStore((s) => s.totalTracks);
+  const currentItem = usePlayerStore((s) => s.current_item);
+  const status = usePlayerStore((s) => s.status);
+  const playTrack = usePlayerStore((s) => s.playTrack);
+  const togglePlay = usePlayerStore((s) => s.togglePlay);
+  const isLoading = usePlayerStore((s) => s.isLoading);
+  const searchQuery = usePlayerStore((s) => s.searchQuery);
+  const folders = usePlayerStore((s) => s.folders);
+  const addFolder = usePlayerStore((s) => s.addFolder);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
+  const loadMoreTracks = usePlayerStore((s) => s.loadMoreTracks);
+  const addToQueue = usePlayerStore((s) => s.addToQueue);
+  const playNext = usePlayerStore((s) => s.playNext);
+  const playlists = usePlayerStore((s) => s.playlists);
+  const addTrackToPlaylist = usePlayerStore((s) => s.addTrackToPlaylist);
+  const [trackForPlaylist, setTrackForPlaylist] = useState<Track | null>(null);
 
-  const formatDuration = (ms: number) => {
-    const totalSecs = Math.floor(ms / 1000);
-    const mins = Math.floor(totalSecs / 60);
-    const secs = totalSecs % 60;
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+  const searching = Boolean(searchQuery.trim());
 
   return (
-    <div className="flex-1 overflow-y-auto px-8 py-6">
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-100">Songs</h2>
-          <p className="text-sm text-secondary mt-1">{searchQuery.trim() ? `${tracks.length} results` : `${totalTracks} tracks in your library${totalTracks > tracks.length ? ` (showing first ${tracks.length})` : ''}`}</p>
+    <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div className="flex shrink-0 items-end justify-between gap-5 px-8 pb-6 pt-4">
+        <div className="min-w-0">
+          <h2 className="view-title truncate text-[34px] leading-tight text-ink">
+            {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
+          </h2>
+          <p className="mt-2 text-[12px] text-secondary">
+            {searching
+              ? tracks.length === 200 ? 'Up to 200 matching tracks' : `${tracks.length} matching ${tracks.length === 1 ? 'track' : 'tracks'}`
+              : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'track' : 'tracks'}`}
+          </p>
         </div>
+        {tracks.length > 0 && (
+          <button
+            type="button"
+            onClick={() => playTrack(tracks[0])}
+            className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-background hover:brightness-105 active:scale-[0.98]"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            Play shown
+          </button>
+        )}
       </div>
 
-      {tracks.length === 0 && !isLoading && (
-        <div className="border border-dashed border-border rounded-xl p-10 text-center text-secondary text-sm">
-          {searchQuery.trim()
-            ? 'No songs match your search.'
-            : folders.length === 0
-              ? 'Your library is empty. Use “Add Folder” to choose where your music lives.'
-              : 'No playable songs found in your folders yet.'}
-        </div>
-      )}
-
-      {tracks.length > 0 && (
-      <div className="border border-border/60 rounded-xl overflow-hidden bg-surface/40">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-surface border-b border-border text-secondary text-xs uppercase tracking-wider">
-            <tr>
-              <th className="py-3 px-4 w-12 text-center">#</th>
-              <th className="py-3 px-4">Title</th>
-              <th className="py-3 px-4">Artist</th>
-              <th className="py-3 px-4">Album</th>
-              <th className="py-3 px-4 w-24 text-right pr-6">
-                <Clock className="w-4 h-4 inline" />
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border/30">
-            {tracks.map((track: Track, index: number) => {
-              const isCurrent = current_item?.track_id === track.id;
-              const isPlaying = isCurrent && status === 'Playing';
-
-              return (
-                <tr
-                  key={track.id}
-                  onDoubleClick={() => playTrack(track)}
-                  className={`group hover:bg-surfaceHover transition-colors cursor-pointer ${
-                    isCurrent ? 'bg-primary/5 text-primary' : 'text-slate-200'
-                  }`}
-                >
-                  <td className="py-3.5 px-4 text-center font-mono text-xs text-secondary">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (isCurrent) {
-                          togglePlay();
-                        } else {
-                          playTrack(track);
-                        }
-                      }}
-                      className="w-6 h-6 rounded flex items-center justify-center text-slate-300 group-hover:text-primary transition-colors"
-                    >
-                      {isPlaying ? (
-                        <Pause className="w-4 h-4 fill-current text-primary" />
-                      ) : (
-                        <Play className="w-4 h-4 fill-current opacity-0 group-hover:opacity-100" />
-                      )}
-                      {!isPlaying && !isCurrent && (
-                        <span className="group-hover:hidden">{index + 1}</span>
-                      )}
-                    </button>
-                  </td>
-                  <td className="py-3.5 px-4 font-medium">
-                    <span className={isCurrent ? 'text-primary font-semibold' : ''}>
-                      {track.title}
-                    </span>
-                  </td>
-                  <td className="py-3.5 px-4 text-secondary">{track.artist}</td>
-                  <td className="py-3.5 px-4 text-secondary">{track.album}</td>
-                  <td className="py-3.5 px-4 text-right font-mono text-xs text-secondary pr-6">
-                    {formatDuration(track.duration_ms)}
-                  </td>
+      <div className="mx-8 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
+        {tracks.length === 0 && !isLoading ? (
+          <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
+            <div className="mb-5 text-secondary/60">
+              {searching ? <SearchX className="h-8 w-8" strokeWidth={1.4} /> : <Disc3 className="h-9 w-9" strokeWidth={1.2} />}
+            </div>
+            <h3 className="text-base font-medium text-ink">
+              {searching ? 'No tracks found' : folders.length === 0 ? 'Start with your music folder' : 'No playable tracks yet'}
+            </h3>
+            <p className="mt-2 max-w-sm text-xs leading-5 text-secondary">
+              {searching
+                ? 'Try another title, artist, or album.'
+                : folders.length === 0
+                  ? 'Add a local music folder and Anāhata will build your library.'
+                  : 'Try a rescan or add another folder to your library.'}
+            </p>
+            {!searching && folders.length === 0 && (
+              <button
+                type="button"
+                onClick={() => void addFolder()}
+                disabled={!backendAvailable}
+                className="focus-ring motion-control mt-5 rounded-lg border border-primary/20 bg-primary/[0.12] px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.98]"
+              >
+                Add music folder
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-auto">
+            <table className="w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
+              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
+                <tr>
+                  <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
+                  <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Title</th>
+                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Artist</th>
+                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Album</th>
+                  <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
+                    <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
+                  </th>
+                  <th scope="col" aria-label="Track actions" className="w-28 border-b border-border/15" />
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
+              </thead>
+              <tbody>
+                {tracks.length === 0 && isLoading && (
+                  <tr>
+                    <td colSpan={6} role="status" aria-label="Loading tracks" className="py-4">
+                      <div className="space-y-1">
+                        {Array.from({ length: 6 }, (_, index) => (
+                          <div key={index} className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 border-b border-border/10 px-3 py-3">
+                            <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
+                            <span className="skeleton-block h-3 w-3/5 rounded-sm" />
+                            <span className="skeleton-block h-3 w-2/3 rounded-sm" />
+                            <span className="skeleton-block h-3 w-1/2 rounded-sm" />
+                            <span className="skeleton-block h-3 w-6 justify-self-end rounded-sm" />
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                {tracks.map((track: Track, index: number) => {
+                  const isCurrent = currentItem?.track_id === track.id;
+                  const isPlaying = isCurrent && status === 'Playing';
+
+                  return (
+                    <tr
+                      key={track.id}
+                      onDoubleClick={() => playTrack(track)}
+                      className={`motion-row group cursor-default active:bg-primary/[0.12] ${
+                        isCurrent ? 'bg-primary/[0.075]' : 'hover:bg-white/[0.035]'
+                      }`}
+                    >
+                      <td className="border-b border-border/10 px-3 py-1 text-center">
+                        <button
+                          type="button"
+                          onClick={() => isCurrent ? togglePlay() : playTrack(track)}
+                          aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title} by ${track.artist}`}
+                          className="focus-ring motion-control flex h-10 w-9 items-center justify-center rounded-lg text-secondary/70 hover:bg-primary/10 hover:text-primary group-hover:text-secondary active:scale-95"
+                        >
+                          {isCurrent ? (
+                            <Disc3 className="h-4 w-4 text-primary" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
+                          ) : (
+                            <>
+                              <Play className="hidden h-3.5 w-3.5 fill-current group-hover:block" />
+                              <span className="text-[11px] tabular-nums group-hover:hidden">{index + 1}</span>
+                            </>
+                          )}
+                        </button>
+                      </td>
+                      <td className="max-w-0 border-b border-border/10 px-3 py-1">
+                        <span className={`block truncate font-medium ${isCurrent ? 'text-primary' : 'text-ink/90'}`}>
+                          {track.title}
+                        </span>
+                      </td>
+                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary">{track.artist}</td>
+                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary/85">{track.album}</td>
+                      <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-secondary/75">
+                        {formatDuration(track.duration_ms)}
+                      </td>
+                      <td className="border-b border-border/10 px-2 py-1">
+                        <div className="flex justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => void playNext(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Play ${track.title} next`}
+                            title="Play next"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <ArrowUp className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void addToQueue(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Add ${track.title} to queue`}
+                            title="Add to queue"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <Plus className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTrackForPlaylist(track)}
+                            disabled={!backendAvailable}
+                            aria-label={`Add ${track.title} to playlist`}
+                            title="Add to playlist"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                          >
+                            <ListPlus className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+                {isLoading && tracks.length > 0 && (
+                  <tr>
+                    <td colSpan={6} role="status" aria-label="Loading more tracks" className="py-2">
+                      <div className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 px-3 py-2">
+                        <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
+                        <span className="skeleton-block h-3 w-3/5 rounded-sm" />
+                        <span className="skeleton-block h-3 w-2/3 rounded-sm" />
+                        <span className="skeleton-block h-3 w-1/2 rounded-sm" />
+                        <span className="skeleton-block h-3 w-6 justify-self-end rounded-sm" />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {!searching && tracks.length > 0 && tracks.length < totalTracks && (
+          <div className="flex shrink-0 items-center justify-between border-t border-border/15 px-2 py-3">
+            <span className="text-[11px] text-secondary/75">Showing {tracks.length.toLocaleString()} of {totalTracks.toLocaleString()}</span>
+            <button
+              type="button"
+              onClick={() => void loadMoreTracks()}
+              disabled={isLoading}
+              className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-medium text-secondary hover:border-primary/25 hover:bg-primary/[0.07] hover:text-primary active:scale-[0.98] disabled:opacity-50"
+            >
+              <ListMusic className="h-3.5 w-3.5" />
+              {isLoading ? 'Loading…' : 'Load more'}
+            </button>
+          </div>
+        )}
       </div>
+      {trackForPlaylist && (
+        <AddTrackToPlaylistDialog
+          track={trackForPlaylist}
+          playlists={playlists}
+          onAdd={addTrackToPlaylist}
+          onClose={() => setTrackForPlaylist(null)}
+        />
       )}
-    </div>
+    </section>
   );
 };

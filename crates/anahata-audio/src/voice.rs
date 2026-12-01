@@ -75,7 +75,9 @@ impl Voice {
 
         let duration_secs = source.duration_secs();
         let start_secs = match duration_secs {
-            Some(d) => start_secs.clamp(0.0, d),
+            Some(d) => {
+                start_secs.clamp(0.0, (d - 1.0 / source.sample_rate().max(1) as f64).max(0.0))
+            }
             None => start_secs.max(0.0),
         };
         if start_secs > 0.0 {

@@ -2,7 +2,7 @@
 
 A local-first music player. Rust engine (Symphonia decoding, CPAL output, SQLite library) with a React UI in a Tauri 2 shell.
 
-**Status:** early development (milestone 1). Desktop playback, library scanning and search work. Playlists, gapless/crossfade, saved queue and Android are not built yet. See `docs/KNOWN_LIMITATIONS.md`.
+**Status:** early development (milestone 1). Desktop playback, library scanning/search, persistent playlists, and in-memory playback queue editing work. Gapless/crossfade, saved queue/playback state restoration, artwork, backups and Android are not complete yet. See `docs/KNOWN_LIMITATIONS.md`.
 
 ## Layout
 

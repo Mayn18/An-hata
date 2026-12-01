@@ -21,6 +21,7 @@ pub enum RepeatMode {
 pub struct QueueItem {
     pub id: u64,
     pub track_id: i64,
+    #[serde(skip)]
     pub path: PathBuf,
     pub title: String,
     pub artist: String,
@@ -39,6 +40,7 @@ pub struct PlayerState {
     pub queue_revision: u64,
     pub current_queue_index: Option<usize>,
     pub current_item: Option<QueueItem>,
+    pub up_next: Vec<QueueItem>,
     pub position: PlaybackPosition,
     pub volume: f32,
     pub shuffle: bool,
@@ -54,6 +56,7 @@ impl PlayerState {
             queue_revision: 0,
             current_queue_index: None,
             current_item: None,
+            up_next: Vec::new(),
             position: PlaybackPosition { position_ms: 0, duration_ms: None, playing: false },
             volume: 1.0,
             shuffle: false,
@@ -77,6 +80,9 @@ pub enum PlayerCommand {
     SetRepeat(RepeatMode),
     PlayItem(u64), // queue item id
     LoadQueue { items: Vec<QueueItem>, start_index: Option<usize> },
+    Enqueue(QueueItem),
+    PlayNext(QueueItem),
+    ReorderUpcoming { item_ids: Vec<u64>, expected_revision: u64 },
     ClearQueue,
     RemoveQueueItem(u64),
     Shutdown,

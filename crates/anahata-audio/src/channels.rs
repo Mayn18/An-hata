@@ -30,7 +30,7 @@ pub fn downmix_to_stereo(input: &[f32], channels: usize, output: &mut Vec<f32>) 
         3 => {
             // L, R, C
             let inv_sqrt2 = std::f32::consts::FRAC_1_SQRT_2;
-            for chunk in input.chunks_exact(3) {
+            for chunk in input.as_chunks::<3>().0 {
                 let l = chunk[0];
                 let r = chunk[1];
                 let c = chunk[2];
@@ -41,7 +41,7 @@ pub fn downmix_to_stereo(input: &[f32], channels: usize, output: &mut Vec<f32>) 
         4 => {
             // L, R, RL, RR (Quad)
             let inv_sqrt2 = std::f32::consts::FRAC_1_SQRT_2;
-            for chunk in input.chunks_exact(4) {
+            for chunk in input.as_chunks::<4>().0 {
                 let l = chunk[0];
                 let r = chunk[1];
                 let rl = chunk[2];
@@ -53,7 +53,7 @@ pub fn downmix_to_stereo(input: &[f32], channels: usize, output: &mut Vec<f32>) 
         6 => {
             // 5.1 Surround: L, R, C, LFE, Ls, Rs
             let inv_sqrt2 = std::f32::consts::FRAC_1_SQRT_2;
-            for chunk in input.chunks_exact(6) {
+            for chunk in input.as_chunks::<6>().0 {
                 let l = chunk[0];
                 let r = chunk[1];
                 let c = chunk[2];

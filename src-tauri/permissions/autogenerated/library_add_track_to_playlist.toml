@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-library-add-track-to-playlist"
+description = "Enables the library_add_track_to_playlist command without any pre-configured scope."
+commands.allow = ["library_add_track_to_playlist"]
+
+[[permission]]
+identifier = "deny-library-add-track-to-playlist"
+description = "Denies the library_add_track_to_playlist command without any pre-configured scope."
+commands.deny = ["library_add_track_to_playlist"]

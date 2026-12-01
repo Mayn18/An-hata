@@ -2,7 +2,7 @@ use std::fs::File;
 use std::io::Write;
 use std::path::Path;
 
-use anahata_audio::{AudioError, Source};
+use anahata_audio::{AudioError, Source, Voice};
 
 fn create_test_wav<P: AsRef<Path>>(path: P, num_samples: usize, sample_rate: u32) {
     let mut file = File::create(path).expect("failed to create wav file");
@@ -97,4 +97,86 @@ fn test_corrupt_and_truncated_files() {
     let res = Source::open(&corrupt_path);
     assert!(res.is_err(), "Opening corrupt file must return error");
     let _ = std::fs::remove_file(corrupt_path);
+}
+
+#[test]
+fn test_decode_stereo_ogg_vorbis_file() {
+    let ogg_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/stereo_vorbis.ogg");
+    let mut source = Source::open(ogg_path).expect("Failed to open stereo Vorbis file");
+    assert_eq!(source.sample_rate(), 44_100);
+    assert_eq!(source.channels(), 2);
+
+    let mut decoded_samples = Vec::new();
+    while let Some(packet) = source
+        .next_packet_stereo()
+        .expect("Failed to decode stereo Vorbis file")
+    {
+        assert!(!packet.is_empty());
+        assert_eq!(packet.len() % 2, 0);
+        decoded_samples.extend_from_slice(packet);
+    }
+
+    assert!(!decoded_samples.is_empty());
+    let first = decoded_samples
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .next()
+        .expect("Expected at least one stereo frame");
+    assert!(
+        (first[0] - 0.012446).abs() < 0.01,
+        "left channel first sample changed: {}",
+        first[0]
+    );
+    assert!(
+        first[1].abs() < 0.01,
+        "right channel first sample changed: {}",
+        first[1]
+    );
+    assert!(decoded_samples
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .any(|frame| (frame[0] - frame[1]).abs() > 0.05));
+
+    source
+        .seek(0.0)
+        .expect("Failed to seek in stereo Vorbis file");
+    let first_packet = source
+        .next_packet_stereo()
+        .expect("Failed to decode after seeking")
+        .expect("Expected audio after seeking to the beginning");
+    assert!(!first_packet.is_empty());
+    assert_eq!(first_packet.len() % 2, 0);
+}
+
+#[test]
+fn accurate_seek_discards_preceding_flac_frames_and_accepts_end_position() {
+    let flac_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/stereo_flac.flac");
+    let mut source = Source::open(&flac_path).expect("Failed to open FLAC file");
+    let duration = source
+        .duration_secs()
+        .expect("FLAC duration should be known");
+    let target = 0.73;
+    source
+        .seek(target)
+        .expect("Failed to seek within FLAC file");
+
+    let mut decoded_frames = 0usize;
+    while let Some(packet) = source
+        .next_packet_stereo()
+        .expect("Failed to decode after seek")
+    {
+        decoded_frames += packet.len() / 2;
+    }
+
+    let expected_frames = ((duration - target) * source.sample_rate() as f64).round() as usize;
+    assert!(
+        decoded_frames.abs_diff(expected_frames) <= 512,
+        "decoded {decoded_frames} frames after seek; expected about {expected_frames}"
+    );
+
+    let end_voice = Voice::spawn(1, &flac_path, source.sample_rate(), duration)
+        .expect("Seeking to the end of FLAC should start from just before EOF");
+    drop(end_voice);
 }

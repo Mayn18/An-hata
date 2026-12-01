@@ -1,59 +1,88 @@
-import React from 'react';
-import { Search, FolderPlus, RefreshCw, X } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Search, FolderPlus, RefreshCw, X, LoaderCircle } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 
 export const Header: React.FC = () => {
-  const { searchQuery, setSearchQuery, addFolder, rescanAll, cancelScan, scanning, scanProgress, backendAvailable, folders } =
-    usePlayerStore();
+  const activeView = usePlayerStore((s) => s.activeView);
+  const searchQuery = usePlayerStore((s) => s.searchQuery);
+  const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
+  const addFolder = usePlayerStore((s) => s.addFolder);
+  const rescanAll = usePlayerStore((s) => s.rescanAll);
+  const cancelScan = usePlayerStore((s) => s.cancelScan);
+  const scanning = usePlayerStore((s) => s.scanning);
+  const scanProgress = usePlayerStore((s) => s.scanProgress);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
+  const folders = usePlayerStore((s) => s.folders);
+  const isLoading = usePlayerStore((s) => s.isLoading);
+  const showLibraryTools = activeView === 'library' || activeView === 'albums';
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        document.querySelector<HTMLInputElement>('[aria-label="Search tracks"]')?.focus();
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   return (
-    <header className="h-16 border-b border-border px-8 flex items-center justify-between bg-background/50 backdrop-blur-sm">
-      <div className="relative w-96">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search by title, artist, or album..."
-          className="w-full bg-surface border border-border rounded-full pl-9 pr-4 py-2 text-sm text-slate-100 placeholder:text-secondary focus:outline-none focus:border-primary/50 transition-colors"
-        />
-      </div>
+    <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-8 py-3">
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        {showLibraryTools && (
+          <label className="glass-subtle motion-control focus-within:ring-2 focus-within:ring-primary/50 relative mr-auto flex h-10 w-[min(34vw,25rem)] min-w-[12rem] items-center gap-2.5 rounded-lg px-3 text-secondary hover:border-white/15">
+            {isLoading ? <LoaderCircle className="h-4 w-4 shrink-0 animate-spin text-primary" /> : <Search className="h-4 w-4 shrink-0" strokeWidth={1.8} />}
+            <input
+              type="search"
+              aria-label="Search tracks"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search your music"
+              className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-secondary/65"
+            />
+            <kbd className="hidden rounded-md border border-white/10 px-1.5 py-0.5 text-[9px] text-secondary/70 xl:inline">
+              {navigator.userAgent.includes('Mac') ? '⌘ K' : 'Ctrl K'}
+            </kbd>
+          </label>
+        )}
 
-      <div className="flex items-center gap-3">
-        {scanning && (
-          <span className="text-xs text-secondary tabular-nums" role="status">
+        {showLibraryTools && scanning && (
+          <span className="hidden whitespace-nowrap text-[11px] tabular-nums text-secondary sm:inline" role="status" aria-live="polite">
             {scanProgress && scanProgress.files_total > 0
-              ? `Scanning ${scanProgress.files_done} / ${scanProgress.files_total}`
-              : 'Scanning…'}
+              ? `Scanning · ${scanProgress.files_done.toLocaleString()} / ${scanProgress.files_total.toLocaleString()}`
+              : 'Preparing scan…'}
           </span>
         )}
 
-        {scanning ? (
+        {showLibraryTools && (scanning ? (
           <button
             onClick={() => cancelScan()}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border text-secondary hover:text-slate-100 hover:bg-surface text-sm transition-colors"
+            aria-label="Cancel scan"
+            className="focus-ring motion-control flex h-9 items-center gap-2 rounded-lg border border-danger/20 px-3 text-xs font-medium text-secondary hover:bg-danger/10 hover:text-danger active:scale-[0.98]"
           >
             <X className="w-4 h-4" />
-            <span>Cancel</span>
+            <span className="hidden md:inline">Cancel</span>
           </button>
         ) : (
           <button
             onClick={() => rescanAll()}
+            aria-label="Rescan library"
             disabled={!backendAvailable || folders.length === 0}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-border text-secondary hover:text-slate-100 hover:bg-surface text-sm transition-colors disabled:opacity-40 disabled:pointer-events-none"
+            className="focus-ring motion-control flex h-9 items-center gap-2 rounded-lg border border-transparent px-3 text-xs font-medium text-secondary hover:bg-white/[0.045] hover:text-ink active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
           >
-            <RefreshCw className="w-4 h-4" />
-            <span>Rescan</span>
+            <RefreshCw className="h-4 w-4" strokeWidth={1.8} />
+            <span className="hidden md:inline">Rescan</span>
           </button>
-        )}
+        ))}
 
         <button
           onClick={() => addFolder()}
+          aria-label="Add folder"
           disabled={!backendAvailable || scanning}
-          className="flex items-center gap-2 px-3.5 py-1.5 rounded-lg bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 text-sm font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none"
+          className="focus-ring motion-control flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.1] px-3.5 text-xs font-semibold text-primary hover:bg-primary/[0.17] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-40"
         >
-          <FolderPlus className="w-4 h-4" />
-          <span>Add Folder</span>
+          <FolderPlus className="h-4 w-4" strokeWidth={1.9} />
+          <span className="hidden sm:inline">Add folder</span>
         </button>
       </div>
     </header>

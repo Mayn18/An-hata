@@ -3,6 +3,7 @@ import { api, isTauri, subscribe } from '../services/api';
 import type {
   Folder,
   PlaybackPosition,
+  Playlist,
   PlayerState,
   RepeatMode,
   ScanProgress,
@@ -10,7 +11,7 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'playlists' | 'albums' | 'settings';
+export type View = 'library' | 'albums' | 'settings' | 'playlist';
 
 const PAGE = 200;
 
@@ -20,10 +21,15 @@ interface PlayerStore extends PlayerState {
   tracks: Track[];
   totalTracks: number;
   folders: Folder[];
+  playlists: Playlist[];
+  selectedPlaylistId: number | null;
+  playlistTracks: Track[];
+  playlistTracksLoading: boolean;
   searchQuery: string;
   isLoading: boolean;
   activeView: View;
   backendAvailable: boolean;
+  queueLoaded: boolean;
   scanning: boolean;
   scanProgress: ScanProgress | null;
   lastScan: ScanSummary | null;
@@ -31,14 +37,31 @@ interface PlayerStore extends PlayerState {
 
   init: () => Promise<() => void>;
   fetchTracks: () => Promise<void>;
+  loadMoreTracks: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   setActiveView: (view: View) => void;
+  openPlaylist: (playlistId: number) => void;
+  refreshPlaylists: () => Promise<void>;
+  loadPlaylistTracks: (playlistId: number) => Promise<void>;
+  createPlaylist: (name: string) => Promise<number | null>;
+  renamePlaylist: (playlistId: number, name: string) => Promise<boolean>;
+  deletePlaylist: (playlistId: number) => Promise<void>;
+  addTrackToPlaylist: (playlistId: number, trackId: number) => Promise<boolean>;
+  removeTrackFromPlaylist: (playlistId: number, trackId: number) => Promise<void>;
+  playPlaylist: (playlistId: number) => Promise<void>;
   addFolder: () => Promise<void>;
   rescanAll: () => Promise<void>;
   cancelScan: () => Promise<void>;
   dismissError: () => void;
   playTrack: (track: Track) => void;
+  playTrackIds: (trackIds: number[], startTrackId: number | null) => void;
   togglePlay: () => void;
+  addToQueue: (track: Track) => Promise<void>;
+  playNext: (track: Track) => Promise<void>;
+  playQueueItem: (queueItemId: number) => Promise<void>;
+  removeQueueItem: (queueItemId: number) => Promise<void>;
+  clearQueue: () => Promise<void>;
+  reorderQueue: (queueItemIds: number[], expectedRevision: number) => Promise<void>;
   nextTrack: () => void;
   prevTrack: () => void;
   seek: (ms: number) => void;
@@ -52,6 +75,7 @@ const idleState: PlayerState = {
   queue_revision: 0,
   current_queue_index: null,
   current_item: null,
+  up_next: [],
   position: { position_ms: 0, duration_ms: null, playing: false },
   volume: 0.8,
   shuffle: false,
@@ -61,6 +85,7 @@ const idleState: PlayerState = {
 
 /** Latest search/list request; responses from older requests are dropped. */
 let requestSeq = 0;
+let playlistRequestSeq = 0;
 
 export const usePlayerStore = create<PlayerStore>((set, get) => {
   const report = (e: unknown) => set({ errorMessage: String(e) });
@@ -76,10 +101,15 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     tracks: [],
     totalTracks: 0,
     folders: [],
+    playlists: [],
+    selectedPlaylistId: null,
+    playlistTracks: [],
+    playlistTracksLoading: false,
     searchQuery: '',
     isLoading: false,
     activeView: 'library',
     backendAvailable: false,
+    queueLoaded: false,
     scanning: false,
     scanProgress: null,
     lastScan: null,
@@ -104,9 +134,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       });
 
       try {
-        const [state, folders] = await Promise.all([api.getPlayerState(), api.listFolders()]);
-        set({ ...state, folders, positionAnchorAt: Date.now() });
+        const [state, folders, playlists] = await Promise.all([api.getPlayerState(), api.listFolders(), api.listPlaylists()]);
+        set({ ...state, folders, playlists, positionAnchorAt: Date.now(), queueLoaded: true });
       } catch (e) {
+        set({ queueLoaded: true });
         report(e);
       }
       await get().fetchTracks();
@@ -116,32 +147,150 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     fetchTracks: async () => {
       const seq = ++requestSeq;
       set({ isLoading: true });
+      const query = get().searchQuery.trim();
       try {
         const [tracks, totalTracks, folders] = await Promise.all([
-          api.listTracks(PAGE, 0),
+          query ? api.searchTracks(query, PAGE) : api.listTracks(PAGE, 0),
           api.countTracks(),
           api.listFolders(),
         ]);
         if (seq === requestSeq) set({ tracks, totalTracks, folders, isLoading: false });
       } catch (e) {
-        if (seq === requestSeq) set({ isLoading: false });
-        report(e);
+        if (seq === requestSeq) {
+          set({ isLoading: false });
+          report(e);
+        }
+      }
+    },
+
+    loadMoreTracks: async () => {
+      if (get().isLoading || get().searchQuery.trim() || get().tracks.length >= get().totalTracks) return;
+      const seq = requestSeq;
+      const offset = get().tracks.length;
+      set({ isLoading: true });
+      try {
+        const tracks = await api.listTracks(PAGE, offset);
+        if (seq === requestSeq && !get().searchQuery.trim() && get().tracks.length === offset) {
+          set((state) => ({ tracks: [...state.tracks, ...tracks], isLoading: false }));
+        } else if (seq === requestSeq) {
+          set({ isLoading: false });
+        }
+      } catch (e) {
+        if (seq === requestSeq) {
+          set({ isLoading: false });
+          report(e);
+        }
       }
     },
 
     setSearchQuery: async (query: string) => {
       set({ searchQuery: query });
-      if (!query.trim()) return get().fetchTracks();
-      const seq = ++requestSeq;
+      await get().fetchTracks();
+    },
+
+    setActiveView: (activeView) => set({ activeView }),
+
+    openPlaylist: (playlistId) => set({
+      activeView: 'playlist',
+      selectedPlaylistId: playlistId,
+      playlistTracks: [],
+      playlistTracksLoading: true,
+    }),
+
+    refreshPlaylists: async () => {
       try {
-        const tracks = await api.searchTracks(query, PAGE);
-        if (seq === requestSeq) set({ tracks });
+        set({ playlists: await api.listPlaylists() });
       } catch (e) {
         report(e);
       }
     },
 
-    setActiveView: (activeView) => set({ activeView }),
+    loadPlaylistTracks: async (playlistId) => {
+      const seq = ++playlistRequestSeq;
+      set({ playlistTracksLoading: true });
+      try {
+        const playlistTracks = await api.listPlaylistTracks(playlistId);
+        if (seq === playlistRequestSeq && get().selectedPlaylistId === playlistId) {
+          set({ playlistTracks, playlistTracksLoading: false });
+        }
+      } catch (e) {
+        if (seq === playlistRequestSeq) {
+          set({ playlistTracksLoading: false });
+          report(e);
+        }
+      }
+    },
+
+    createPlaylist: async (name) => {
+      try {
+        const playlistId = await api.createPlaylist(name);
+        await get().refreshPlaylists();
+        return playlistId;
+      } catch (e) {
+        report(e);
+        return null;
+      }
+    },
+
+    renamePlaylist: async (playlistId, name) => {
+      try {
+        await api.renamePlaylist(playlistId, name);
+        await get().refreshPlaylists();
+        return true;
+      } catch (e) {
+        report(e);
+        return false;
+      }
+    },
+
+    deletePlaylist: async (playlistId) => {
+      try {
+        await api.deletePlaylist(playlistId);
+        await get().refreshPlaylists();
+        if (get().selectedPlaylistId === playlistId) {
+          set({ activeView: 'library', selectedPlaylistId: null, playlistTracks: [] });
+        }
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    addTrackToPlaylist: async (playlistId, trackId) => {
+      try {
+        await api.addTrackToPlaylist(playlistId, trackId);
+        await get().refreshPlaylists();
+        if (get().activeView === 'playlist' && get().selectedPlaylistId === playlistId) {
+          await get().loadPlaylistTracks(playlistId);
+        }
+        return true;
+      } catch (e) {
+        report(e);
+        return false;
+      }
+    },
+
+    removeTrackFromPlaylist: async (playlistId, trackId) => {
+      try {
+        await api.removeTrackFromPlaylist(playlistId, trackId);
+        await get().refreshPlaylists();
+        if (get().selectedPlaylistId === playlistId) await get().loadPlaylistTracks(playlistId);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    playPlaylist: async (playlistId) => {
+      try {
+        const tracks = get().selectedPlaylistId === playlistId
+          ? get().playlistTracks
+          : await api.listPlaylistTracks(playlistId);
+        if (tracks.length > 0) {
+          run(api.playTracks(tracks.map((track) => track.id), tracks[0].id));
+        }
+      } catch (e) {
+        report(e);
+      }
+    },
 
     addFolder: async () => {
       try {
@@ -158,8 +307,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       try {
         const folders = await api.listFolders();
         for (const f of folders) {
-          if (get().lastScan?.cancelled) break;
-          await runScan(f.id);
+          const result = await runScan(f.id);
+          if (!result || result.cancelled) break;
         }
       } catch (e) {
         report(e);
@@ -182,13 +331,63 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       run(api.playTracks(ids, track.id));
     },
 
+    playTrackIds: (trackIds, startTrackId) => run(api.playTracks(trackIds, startTrackId)),
+
     togglePlay: () => {
-      const { current_item, tracks } = get();
-      if (!current_item && tracks.length > 0) {
+      const { current_item, tracks, up_next } = get();
+      if (!current_item && up_next.length === 0 && tracks.length > 0) {
         get().playTrack(tracks[0]);
         return;
       }
       run(api.toggle());
+    },
+
+    addToQueue: async (track) => {
+      try {
+        await api.addToQueue(track.id);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    playNext: async (track) => {
+      try {
+        await api.playNext(track.id);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    playQueueItem: async (queueItemId) => {
+      try {
+        await api.playQueueItem(queueItemId);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    removeQueueItem: async (queueItemId) => {
+      try {
+        await api.removeQueueItem(queueItemId);
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    clearQueue: async () => {
+      try {
+        await api.clearQueue();
+      } catch (e) {
+        report(e);
+      }
+    },
+
+    reorderQueue: async (queueItemIds, expectedRevision) => {
+      try {
+        await api.reorderQueue(queueItemIds, expectedRevision);
+      } catch (e) {
+        report(e);
+      }
     },
 
     nextTrack: () => run(api.next()),
@@ -214,18 +413,20 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     },
   };
 
-  async function runScan(folderId: number) {
-    if (get().scanning) return;
+  async function runScan(folderId: number): Promise<ScanSummary | null> {
+    if (get().scanning) return null;
     set({ scanning: true, scanProgress: null });
+    let result: ScanSummary | null = null;
     try {
-      const lastScan = await api.scanFolder(folderId);
-      set({ lastScan });
+      result = await api.scanFolder(folderId);
+      set({ lastScan: result });
     } catch (e) {
       report(e);
     } finally {
       set({ scanning: false, scanProgress: null });
       await get().fetchTracks();
     }
+    return result;
   }
 });
 

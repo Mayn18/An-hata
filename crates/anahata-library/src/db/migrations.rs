@@ -1,4 +1,11 @@
-use rusqlite::{Connection, Result as SqlResult};
+use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use rusqlite::Connection;
+
+use crate::error::{LibraryError, LibraryResult};
+
+pub const SCHEMA_VERSION: u32 = 2;
 
 pub const SCHEMA_V1: &str = r#"
 CREATE TABLE IF NOT EXISTS library_folders (
@@ -178,8 +185,14 @@ CREATE VIRTUAL TABLE IF NOT EXISTS fts_tracks USING fts5(
 );
 "#;
 
-pub fn run_migrations(conn: &mut Connection) -> SqlResult<()> {
+pub fn run_migrations(conn: &mut Connection) -> LibraryResult<()> {
     let mut current_version: u32 = conn.query_row("PRAGMA user_version;", [], |row| row.get(0))?;
+    if current_version > SCHEMA_VERSION {
+        return Err(LibraryError::UnsupportedDatabaseVersion {
+            found: current_version,
+            supported: SCHEMA_VERSION,
+        });
+    }
 
     if current_version == 0 {
         let tx = conn.transaction()?;
@@ -189,6 +202,70 @@ pub fn run_migrations(conn: &mut Connection) -> SqlResult<()> {
         current_version = 1;
     }
 
+    if current_version == 1 {
+        let tx = conn.transaction()?;
+        tx.execute_batch(
+            "CREATE INDEX IF NOT EXISTS idx_track_genres_genre
+                ON track_genres(genre_id, track_id);
+             CREATE INDEX IF NOT EXISTS idx_tracks_duplicate_of
+                ON tracks(duplicate_of) WHERE duplicate_of IS NOT NULL;",
+        )?;
+        tx.pragma_update(None, "user_version", 2)?;
+        tx.commit()?;
+        current_version = 2;
+    }
+
     log::info!("Database schema is up to date (version {current_version})");
     Ok(())
+}
+
+pub(crate) fn prepare_database(conn: &mut Connection, path: &Path) -> LibraryResult<()> {
+    check_integrity(conn, path)?;
+
+    let version: u32 = conn.query_row("PRAGMA user_version;", [], |row| row.get(0))?;
+    if version > SCHEMA_VERSION {
+        return Err(LibraryError::UnsupportedDatabaseVersion {
+            found: version,
+            supported: SCHEMA_VERSION,
+        });
+    }
+
+    if version > 0 && version < SCHEMA_VERSION {
+        let backup_path = create_migration_backup(conn, path)?;
+        log::info!("Created database migration backup at {}", backup_path.display());
+    }
+
+    run_migrations(conn)
+}
+
+fn check_integrity(conn: &Connection, path: &Path) -> LibraryResult<()> {
+    let check = conn.prepare("PRAGMA quick_check;").and_then(|mut statement| {
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        rows.collect::<Result<Vec<_>, _>>()
+    });
+
+    match check {
+        Ok(results) if !results.is_empty() && results.iter().all(|result| result == "ok") => Ok(()),
+        Ok(results) => Err(LibraryError::DatabaseIntegrity {
+            path: path.to_path_buf(),
+            detail: results.join("; "),
+        }),
+        Err(error) => Err(LibraryError::DatabaseIntegrity {
+            path: path.to_path_buf(),
+            detail: error.to_string(),
+        }),
+    }
+}
+
+fn create_migration_backup(conn: &Connection, path: &Path) -> LibraryResult<PathBuf> {
+    let timestamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|duration| duration.as_nanos())
+        .unwrap_or_default();
+    let file_name = path.file_name().unwrap_or_default().to_string_lossy();
+    let backup_path = path.with_file_name(format!("{file_name}.pre-migration-{timestamp}.bak"));
+    let backup_path_string = backup_path.to_string_lossy();
+
+    conn.execute("VACUUM INTO ?1;", [&*backup_path_string])?;
+    Ok(backup_path)
 }

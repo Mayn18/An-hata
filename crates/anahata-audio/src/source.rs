@@ -22,6 +22,7 @@ pub struct Source {
     channels: usize,
     sample_buf: Option<SampleBuffer<f32>>,
     stereo_buffer: Vec<f32>,
+    discard_frames_after_seek: u64,
     total_duration_secs: Option<f64>,
 }
 
@@ -101,6 +102,7 @@ impl Source {
             channels,
             sample_buf: None,
             stereo_buffer: Vec::new(),
+            discard_frames_after_seek: 0,
             total_duration_secs,
         })
     }
@@ -132,10 +134,19 @@ impl Source {
             track_id: Some(self.track_id),
         };
 
-        self.reader
+        let seeked_to = self
+            .reader
             .seek(SeekMode::Accurate, seek_to)
             .map_err(|e| AudioError::SeekError(format!("Seek failed: {e}")))?;
 
+        self.discard_frames_after_seek = self
+            .time_base
+            .map(|time_base| {
+                let delta = seeked_to.required_ts.saturating_sub(seeked_to.actual_ts);
+                let time = time_base.calc_time(delta);
+                ((time.seconds as f64 + time.frac) * self.sample_rate as f64).round() as u64
+            })
+            .unwrap_or(0);
         self.decoder.reset();
         Ok(())
     }
@@ -171,6 +182,17 @@ impl Source {
                         &mut self.sample_buf,
                         &mut self.stereo_buffer,
                     );
+                    let frames_to_discard = self
+                        .discard_frames_after_seek
+                        .min((self.stereo_buffer.len() / 2) as u64)
+                        as usize;
+                    if frames_to_discard > 0 {
+                        self.stereo_buffer.drain(..frames_to_discard * 2);
+                        self.discard_frames_after_seek -= frames_to_discard as u64;
+                    }
+                    if self.stereo_buffer.is_empty() {
+                        continue;
+                    }
                     return Ok(Some(&self.stereo_buffer));
                 }
                 Err(SymphoniaError::DecodeError(e)) => {
@@ -196,7 +218,13 @@ impl Source {
         let spec = *audio_buf.spec();
         let num_frames = audio_buf.frames();
 
-        if sample_buf.is_none() || sample_buf.as_ref().unwrap().capacity() < num_frames {
+        if num_frames == 0 {
+            stereo_buffer.clear();
+            return;
+        }
+
+        let num_samples = num_frames.saturating_mul(spec.channels.count());
+        if sample_buf.is_none() || sample_buf.as_ref().unwrap().capacity() < num_samples {
             *sample_buf = Some(SampleBuffer::<f32>::new(
                 num_frames as u64,
                 SignalSpec::new(spec.rate, spec.channels),
@@ -209,5 +237,60 @@ impl Source {
         let samples = sbuf.samples();
         let channels = spec.channels.count();
         downmix_to_stereo(samples, channels, stereo_buffer);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use symphonia::core::audio::{AsAudioBufferRef, AudioBuffer, Channels, Signal};
+
+    fn stereo_buffer(frames: usize, left: f32, right: f32) -> AudioBuffer<f32> {
+        let spec = SignalSpec::new(44_100, Channels::FRONT_LEFT | Channels::FRONT_RIGHT);
+        let mut buffer = AudioBuffer::new(frames as u64, spec);
+        buffer.render_reserved(Some(frames));
+        buffer.chan_mut(0).fill(left);
+        buffer.chan_mut(1).fill(right);
+        buffer
+    }
+
+    #[test]
+    fn zero_frame_packet_clears_output_without_creating_sample_buffer() {
+        let empty = stereo_buffer(0, 0.0, 0.0);
+        let mut sample_buf = None;
+        let mut stereo_buffer = vec![0.25, -0.5];
+
+        Source::convert_audio_buffer(
+            empty.as_audio_buffer_ref(),
+            &mut sample_buf,
+            &mut stereo_buffer,
+        );
+
+        assert!(sample_buf.is_none());
+        assert!(stereo_buffer.is_empty());
+    }
+
+    #[test]
+    fn sample_buffer_grows_for_frame_count_times_channel_count() {
+        let first = stereo_buffer(2, 0.25, -0.5);
+        let second = stereo_buffer(3, -0.75, 0.125);
+        let mut sample_buf = None;
+        let mut stereo_samples = Vec::new();
+
+        Source::convert_audio_buffer(
+            first.as_audio_buffer_ref(),
+            &mut sample_buf,
+            &mut stereo_samples,
+        );
+        Source::convert_audio_buffer(
+            second.as_audio_buffer_ref(),
+            &mut sample_buf,
+            &mut stereo_samples,
+        );
+
+        assert_eq!(
+            stereo_samples,
+            vec![-0.75, 0.125, -0.75, 0.125, -0.75, 0.125]
+        );
     }
 }

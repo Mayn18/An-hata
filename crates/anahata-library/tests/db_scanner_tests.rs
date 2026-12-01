@@ -65,3 +65,56 @@ fn test_database_migrations_and_scanner() {
 
     let _ = std::fs::remove_dir_all(temp_dir);
 }
+
+#[test]
+fn playlists_persist_and_keep_ordered_track_ids() {
+    let temp_dir = std::env::temp_dir().join(format!(
+        "anahata_playlist_test_{}",
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()
+    ));
+    std::fs::create_dir_all(&temp_dir).unwrap();
+    let db_path = temp_dir.join("library.db");
+    let db = Database::open(&db_path).unwrap();
+    db.writer.execute(|conn| {
+        conn.execute(
+            "INSERT INTO library_folders (kind, location, display_name, added_at) VALUES ('path', '/music', 'Music', 1);",
+            [],
+        )?;
+        for (id, title) in [(7, "Seven"), (19, "Nineteen")] {
+            conn.execute(
+                "INSERT INTO tracks (id, folder_id, rel_path, file_size, mtime_ms, format, title, title_sort, added_at, updated_at)
+                 VALUES (?1, 1, ?2, 1, 1, 'flac', ?3, ?3, 1, 1);",
+                rusqlite::params![id, format!("{title}.flac"), title],
+            )?;
+        }
+        Ok(())
+    }).unwrap();
+
+    let playlist_id = Queries::create_playlist(&db, "  Road songs  ").unwrap();
+    Queries::add_track_to_playlist(&db, playlist_id, 19).unwrap();
+    Queries::add_track_to_playlist(&db, playlist_id, 7).unwrap();
+    Queries::add_track_to_playlist(&db, playlist_id, 19).unwrap();
+    let playlists = Queries::list_playlists(&db).unwrap();
+    assert_eq!(playlists[0].name, "Road songs");
+    assert_eq!(playlists[0].track_count, 2);
+    assert_eq!(
+        Queries::list_playlist_tracks(&db, playlist_id).unwrap().iter().map(|track| track.id).collect::<Vec<_>>(),
+        vec![19, 7]
+    );
+
+    Queries::remove_track_from_playlist(&db, playlist_id, 19).unwrap();
+    Queries::rename_playlist(&db, playlist_id, "Road trip").unwrap();
+    drop(db);
+
+    let db = Database::open(&db_path).unwrap();
+    let playlists = Queries::list_playlists(&db).unwrap();
+    assert_eq!(playlists[0].name, "Road trip");
+    assert_eq!(playlists[0].track_count, 1);
+    assert_eq!(Queries::list_playlist_tracks(&db, playlist_id).unwrap()[0].id, 7);
+
+    Queries::delete_playlist(&db, playlist_id).unwrap();
+    assert!(Queries::list_playlists(&db).unwrap().is_empty());
+    assert!(Queries::list_playlist_tracks(&db, playlist_id).unwrap().is_empty());
+    drop(db);
+    std::fs::remove_dir_all(temp_dir).unwrap();
+}
