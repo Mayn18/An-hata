@@ -1,0 +1,42 @@
+# Automatically detect text files
+* text=auto
+
+# Rust
+*.rs text eol=lf
+
+# Frontend
+*.js text eol=lf
+*.jsx text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Configuration
+*.toml text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Shell scripts
+*.sh text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Preserve binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.dll binary
+*.exe binary
+*.mp3 binary
+*.flac binary
+*.wav binary
+*.ogg binary
+*.sqlite binary
+*.db binary
