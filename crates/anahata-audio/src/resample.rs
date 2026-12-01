@@ -160,7 +160,7 @@ mod tests {
         // A 440 Hz tone must still be 440 Hz after 44.1k -> 48k: count rising zero crossings.
         let input = sine(44100, 440.0, 44100);
         let out = run(44100, 48000, &input, 1000);
-        let left: Vec<f32> = out.chunks_exact(2).map(|f| f[0]).collect();
+        let left: Vec<f32> = out.as_chunks::<2>().0.iter().map(|f| f[0]).collect();
         let crossings = left.windows(2).filter(|w| w[0] < 0.0 && w[1] >= 0.0).count();
         assert!((crossings as i64 - 440).abs() <= 2, "got {crossings} cycles");
     }

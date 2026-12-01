@@ -118,7 +118,9 @@ fn test_decode_stereo_ogg_vorbis_file() {
 
     assert!(!decoded_samples.is_empty());
     let first = decoded_samples
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .next()
         .expect("Expected at least one stereo frame");
     assert!(
@@ -132,7 +134,9 @@ fn test_decode_stereo_ogg_vorbis_file() {
         first[1]
     );
     assert!(decoded_samples
-        .chunks_exact(2)
+        .as_chunks::<2>()
+        .0
+        .iter()
         .any(|frame| (frame[0] - frame[1]).abs() > 0.05));
 
     source
