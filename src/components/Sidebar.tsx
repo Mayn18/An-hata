@@ -49,7 +49,7 @@ export const Sidebar: React.FC = () => {
           <h1 className="text-[14px] font-semibold tracking-[0.12em] text-ink">ANĀHATA</h1>
         </div>
 
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Library</p>
+        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink3">Library</p>
         <nav aria-label="Main navigation" className="space-y-1">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -61,7 +61,7 @@ export const Sidebar: React.FC = () => {
                 aria-current={isActive ? 'page' : undefined}
                 className={`focus-ring motion-control group flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
                   isActive
-                    ? 'border-primary text-primary'
+                    ? 'border-accent text-accent'
                     : 'border-transparent text-secondary hover:text-ink'
                 }`}
               >
@@ -73,8 +73,8 @@ export const Sidebar: React.FC = () => {
         </nav>
 
         <div className="mb-2 mt-7 flex items-center justify-between px-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Playlists</p>
-          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-6 w-6 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink3">Playlists</p>
+          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-6 w-6 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -87,11 +87,11 @@ export const Sidebar: React.FC = () => {
                   type="button"
                   onClick={() => updateWithViewTransition(() => openPlaylist(playlist.id))}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`focus-ring motion-control flex min-h-9 min-w-0 flex-1 items-center gap-2 border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-ink'}`}
+                  className={`focus-ring motion-control flex min-h-9 min-w-0 flex-1 items-center gap-2 border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-accent text-accent' : 'border-transparent text-secondary hover:text-ink'}`}
                 >
                   <Music2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
                   <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
-                  <span className="text-[10px] tabular-nums text-secondary/65">{playlist.track_count}</span>
+                  <span className="text-[10px] tabular-nums text-ink3">{playlist.track_count}</span>
                 </button>
                 <div className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
                   <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-ink">
@@ -112,7 +112,7 @@ export const Sidebar: React.FC = () => {
           aria-current={activeView === 'settings' ? 'page' : undefined}
           className={`focus-ring motion-control flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
             activeView === 'settings'
-              ? 'border-primary text-primary'
+              ? 'border-accent text-accent'
               : 'border-transparent text-secondary hover:text-ink'
           }`}
         >
@@ -126,7 +126,7 @@ export const Sidebar: React.FC = () => {
           <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
           Local library
         </div>
-        <p className="mt-2 text-[11px] tabular-nums text-secondary/70">
+        <p className="mt-2 text-[11px] tabular-nums text-ink3">
           {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
         </p>
       </div>

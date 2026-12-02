@@ -47,7 +47,7 @@ export const TrackList: React.FC = () => {
           <button
             type="button"
             onClick={() => playTrack(tracks[0])}
-            className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-primary px-4 text-xs font-semibold text-background hover:brightness-105 active:scale-[0.98]"
+            className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98]"
           >
             <Play className="h-4 w-4 fill-current" />
             Play shown
@@ -76,7 +76,7 @@ export const TrackList: React.FC = () => {
                 type="button"
                 onClick={() => void addFolder()}
                 disabled={!backendAvailable}
-                className="focus-ring motion-control mt-5 rounded-lg border border-primary/20 bg-primary/[0.12] px-4 py-2.5 text-xs font-semibold text-primary hover:bg-primary/20 active:scale-[0.98]"
+                className="focus-ring motion-control mt-5 rounded-lg border border-accent/30 bg-accent/10 px-4 py-2.5 text-xs font-semibold text-accent hover:bg-accent/15 active:scale-[0.98]"
               >
                 Add music folder
               </button>
@@ -85,7 +85,7 @@ export const TrackList: React.FC = () => {
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
-              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
+              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
                 <tr>
                   <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
                   <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Title</th>
@@ -123,8 +123,8 @@ export const TrackList: React.FC = () => {
                     <tr
                       key={track.id}
                       onDoubleClick={() => playTrack(track)}
-                      className={`motion-row group cursor-default active:bg-primary/[0.12] ${
-                        isCurrent ? 'bg-primary/[0.075]' : 'hover:bg-white/[0.035]'
+                      className={`motion-row group cursor-default active:bg-hover ${
+                        isCurrent ? 'bg-selected' : 'hover:bg-hover'
                       }`}
                     >
                       <td className="border-b border-border/10 px-3 py-1 text-center">
@@ -132,10 +132,10 @@ export const TrackList: React.FC = () => {
                           type="button"
                           onClick={() => isCurrent ? togglePlay() : playTrack(track)}
                           aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title} by ${track.artist}`}
-                          className="focus-ring motion-control flex h-10 w-9 items-center justify-center rounded-lg text-secondary/70 hover:bg-primary/10 hover:text-primary group-hover:text-secondary active:scale-95"
+                          className="focus-ring motion-control flex h-10 w-9 items-center justify-center rounded-lg text-ink2 hover:bg-hover hover:text-accent group-hover:text-secondary active:scale-95"
                         >
                           {isCurrent ? (
-                            <Disc3 className="h-4 w-4 text-primary" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
+                            <Disc3 className="h-4 w-4 text-accent" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
                           ) : (
                             <>
                               <Play className="hidden h-3.5 w-3.5 fill-current group-hover:block" />
@@ -145,13 +145,13 @@ export const TrackList: React.FC = () => {
                         </button>
                       </td>
                       <td className="max-w-0 border-b border-border/10 px-3 py-1">
-                        <span className={`block truncate font-medium ${isCurrent ? 'text-primary' : 'text-ink/90'}`}>
+                        <span className={`block truncate font-medium ${isCurrent ? 'text-accent' : 'text-ink/90'}`}>
                           {track.title}
                         </span>
                       </td>
                       <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary">{track.artist}</td>
-                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary/85">{track.album}</td>
-                      <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-secondary/75">
+                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-ink3">{track.album}</td>
+                      <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-ink3">
                         {formatDuration(track.duration_ms)}
                       </td>
                       <td className="border-b border-border/10 px-2 py-1">
@@ -162,7 +162,7 @@ export const TrackList: React.FC = () => {
                             disabled={!backendAvailable}
                             aria-label={`Play ${track.title} next`}
                             title="Play next"
-                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent disabled:opacity-40"
                           >
                             <ArrowUp className="h-4 w-4" />
                           </button>
@@ -172,7 +172,7 @@ export const TrackList: React.FC = () => {
                             disabled={!backendAvailable}
                             aria-label={`Add ${track.title} to queue`}
                             title="Add to queue"
-                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent disabled:opacity-40"
                           >
                             <Plus className="h-4 w-4" />
                           </button>
@@ -182,7 +182,7 @@ export const TrackList: React.FC = () => {
                             disabled={!backendAvailable}
                             aria-label={`Add ${track.title} to playlist`}
                             title="Add to playlist"
-                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary disabled:opacity-40"
+                            className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent disabled:opacity-40"
                           >
                             <ListPlus className="h-4 w-4" />
                           </button>
@@ -211,12 +211,12 @@ export const TrackList: React.FC = () => {
 
         {!searching && tracks.length > 0 && tracks.length < totalTracks && (
           <div className="flex shrink-0 items-center justify-between border-t border-border/15 px-2 py-3">
-            <span className="text-[11px] text-secondary/75">Showing {tracks.length.toLocaleString()} of {totalTracks.toLocaleString()}</span>
+            <span className="text-[11px] text-ink3">Showing {tracks.length.toLocaleString()} of {totalTracks.toLocaleString()}</span>
             <button
               type="button"
               onClick={() => void loadMoreTracks()}
               disabled={isLoading}
-              className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs font-medium text-secondary hover:border-primary/25 hover:bg-primary/[0.07] hover:text-primary active:scale-[0.98] disabled:opacity-50"
+              className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-strong px-3 text-xs font-medium text-secondary hover:border-accent hover:bg-accent/[0.07] hover:text-accent active:scale-[0.98] disabled:opacity-50"
             >
               <ListMusic className="h-3.5 w-3.5" />
               {isLoading ? 'Loading…' : 'Load more'}

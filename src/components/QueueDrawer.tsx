@@ -67,11 +67,11 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
             disabled={upNext.length === 0}
             aria-label="Clear upcoming tracks"
             title="Clear upcoming"
-            className="focus-ring motion-control flex h-8 items-center rounded-full px-3 text-[11px] text-secondary hover:bg-white/[0.06] hover:text-ink disabled:opacity-40"
+            className="focus-ring motion-control flex h-8 items-center rounded-full px-3 text-[11px] text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
           >
             Clear
           </button>
-          <button type="button" onClick={onClose} aria-label="Close Up Next" className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="Close Up Next" className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -129,16 +129,16 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
                 <p className="mt-0.5 truncate text-[10px] text-secondary">{item.artist}</p>
               </div>
               <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <button type="button" onClick={() => moveItem(item.id, -1)} disabled={index === 0} aria-label={`Move ${item.title} up`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink disabled:opacity-30">
+                <button type="button" onClick={() => moveItem(item.id, -1)} disabled={index === 0} aria-label={`Move ${item.title} up`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => moveItem(item.id, 1)} disabled={index === upNext.length - 1} aria-label={`Move ${item.title} down`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink disabled:opacity-30">
+                <button type="button" onClick={() => moveItem(item.id, 1)} disabled={index === upNext.length - 1} aria-label={`Move ${item.title} down`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => void playQueueItem(item.id)} aria-label={`Play ${item.title} now`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-primary/10 hover:text-primary">
+                <button type="button" onClick={() => void playQueueItem(item.id)} aria-label={`Play ${item.title} now`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
                   <Play className="h-3.5 w-3.5 fill-current" />
                 </button>
-                <button type="button" onClick={() => void removeQueueItem(item.id)} aria-label={`Remove ${item.title} from queue`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-danger/10 hover:text-danger">
+                <button type="button" onClick={() => void removeQueueItem(item.id)} aria-label={`Remove ${item.title} from queue`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>

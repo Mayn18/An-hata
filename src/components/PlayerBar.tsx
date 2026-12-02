@@ -89,7 +89,7 @@ export const PlayerBar: React.FC = () => {
     }
   };
 
-  const controlClass = 'focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
+  const controlClass = 'focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
     <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-xl px-5 py-3">
@@ -120,7 +120,7 @@ export const PlayerBar: React.FC = () => {
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!canPlay}
-            className={`focus-ring motion-control mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-primary text-background hover:scale-[1.04] active:scale-95 disabled:opacity-50 ${isPlaying ? 'scale-[1.02]' : ''}`}
+            className={`focus-ring motion-control mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-onAccent hover:scale-[1.04] active:scale-95 disabled:opacity-50 ${isPlaying ? 'scale-[1.02]' : ''}`}
           >
             <span key={isPlaying ? 'pause' : 'play'} className="play-state-icon flex items-center justify-center">
               {isPlaying ? <Pause className="h-[17px] w-[17px] fill-current" /> : <Play className="ml-0.5 h-[17px] w-[17px] fill-current" />}
@@ -135,7 +135,7 @@ export const PlayerBar: React.FC = () => {
         </div>
 
         <div className="flex w-full items-center gap-2.5">
-          <span className="w-8 shrink-0 text-right font-mono text-[9px] tabular-nums text-secondary/80">{formatTime(positionMs)}</span>
+          <span className="w-8 shrink-0 text-right font-mono text-[9px] tabular-nums text-ink3">{formatTime(positionMs)}</span>
           <input
             type="range"
             min="0"
@@ -151,7 +151,7 @@ export const PlayerBar: React.FC = () => {
             aria-label="Playback position"
             className={`focus-ring player-range h-1 min-w-0 flex-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${scrubPercent !== null ? 'is-scrubbing' : ''}`}
           />
-          <span className="w-8 shrink-0 font-mono text-[9px] tabular-nums text-secondary/80">{formatTime(duration ?? 0)}</span>
+          <span className="w-8 shrink-0 font-mono text-[9px] tabular-nums text-ink3">{formatTime(duration ?? 0)}</span>
         </div>
       </div>
 
@@ -164,15 +164,15 @@ export const PlayerBar: React.FC = () => {
           aria-expanded={queueOpen}
           aria-controls="queue-panel"
           disabled={!backendAvailable}
-          className="focus-ring motion-control flex h-9 items-center gap-2 rounded-full px-2 text-secondary hover:bg-white/[0.07] hover:text-ink disabled:opacity-40"
+          className="focus-ring motion-control flex h-9 items-center gap-2 rounded-full px-2 text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
         >
           <ListMusic className="h-4 w-4" />
           <span className="min-w-4 text-[11px] tabular-nums">{upNext.length}</span>
         </button>
         {currentItem && (
-          <div className="hidden min-w-0 max-w-[42%] items-center gap-1.5 border-r border-white/10 pr-3 lg:flex" title="Queue position">
+          <div className="hidden min-w-0 max-w-[42%] items-center gap-1.5 border-r border-line pr-3 lg:flex" title="Queue position">
             <ListMusic className="h-3.5 w-3.5 shrink-0 text-secondary/65" />
-            <span className="truncate text-[11px] text-secondary/75">
+            <span className="truncate text-[11px] text-ink3">
               Track {((currentQueueIndex ?? 0) + 1).toLocaleString()}
             </span>
           </div>
@@ -181,7 +181,7 @@ export const PlayerBar: React.FC = () => {
           type="button"
           onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
           aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-          className="focus-ring motion-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-95"
+          className="focus-ring motion-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95"
         >
           {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>

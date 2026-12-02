@@ -73,7 +73,7 @@ export const AlbumGrid: React.FC = () => {
             type="button"
             onClick={() => setRequestId((id) => id + 1)}
             aria-label="Refresh albums"
-            className="focus-ring motion-control mb-1 flex h-9 items-center gap-2 rounded-lg border border-white/10 bg-white/[0.035] px-3 text-xs text-secondary hover:bg-white/[0.07] hover:text-ink active:scale-[0.98]"
+            className="focus-ring motion-control mb-1 flex h-9 items-center gap-2 rounded-lg border border-strong bg-surface px-3 text-xs text-secondary hover:border-accent hover:bg-hover hover:text-ink active:scale-[0.98]"
           >
             <RotateCw className="h-3.5 w-3.5" />
             Refresh
@@ -110,7 +110,7 @@ export const AlbumGrid: React.FC = () => {
               Add a music folder and albums with tags will appear here.
             </p>
             {folders.length === 0 && (
-              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring motion-control mt-5 rounded-lg bg-primary px-4 py-2.5 text-xs font-semibold text-background hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring motion-control mt-5 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
                 Add music folder
               </button>
             )}
@@ -118,7 +118,7 @@ export const AlbumGrid: React.FC = () => {
         ) : (
           <div className="min-w-0 overflow-auto">
             <table className="w-full min-w-[620px] border-separate border-spacing-0 text-left">
-              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-secondary/75">
+              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
                 <tr>
                   <th scope="col" className="w-12 border-b border-border/15 py-3" />
                   <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Album</th>
@@ -129,7 +129,7 @@ export const AlbumGrid: React.FC = () => {
               </thead>
               <tbody>
                 {albums.map((album) => (
-                  <tr key={album.id} className="motion-row group hover:bg-white/[0.035]">
+                  <tr key={album.id} className="motion-row group hover:bg-hover">
                     <td className="border-b border-border/10 py-2.5 pl-3">
                       <Disc3 className="motion-control h-5 w-5 text-secondary/50 group-hover:text-primary/80" strokeWidth={1.4} />
                     </td>

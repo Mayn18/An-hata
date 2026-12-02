@@ -22,7 +22,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
     <section className="min-h-0 flex-1 overflow-y-auto px-7 pb-8 pt-7 sm:px-9 sm:pt-9">
       <div className="mb-7">
         <h2 className="view-title text-[34px]">Settings</h2>
-        <p className="mt-1.5 text-xs text-secondary/80">A few thoughtful touches for your listening space.</p>
+        <p className="mt-1.5 text-xs text-ink3">A few thoughtful touches for your listening space.</p>
       </div>
 
       <div className="mx-auto grid max-w-4xl gap-4">
@@ -44,7 +44,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                   onClick={() => onThemeChange(id)}
                   aria-pressed={theme === id}
                   className={`focus-ring motion-control inline-flex h-10 items-center gap-2 rounded-lg border px-3 text-xs font-medium ${
-                    theme === id ? 'border-primary/25 bg-primary/[0.12] text-primary' : 'border-transparent text-secondary hover:bg-white/[0.045] hover:text-ink'
+                    theme === id ? 'border-accent bg-selected text-accent' : 'border-transparent text-secondary hover:bg-hover hover:text-ink'
                   }`}
                 >
                   <span className={`theme-swatch-${id} h-3.5 w-3.5 rounded-full border`} aria-hidden="true" />
@@ -72,7 +72,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                   type="button"
                   onClick={() => void rescanAll()}
                   disabled={!backendAvailable || folders.length === 0}
-                  className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-white/10 px-3 text-xs text-secondary hover:bg-white/[0.06] hover:text-ink active:scale-[0.98] disabled:opacity-40"
+                  className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-strong px-3 text-xs text-secondary hover:border-accent hover:bg-hover hover:text-ink active:scale-[0.98] disabled:opacity-40"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Rescan
                 </button>
@@ -81,7 +81,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                 type="button"
                 onClick={() => void addFolder()}
                 disabled={!backendAvailable || scanning}
-                className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-primary/20 bg-primary/[0.12] px-3 text-xs font-medium text-primary hover:bg-primary/20 active:scale-[0.98] disabled:opacity-40"
+                className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent/15 active:scale-[0.98] disabled:opacity-40"
               >
                 <FolderPlus className="h-3.5 w-3.5" /> Add folder
               </button>
@@ -89,7 +89,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
           </div>
 
           {scanning && (
-            <div role="status" aria-live="polite" className="feedback-enter mb-3 border-l-2 border-primary/45 bg-primary/[0.06] px-3 py-2 text-[11px] text-primary">
+            <div role="status" aria-live="polite" className="feedback-enter mb-3 border-l-2 border-accent/45 bg-accent/[0.06] px-3 py-2 text-[11px] text-accent">
               {scanProgress && scanProgress.files_total > 0
                 ? `Scanning ${scanProgress.files_done.toLocaleString()} of ${scanProgress.files_total.toLocaleString()} files`
                 : 'Preparing scan…'}
@@ -99,20 +99,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
           {folders.length === 0 ? (
             <p className="border-t border-border/10 py-5 text-xs text-secondary">No folders added yet.</p>
           ) : (
-            <ul className="divide-y divide-white/[0.07]">
+            <ul className="divide-y divide-line">
               {folders.map((folder) => (
                 <li key={folder.id} className="flex min-w-0 items-center gap-3 py-3 first:pt-1 last:pb-1">
-                  <FolderPlus className="h-4 w-4 shrink-0 text-secondary/70" strokeWidth={1.6} />
+                  <FolderPlus className="h-4 w-4 shrink-0 text-ink3" strokeWidth={1.6} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs font-medium text-ink/90">{folder.display_name}</p>
-                    <p className="mt-1 truncate text-[10px] text-secondary/75">{folder.location}</p>
+                    <p className="mt-1 truncate text-[10px] text-ink3">{folder.location}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <span className={`inline-flex items-center gap-1.5 text-[10px] ${folder.availability === 'available' ? 'text-primary/90' : 'text-warning'}`}>
+                    <span className={`inline-flex items-center gap-1.5 text-[10px] ${folder.availability === 'available' ? 'text-success' : 'text-warning'}`}>
                       <span className="h-1.5 w-1.5 rounded-full bg-current" />
                       {folder.availability === 'unavailable' ? 'Unavailable' : folder.availability === 'unknown' ? 'Not scanned' : 'Available'}
                     </span>
-                    <p className="mt-1 text-[10px] tabular-nums text-secondary/65">
+                    <p className="mt-1 text-[10px] tabular-nums text-ink3">
                       {folder.track_count.toLocaleString()} tracks · {folder.last_scan_at ? new Date(folder.last_scan_at).toLocaleDateString() : 'Never scanned'}
                     </p>
                   </div>

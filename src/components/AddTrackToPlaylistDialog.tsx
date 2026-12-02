@@ -34,7 +34,7 @@ export const AddTrackToPlaylistDialog: React.FC<AddTrackToPlaylistDialogProps> =
             <h2 id="add-track-title" className="text-[15px] font-medium text-ink">Add to playlist</h2>
             <p className="mt-1 truncate text-[11px] text-secondary">{track.title} · {track.artist}</p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Close dialog" className="focus-ring motion-control flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="Close dialog" className="focus-ring motion-control flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -44,7 +44,7 @@ export const AddTrackToPlaylistDialog: React.FC<AddTrackToPlaylistDialogProps> =
           <ul className="max-h-64 overflow-y-auto border-t border-border/15 pt-1">
             {playlists.map((playlist) => (
               <li key={playlist.id}>
-                <button type="button" onClick={() => void choosePlaylist(playlist.id)} disabled={addingId !== null} className="focus-ring motion-control flex min-h-10 w-full items-center gap-3 rounded-md px-2 text-left text-[13px] text-ink hover:bg-white/[0.05] disabled:opacity-50">
+                <button type="button" onClick={() => void choosePlaylist(playlist.id)} disabled={addingId !== null} className="focus-ring motion-control flex min-h-10 w-full items-center gap-3 rounded-md px-2 text-left text-[13px] text-ink hover:bg-hover disabled:opacity-50">
                   <ListMusic className="h-4 w-4 text-secondary" />
                   <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
                   <span className="text-[10px] tabular-nums text-secondary">{playlist.track_count}</span>

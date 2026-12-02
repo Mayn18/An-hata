@@ -83,7 +83,15 @@ Keep the existing three selectors, identifiers, localStorage key, and alpha-capa
 - The `strong` edge is roughly **2.4–2.8:1** against hover/selected surfaces in all themes, below the annotated **3:1 UI-edge target**. Faint opacity modifiers reduce it further. Select or treat an edge/focus pairing that meets the target; do not silently alter the verified 45 values.
 - Opaque `ink`, `ink2`, and `ink3` against the listed opaque surfaces meet 4.5:1 in the base-pair calculations. Verify actual composited states, including alpha utilities, text on selected rows, disabled states, and focus rings before accepting the implementation.
 - Parchment is particularly exposed to hard-coded `white/[alpha]` surfaces and borders. Replace theme-dependent literals with semantic tokens or deliberate per-theme treatment. Check danger, warning, success, and accent foregrounds in their real contexts rather than relying on a color swatch.
-- Maintain visible `focus-visible` rings on all themes; evaluate the ring against both the control surface and its offset surface. Do not assume the current `primary/70` ring automatically achieves 3:1 everywhere.
+- Maintain visible `focus-visible` rings on all themes; evaluate the ring against both the control surface and its offset surface. The implementation uses an 80%-accent ring and the measured minimum on listed surfaces is 3.56:1.
+
+### Milestone B implementation record
+
+- The restored variables export was compared role by role with the verification table; all 45 semantic values are mapped exactly in `src/index.css`. No palette values were changed.
+- Tailwind exposes the semantic roles and retains the existing `primary`, `secondary`, `border`, and `surfaceHover` utility names as aliases to accent, ink2, line, and hover. Theme IDs, the `anahata-theme` key, legacy `light` handling, and SettingsView switching remain unchanged.
+- Opaque line values calculate at 1.03–1.60:1 against listed surfaces, so they remain subtle dividers/slider rails, not sole control boundaries. Strong edges against raised surfaces calculate at 3.10–3.41:1; strong against hover/selected remains 2.42–2.76:1, so hovered outlined controls use accent and are not paired with the failing strong edge.
+- Opaque text/status foregrounds used on semantic surfaces calculate at least 4.81:1; the 80%-accent focus ring calculates at least 3.56:1 against the tested surfaces. Modal black scrims remain intentional dimming overlays, not theme surface fills.
+- The App-level theme regression tests cover default and recognized theme initialization, legacy and unsupported stored values, switching, and persistence. Browser validation confirmed all three live palettes, persisted switching, visible keyboard focus, and the expected browser-only backend notice.
 
 ## 4. Spacing, sizing, radii, and interaction decisions
 
@@ -117,17 +125,17 @@ The archive conflicts between a **36px** sizing minimum and a **32px** accessibi
 
 ## 5. Ordered implementation tasks
 
-Tasks are ordered to put approvals and semantic foundations before application-wide styling. They change no playback, data, navigation, or persistence behavior.
+Tasks are ordered to verify source evidence and implement semantic foundations before application-wide styling. They change no playback, data, navigation, or persistence behavior.
 
-### Task 0 — Resolve gated design inputs
+### Task 0 — Verify source and implementation inputs
 
-- **Objective:** Approve only the unresolved choices that affect implementation: font revision/format/subset/weight range and notices; SearchField/NavItem radius (20px or 22px); and minimum hit-target policy for compact affordances. Confirm the raw 45-value source because `variables.json` is absent from this branch.
+- **Objective:** Verify implementation inputs and record unresolved sizing evidence without blocking the completed typography or theme work.
 - **Exact files expected to change:** None. No application or archive edit.
-- **Dependencies:** None; must be complete before Tasks 3 and 4 where relevant.
-- **Implementation details:** Use this plan and the verification report as evidence; record the approval in the implementation PR discussion or issue. Do not change the report or archived Figma files.
-- **Risks/regressions:** Starting without the source JSON risks transcription drift; deciding sizes by inference could change interaction density or accessibility.
-- **Relevant tests:** None; decision gate.
-- **Acceptance criteria:** Source values reconciled; font package choices and licensing are known; radius and hit-target policy are explicit. If any remains undecided, defer only the affected implementation subtask.
+- **Dependencies:** None.
+- **Implementation details:** `variables.json` was restored from the original archive and committed as `c311043`; all 45 colors match the verification report. Milestone A selected and bundled licensed local WOFF2 assets (Fredoka v17 500–600, Nunito v32 500–800, IBM Plex Mono v23 400) with notices. For Task 4, use direct component evidence and the authorized least-disruptive accessible choice for unresolved hit targets; preserve the distinct component variants.
+- **Risks/regressions:** Radius and hit-target conflicts can change interaction density if generalized beyond the evidence.
+- **Relevant tests:** Source comparison and font build/loading checks are recorded in the corresponding milestone validation.
+- **Acceptance criteria:** Source values and font package are verified; remaining sizing decisions are documented and handled only in Task 4.
 - **Own Git commit:** No.
 
 ### Task 1 — Add the semantic theme palette and Tailwind roles
@@ -139,7 +147,7 @@ Tasks are ordered to put approvals and semantic foundations before application-w
 - **Risks/regressions:** Changed palette affects every component that already uses semantic utilities. `line` is too low-contrast for essential edges and `strong` misses 3:1 on some hover/selected pairings; adding a token does not itself solve those pairings.
 - **Relevant tests:** The new App-level theme regression tests; `npm run build`; `npm test`; targeted contrast matrix for all themes and actual composited state pairs. No Rust tests.
 - **Acceptance criteria:** All 45 source values map one-to-one; all existing semantic utilities compile; no duplicate styling system; visible required edges/focus combinations are separately verified against 3:1 and text against 4.5:1.
-- **Own Git commit:** Yes — `feat: add Resonance semantic theme tokens`.
+- **Own Git commit:** Combined with Task 2 as Milestone B — `feat(ui): implement Resonance semantic themes`.
 
 ### Task 2 — Apply theme-aware surface, state, and foreground roles
 
@@ -150,29 +158,29 @@ Tasks are ordered to put approvals and semantic foundations before application-w
 - **Risks/regressions:** A surface token that works in dark themes can disappear or become overly bright in Parchment; alpha changes may affect hover/focus discoverability. Removing broad glass treatments changes appearance but must not change click targets, stacking, or overlays.
 - **Relevant tests:** Existing SettingsView theme-switch test in `src/stores/playerStore.test.ts`; `npm run build`; `npm test`; manual all-theme checks for hover, selected/playing, disabled, raised, dialog/queue surfaces, danger/warning/success, and focus.
 - **Acceptance criteria:** No theme-dependent white/black styling remains where a semantic role is required; switching among all three themes updates every listed state; no functionality, focusability, error messaging, or disabled behavior changes; contrast criteria pass for actual state combinations.
-- **Own Git commit:** Yes — `feat: apply theme-aware semantic states`.
+- **Own Git commit:** Combined with Task 1 as Milestone B — `feat(ui): implement Resonance semantic themes`.
 
 ### Task 3 — Bundle and apply the verified typography
 
 - **Objective:** Apply Fredoka, Nunito, and IBM Plex Mono with local fallbacks and compliant license notices.
 - **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx); six WOFF2 subsets under `src/assets/fonts/`, plus `public/fonts/ATTRIBUTION.txt` and three OFL notices.
-- **Dependencies:** Task 0 font approval. Does not depend on Task 2.
+- **Dependencies:** Task 0 font evidence; completed in Milestone A. Does not depend on Task 2.
 - **Implementation details:** Add local `@font-face` entries and clear family/weight declarations. Use Fredoka for heading styles; Nunito for interface text; IBM Plex Mono for elapsed/remaining and track-duration timecodes. Use variable-font weight ranges only if the approved files support them. Preserve tabular digits where already used. Avoid unrelated type-size or copy changes.
 - **Risks/regressions:** Font metrics can reflow headings, buttons, tables, queue, and compact layouts. Missing Latin Extended glyphs can fallback mid-word; incomplete OFL notices or unsupported weight declarations can create packaging/licensing defects.
 - **Relevant tests:** `npm run build`; `npm test`; inspect Vite production asset output and Tauri packaged font loading; visual/fallback checks including `ā`, all required weights, timecode legibility, and 800×550.
 - **Acceptance criteria:** All three families load from local bundled assets in browser and Tauri builds; approved weights/subsets render; fallbacks work; notices ship; no external font request or CSP widening; no unintended layout overflow.
-- **Own Git commit:** Yes — `feat: add locally bundled Resonance typography`.
+- **Own Git commit:** Yes — `feat(ui): add local Resonance typography` (completed as `2215adc`).
 
 ### Task 4 — Apply verified scale values and component variants
 
 - **Objective:** Represent global spacing/radius scales while preserving distinct screen and reusable component dimensions.
 - **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/Header.tsx`](../../../src/components/Header.tsx), [`src/components/Sidebar.tsx`](../../../src/components/Sidebar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx), [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/QueueDrawer.tsx`](../../../src/components/QueueDrawer.tsx), [`src/components/AddTrackToPlaylistDialog.tsx`](../../../src/components/AddTrackToPlaylistDialog.tsx), [`src/components/PlaylistNameDialog.tsx`](../../../src/components/PlaylistNameDialog.tsx).
-- **Dependencies:** Task 0 radius/hit-target approvals; Tasks 1–2. Font metrics from Task 3 should be available before final compact-layout tuning.
-- **Implementation details:** Add the 4/8/12/16/24/32/48 spacing scale and 6/8/12 radius scale to existing Tailwind/CSS conventions. Keep component dimensions explicit: 52px screen track rows and 64px reusable family variant; 36px global control token versus 40px Button/IconButton and 44px SearchField/NavItem variants/instances as specified. Preserve MenuItem 38px, QueueRow 60px, PlayerBar 92px, Toast 54px. Apply only approved SearchField/NavItem radius and hit-area decisions. Do not create a React TrackRow abstraction or globally override button/row sizes.
+- **Dependencies:** Tasks 0–3. Font metrics from Task 3 should be available before final compact-layout tuning.
+- **Implementation details:** Add the 4/8/12/16/24/32/48 spacing scale and 6/8/12 radius scale to existing Tailwind/CSS conventions. Keep component dimensions explicit: 52px screen track rows and 64px reusable family variant; 36px global control token versus 40px Button/IconButton and 44px SearchField/NavItem variants/instances as specified. Preserve MenuItem 38px, QueueRow 60px, PlayerBar 92px, Toast 54px. Use direct component evidence for radii; for unresolved hit targets, choose the least disruptive accessible implementation and document it. Do not create a React TrackRow abstraction or globally override button/row sizes.
 - **Risks/regressions:** Row and control density can cause clipping or overflow at 800×550; larger hit areas can collide in compact toolbars; one shared Tailwind dimension utility could erase intended variants.
 - **Relevant tests:** `npm run build`; `npm test`; visual interaction/focus checks at 800×550 and standard width. Check every compact icon hitbox against the approved policy.
 - **Acceptance criteria:** Global scale values are discoverable and exact; distinct variants remain distinguishable in code; screen track rows use 52px without changing a 64px reusable family spec; approved radii/hit areas are used consistently; no control is clipped or unreachable at minimum window size.
-- **Own Git commit:** Yes — `feat: apply verified component sizing and radii`.
+- **Own Git commit:** Yes — `feat(ui): add Resonance spacing and component tokens`.
 
 ### Task 5 — Complete cross-mode validation and close the phase
 
@@ -226,26 +234,24 @@ The two existing reports and the design archive are read-only inputs. Do not mod
 
 ## 8. Risks and unresolved decisions
 
-1. **Missing raw variable export:** `design/figma-archive/design-system/variables.json` is absent in this branch. Before implementation, reconcile the transcribed table against the raw source. No values should be guessed or sampled.
-2. **Font package selection:** upstream OFL terms are verified, but source revision, exact file names, variable/static builds, axis ranges, subset strategy, and notice layout are not. Obtain approval before adding binaries.
-3. **Contrast:** semantic `line` values are intentionally subtle but fail 3:1 as control boundaries. The `strong` role also misses 3:1 against hover/selected combinations. Keep the verified palette exact and solve through approved pairings/treatment; validate computed states.
-4. **Compact hit targets:** 36px and 32px minimum notes conflict, and existing 28px icon affordances have unverified hitboxes. Require a decision before resizing or asserting conformance.
-5. **Search/navigation radius:** direct screen contexts show 22px while the direction summary says 20px. Gate those components; do not normalize them silently.
-6. **Hard-coded colors:** white/black alpha utilities and white borders can fail to express Parchment states. Convert only presentation styles and verify each theme; avoid changing overlays' behavior or stacking.
-7. **Font metrics and responsive layout:** new families can change wrapping and vertical rhythm; verify 800×550 after all font and size work.
-8. **Current localStorage semantics:** retain theme IDs, the `anahata-theme` key, legacy `light` handling, effect timing, and warning behavior. No Zustand/database migration.
-9. **Reduced motion/focus:** existing focus ring and reduced-motion behavior are already implemented and are regressions to preserve, not new features to replace.
-10. **Scope boundary:** no artwork, screen/navigation redesign, auto-scan, queue/player behavior, persisted playback preferences, Rust API, dependency, remote font, or backend change.
+1. **Source and fonts — resolved:** `variables.json` is restored and its 45 values match the verification report. The chosen font revisions, weights, WOFF2 subsets, fallbacks, and license notices are bundled locally.
+2. **Contrast:** semantic `line` values are intentionally subtle but fail 3:1 as control boundaries. The `strong` role also misses 3:1 against hover/selected combinations. Keep the verified palette exact and use pairings/treatments that pass in actual states.
+3. **Compact hit targets:** 36px and 32px minimum notes conflict, and existing 28px icon affordances have unverified hitboxes. Use the authorized least-disruptive accessible implementation in Task 4 and record which targets remain compact exceptions.
+4. **Search/navigation radius:** direct screen contexts show 22px while the direction summary says 20px. Prefer the explicit component evidence for screen instances; keep radius assignments component-specific.
+5. **Hard-coded colors:** white/black alpha utilities and white borders can fail to express Parchment states. Convert only presentation styles and verify each theme; avoid changing overlays' behavior or stacking.
+6. **Font metrics and responsive layout:** new families can change wrapping and vertical rhythm; verify 800×550 after all font and size work.
+7. **Current localStorage semantics:** retain theme IDs, the `anahata-theme` key, legacy `light` handling, effect timing, and warning behavior. No Zustand/database migration.
+8. **Reduced motion/focus:** existing focus ring and reduced-motion behavior are regressions to preserve, not new features to replace.
+9. **Scope boundary:** no artwork, screen/navigation redesign, auto-scan, queue/player behavior, persisted playback preferences, Rust API, dependency, remote font, or backend change.
 
 ## 9. Git checkpoints and commit procedure
 
 Commit each completed implementation milestone independently, after its relevant validation:
 
-1. `feat: add Resonance semantic theme tokens`
-2. `feat: apply theme-aware semantic states`
-3. `feat: add locally bundled Resonance typography`
-4. `feat: apply verified component sizing and radii`
-5. If a focused test-only milestone is needed after the implementation commits: `test: cover Resonance theme persistence and contrast states`
+1. `docs: restore original Figma design variables` — completed as `c311043`.
+2. `feat(ui): add local Resonance typography` — completed as `2215adc`.
+3. `feat(ui): implement Resonance semantic themes`.
+4. `feat(ui): add Resonance spacing and component tokens`.
 
 Before **every** future implementation commit:
 
@@ -256,14 +262,14 @@ Before **every** future implementation commit:
 5. Commit with the descriptive message above (or a more precise equivalent).
 6. Verify the new commit and inspect the remaining working-tree status.
 
-Do not amend, push, create a PR, or merge without explicit approval. For this planning task, commit only this new plan document using `docs: plan Resonance design-system foundation`.
+The plan itself is committed as `989a080`. Do not amend, push, create a PR, or merge implementation commits without explicit approval.
 
 ## 10. Phase 1 acceptance checklist
 
-- [ ] Existing theme IDs (`obsidian`, `parchment`, `midnight`), `anahata-theme` key, legacy `light` behavior, and SettingsView switching remain intact.
-- [ ] All 45 palette values are reconciled to the raw variables export and mapped into the existing CSS/Tailwind architecture without a parallel token system.
-- [ ] Raised, muted, selected, hover, border, accent/on-accent, and danger/warning/success roles are distinct and correctly used.
-- [ ] Contrast is checked on actual composed component states: text ≥4.5:1; meaningful UI edges and focus visibility ≥3:1.
+- [x] Existing theme IDs (`obsidian`, `parchment`, `midnight`), `anahata-theme` key, legacy `light` behavior, and SettingsView switching remain intact.
+- [x] All 45 palette values are reconciled to the raw variables export and mapped into the existing CSS/Tailwind architecture without a parallel token system.
+- [x] Raised, muted, selected, hover, border, accent/on-accent, and danger/warning/success roles are distinct and correctly used.
+- [x] Contrast is checked on actual composed component states: text ≥4.5:1; meaningful UI edges and focus visibility ≥3:1.
 - [ ] Fredoka, Nunito, and IBM Plex Mono use approved local licensed files, weight ranges, subsets, fallbacks, and notices; no runtime remote font fetching.
 - [ ] Spacing/radius scale values remain distinct from component variants; screen TrackRows stay 52px and reusable TrackRow variants 64px.
 - [ ] 36px global control token is not forced onto 40–44px component variants; the hit-target conflict is resolved before compact hitboxes change.
