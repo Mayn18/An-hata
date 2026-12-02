@@ -1,0 +1,276 @@
+# Anāhata — Resonance Redesign: Phase 1 Implementation Plan
+
+**Scope:** Design-system foundation only. This phase changes presentation and styling infrastructure, not playback, library, queue, scan, or settings behavior.
+
+**Evidence reviewed:** [`implementation-mapping.md`](./implementation-mapping.md) and [`design-specification-verification.md`](./design-specification-verification.md), plus the checked-out React, CSS, Tailwind, Tauri, and test files on `agents/anahata-redesign-analysis-plan` at `c4ee102`.
+
+**Important source caveat:** the expected `design/figma-archive/design-system/variables.json` is not present in this branch (the tracked archive currently contains the two implementation reports only). The exact 45 hex values below are transcribed from the verification report's complete mapping. Before implementation, reconcile them against a read-only copy of the raw variable export; do not modify either existing report or archive file.
+
+## 1. Current architecture findings
+
+### Styling and themes
+
+- [`src/index.css`](../../../src/index.css) is the global stylesheet and contains Tailwind layers, the three `[data-theme]` palettes, component-level CSS helpers, focus rings, motion, and the `prefers-reduced-motion` override.
+- [`tailwind.config.js`](../../../tailwind.config.js) maps nine semantic CSS variables (`background`, `surface`, `surfaceHover`, `primary`, `secondary`, `border`, `ink`, `danger`, `warning`) to alpha-capable color utilities. Extend this existing bridge; do not introduce a second token or styling framework.
+- [`src/App.tsx`](../../../src/App.tsx) owns theme state, sets the document and app `data-theme`, and persists it in `localStorage` under `anahata-theme`. IDs are `obsidian`, `parchment`, and `midnight`. The existing legacy value `light` resolves to Parchment; retain that compatibility. Storage read/write failures are caught and warned, and should remain visible as warnings rather than silently changing the persistence contract.
+- [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx) renders the three theme buttons with `aria-pressed`; its callback is already covered by a component test in [`src/stores/playerStore.test.ts`](../../../src/stores/playerStore.test.ts). Theme state is not in Zustand and must not be moved there or persisted to SQLite.
+- `usePlayerStore` owns app/library/player state but not appearance state. The Rust player remains authoritative for playback and queue behavior; Phase 1 must not change either.
+
+### Current styling risks and existing conventions
+
+- Current theme values differ from the Figma values. The global body uses Avenir/Segoe UI; `.view-title` uses a Georgia-like serif. Track durations and player timecodes currently use generic monospace classes.
+- Theme-sensitive components contain literal `white`/`black` translucent fills and borders. They look intentionally dark-surface-oriented and must be audited for Parchment rather than assuming CSS variables alone make the UI theme-safe.
+- Existing semantic roles have no distinct raised, selected, stronger edge, `ink2`, `onAccent`, or success token. Folder availability currently uses the primary accent for success. Filled controls use `text-background`, which is not the separately specified `onAccent` role.
+- Existing CSS uses glass fills, bright glass edges, shadows, and ambient radial gradients on several surfaces. The verified direction favors opaque semantic surfaces and reserves blur for the Now Playing glow; do not reinterpret effect colors as additional palette tokens.
+- There is one discovered frontend test file, `src/stores/playerStore.test.ts`. It tests SettingsView theme selection, but there is no App-level test for theme persistence/initialization and no dedicated CSS/contrast test suite.
+- No font binaries, `@font-face` rules, `public/` folder, or `src/assets/` folder were found. Vite's normal local asset pipeline is available. No package/dependency change is needed for local font files.
+
+### Tauri, browser, and window behavior
+
+- [`src-tauri/tauri.conf.json`](../../../src-tauri/tauri.conf.json) allows `font-src 'self' data:` in both production and development CSP. Locally bundled Vite font assets are compatible; no remote font fetching or CSP relaxation is needed.
+- The Tauri window minimum is 800×550. `src/index.css` also sets `min-width: 800px`; the UI remains usable outside Tauri, where the store explicitly reports that the desktop backend is unavailable. Keep appearance switching independent of backend availability.
+- Reduced motion is implemented in both `src/index.css` and [`src/services/viewTransition.ts`](../../../src/services/viewTransition.ts). Preserve both paths and their current behavior.
+
+## 2. Typography implementation plan
+
+### Families and observed weights
+
+| Purpose | Family | Verified styles/weights to support | Use |
+|---|---|---|---|
+| Headings and titles | Fredoka | 500 (Medium), 600 (SemiBold) | View titles, section headings, and other heading styles. The available title context is 32px/600; the heading context is 19px/500. |
+| Interface text | Nunito | 500, 700, 800 | Body and small text (500), strong text (700), overlines/buttons (800). The available examples include 14px body, 12px captions, and 11px overlines. |
+| Timecodes | IBM Plex Mono | 400 (Regular) | Playback elapsed/remaining time and track-duration values where a timecode is shown. The verified example is 12px/400; keep non-time numeric labels in the UI family unless a design context specifies otherwise. |
+
+These are supported examples, not evidence of a complete global type scale. Keep existing line-height and component sizing decisions separate from selecting font families. Do not globally force 12px timecodes if a particular layout requires a compact size; check legibility in the 800×550 window.
+
+### Packaging, licensing, fallback, and CSP
+
+1. After approval of source revision, font format/axes, and subset, use locally bundled WOFF2 files imported from a new `src/assets/fonts/` directory and referenced by `@font-face` in `src/index.css`. Prefer subsets that cover the app's English UI and Latin Extended characters (including `ā` in Anāhata). The reports do not establish exact binaries, source revision, subset, or variable-versus-static file selection.
+2. Package an unmodified SIL Open Font License 1.1 notice with each font family (or a combined notice that preserves each copyright/license text). The verification report confirms upstream OFL licensing for all three families; it does not supply the font files or notices.
+3. Use `font-display: swap`, explicit supported weight ranges, and local fallback stacks: `Fredoka, "Trebuchet MS", sans-serif`; `Nunito, "Segoe UI", sans-serif`; and `"IBM Plex Mono", "SFMono-Regular", Consolas, monospace`.
+4. Add matching font-family names to the existing Tailwind `fontFamily` extension only if component utilities need them; use the global body and heading rules in `src/index.css` as the defaults. Apply the mono family only to timecode/duration elements.
+5. Keep all URLs local. Current Tauri production and development CSP already permits same-origin fonts. Change `tauri.conf.json` only if the final emitted asset path demonstrably requires a narrowly scoped adjustment; never add a remote font host.
+
+**Gate before font-file work:** approve the upstream revision, static/variable choice, exact weights/ranges, Latin subsets, and license-file packaging. No font files are to be downloaded or added as part of this planning task.
+
+## 3. Theme and token mapping
+
+Keep the existing three selectors, identifiers, localStorage key, and alpha-capable CSS-variable-to-Tailwind pattern. Convert each hex value to its exact 8-bit RGB triplet for the current `rgb(var(--token) / <alpha-value>)` convention; do not sample colors from screenshots or round the palette.
+
+| Semantic role | Obsidian | Parchment | Midnight | Existing CSS/Tailwind mapping |
+|---|---|---|---|---|
+| `bg` | `#0F1016` | `#F7F3EB` | `#0C1115` | `--color-background` / `background` |
+| `surface` | `#18191F` | `#FDFAF4` | `#151A1F` | `--color-surface` / `surface` |
+| `raised` | `#212229` | `#FFFEFD` | `#1E2428` | Add a distinct raised-surface property/utility |
+| `hover` | `#2B2C33` | `#EAE6DD` | `#282D32` | `--color-surface-hover` / `surfaceHover` |
+| `selected` | `#482C1B` | `#FFD9CE` | `#0A3B40` | Add a distinct selected-state property/utility |
+| `line` | `#34363E` | `#DCD7CD` | `#31383E` | `--color-border` / `border` for subtle dividers |
+| `strong` | `#6B6E7B` | `#908A7D` | `#65707A` | Add a stronger interactive edge property/utility |
+| `ink` | `#F2F3F8` | `#1F1A10` | `#F0F4F7` | `--color-ink` / `ink` |
+| `ink2` | `#DBDDE9` | `#312D25` | `#D6DFE8` | Add a distinct secondary-text property/utility |
+| `ink3` | `#B4B7C2` | `#59554B` | `#AFB9C1` | `--color-secondary` / `secondary` (muted text) |
+| `accent` | `#FA934E` | `#AA3606` | `#47C5D2` | `--color-primary` / `primary` (retain existing call sites) |
+| `onAccent` | `#241004` | `#FFFFFF` | `#001B1E` | Add a distinct accent-foreground property/utility |
+| `danger` | `#FE8A88` | `#A43A3D` | `#FE8A88` | `--color-danger` / `danger` |
+| `warning` | `#EEC469` | `#7A5B01` | `#EEC469` | `--color-warning` / `warning` |
+| `success` | `#72D699` | `#006F3D` | `#72D699` | Add a success property/utility |
+
+`ink2` and `ink3` are distinct values; do not collapse them into one secondary role. Preserve `primary` as the utility alias for accent to avoid unnecessary call-site churn, but use `onAccent` on filled accent controls. Reuse raised/selected roles for surface/state semantics, not extra theme selectors. Keep effects such as shadows and the Now Playing glow outside these 45 color tokens.
+
+### Contrast findings to address, not conceal
+
+- Independent WCAG relative-luminance calculations on the opaque palette pairs show the `line` value at roughly **1.1–1.6:1** against the listed base/selected surfaces. It is suitable only as a subtle divider, not as the sole visible boundary for a control.
+- The `strong` edge is roughly **2.4–2.8:1** against hover/selected surfaces in all themes, below the annotated **3:1 UI-edge target**. Faint opacity modifiers reduce it further. Select or treat an edge/focus pairing that meets the target; do not silently alter the verified 45 values.
+- Opaque `ink`, `ink2`, and `ink3` against the listed opaque surfaces meet 4.5:1 in the base-pair calculations. Verify actual composited states, including alpha utilities, text on selected rows, disabled states, and focus rings before accepting the implementation.
+- Parchment is particularly exposed to hard-coded `white/[alpha]` surfaces and borders. Replace theme-dependent literals with semantic tokens or deliberate per-theme treatment. Check danger, warning, success, and accent foregrounds in their real contexts rather than relying on a color swatch.
+- Maintain visible `focus-visible` rings on all themes; evaluate the ring against both the control surface and its offset surface. Do not assume the current `primary/70` ring automatically achieves 3:1 everywhere.
+
+## 4. Spacing, sizing, radii, and interaction decisions
+
+### Global scale versus component dimensions
+
+Keep global scale tokens separate from component variants. The verified global scale is spacing **4/8/12/16/24/32/48px**, radii **6/8/12px**, `size/control=36px`, and `size/row=52px`. Add only those scale values to the existing CSS/Tailwind token bridge; do not make a 36px control or 52px row a universal component size.
+
+| Component/context | Verified dimension to preserve | Application rule |
+|---|---:|---|
+| Screen-instance track rows | 52px | Use for screen list rows where matching the exported Songs contexts. |
+| Reusable `TrackRow` family | 64px | Keep this as its distinct reusable variant. There is no reusable React `TrackRow` component in the current app; do not create one just to force this dimension into Phase 1. |
+| Global control-size token | 36px | Keep as a scale reference, not a blanket override. |
+| Button / IconButton variants | 40px high / 40×40px | Preserve as component variants. |
+| NavItem | 44px family variant; 36px Songs-screen instance | Keep family and screen dimensions distinct. |
+| SearchField | 44px | Component height, not the global control token. |
+| MenuItem / QueueRow | 38px / 60px | Keep as separate component variants. |
+| PlayerBar | 92px | Preserve regular and compact variants at this height. |
+| Toast | 54px | Component dimension. |
+
+Use the exported screen/component context where direct evidence exists; do not replace all dimensions with `h-control` or `h-row`. Add component-specific classes/values only where the corresponding screen or variant uses them.
+
+### Radius assignment and unresolved conflict
+
+- Preserve the retrieved global radius tokens at 6, 8, and 12px. They do not replace all component radii.
+- Direct component/screen evidence supports 12px menu rows, 20px primary buttons/queue controls, 22px search/navigation/track-row/context-menu instances, 28px panels, and 36px PlayerBar pill.
+- The Direction & System summary instead groups search/navigation at 20px. The 20px-vs-22px discrepancy remains an owner decision for SearchField/NavItem; do not standardize these two families until approved. Keep panel, player, menu, and button radii explicitly component-scoped.
+
+### Minimum hit target gate
+
+The archive conflicts between a **36px** sizing minimum and a **32px** accessibility note; it also shows a 28px visual affordance without proving its hitbox. The current UI has 28px and 32px icon controls. Before changing their interactive boxes, decide whether 36px is mandatory or whether 32px/28px compact exceptions are allowed and whether compact visuals may use a larger invisible hit area. Until then, preserve current hit areas and flag every affected icon action for review; do not claim the minimum is satisfied.
+
+## 5. Ordered implementation tasks
+
+Tasks are ordered to put approvals and semantic foundations before application-wide styling. They change no playback, data, navigation, or persistence behavior.
+
+### Task 0 — Resolve gated design inputs
+
+- **Objective:** Approve only the unresolved choices that affect implementation: font revision/format/subset/weight range and notices; SearchField/NavItem radius (20px or 22px); and minimum hit-target policy for compact affordances. Confirm the raw 45-value source because `variables.json` is absent from this branch.
+- **Exact files expected to change:** None. No application or archive edit.
+- **Dependencies:** None; must be complete before Tasks 3 and 4 where relevant.
+- **Implementation details:** Use this plan and the verification report as evidence; record the approval in the implementation PR discussion or issue. Do not change the report or archived Figma files.
+- **Risks/regressions:** Starting without the source JSON risks transcription drift; deciding sizes by inference could change interaction density or accessibility.
+- **Relevant tests:** None; decision gate.
+- **Acceptance criteria:** Source values reconciled; font package choices and licensing are known; radius and hit-target policy are explicit. If any remains undecided, defer only the affected implementation subtask.
+- **Own Git commit:** No.
+
+### Task 1 — Add the semantic theme palette and Tailwind roles
+
+- **Objective:** Retune the existing theme CSS variables to the 45 verified values and make missing semantic roles available to existing Tailwind utilities.
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), and new `src/App.test.tsx`.
+- **Dependencies:** Task 0 source reconciliation; no UI behavior changes.
+- **Implementation details:** Keep the three existing selectors and variable-to-Tailwind `rgb(var(...) / <alpha-value>)` convention. Map `bg/surface/hover/line/ink/ink3/accent/danger/warning` to current properties; add only distinct `raised/selected/strong/ink2/onAccent/success` properties and semantic color entries. Keep the 45 values exact. Add App-level regression tests for default/recognized theme initialization, switching, the `anahata-theme` key, and legacy `light` compatibility; leave `src/App.tsx` behavior unchanged. Do not add themes or storage.
+- **Risks/regressions:** Changed palette affects every component that already uses semantic utilities. `line` is too low-contrast for essential edges and `strong` misses 3:1 on some hover/selected pairings; adding a token does not itself solve those pairings.
+- **Relevant tests:** The new App-level theme regression tests; `npm run build`; `npm test`; targeted contrast matrix for all themes and actual composited state pairs. No Rust tests.
+- **Acceptance criteria:** All 45 source values map one-to-one; all existing semantic utilities compile; no duplicate styling system; visible required edges/focus combinations are separately verified against 3:1 and text against 4.5:1.
+- **Own Git commit:** Yes — `feat: add Resonance semantic theme tokens`.
+
+### Task 2 — Apply theme-aware surface, state, and foreground roles
+
+- **Objective:** Make hover, selected/playing, raised, muted, border, accent, and status states render correctly in all three themes without altering component behavior.
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`src/components/AddTrackToPlaylistDialog.tsx`](../../../src/components/AddTrackToPlaylistDialog.tsx), [`src/components/AlbumGrid.tsx`](../../../src/components/AlbumGrid.tsx), [`src/components/Header.tsx`](../../../src/components/Header.tsx), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/PlaylistNameDialog.tsx`](../../../src/components/PlaylistNameDialog.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx), [`src/components/QueueDrawer.tsx`](../../../src/components/QueueDrawer.tsx), [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx), [`src/components/Sidebar.tsx`](../../../src/components/Sidebar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx).
+- **Dependencies:** Task 1. Task 0 for any radius/hit-area changes; do not bundle those unresolved changes into this task.
+- **Implementation details:** Replace hard-coded white/black surface, border, divider, hover, and selected fills in the listed files with semantic equivalents. Use `onAccent` for accent-filled controls; map folder availability to success and retain warning/danger meanings. Keep opacity only where intentional and recheck composited contrast. Rework glass/ambient helper styles to opaque semantic surfaces, reserving blur for the documented Now Playing glow; do not turn glass colors into theme tokens.
+- **Risks/regressions:** A surface token that works in dark themes can disappear or become overly bright in Parchment; alpha changes may affect hover/focus discoverability. Removing broad glass treatments changes appearance but must not change click targets, stacking, or overlays.
+- **Relevant tests:** Existing SettingsView theme-switch test in `src/stores/playerStore.test.ts`; `npm run build`; `npm test`; manual all-theme checks for hover, selected/playing, disabled, raised, dialog/queue surfaces, danger/warning/success, and focus.
+- **Acceptance criteria:** No theme-dependent white/black styling remains where a semantic role is required; switching among all three themes updates every listed state; no functionality, focusability, error messaging, or disabled behavior changes; contrast criteria pass for actual state combinations.
+- **Own Git commit:** Yes — `feat: apply theme-aware semantic states`.
+
+### Task 3 — Bundle and apply the verified typography
+
+- **Objective:** Apply Fredoka, Nunito, and IBM Plex Mono with local fallbacks and compliant license notices.
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx); new `src/assets/fonts/` WOFF2 files and OFL notice file(s) (exact filenames depend on Task 0 approval).
+- **Dependencies:** Task 0 font approval. Does not depend on Task 2.
+- **Implementation details:** Add local `@font-face` entries and clear family/weight declarations. Use Fredoka for heading styles; Nunito for interface text; IBM Plex Mono for elapsed/remaining and track-duration timecodes. Use variable-font weight ranges only if the approved files support them. Preserve tabular digits where already used. Avoid unrelated type-size or copy changes.
+- **Risks/regressions:** Font metrics can reflow headings, buttons, tables, queue, and compact layouts. Missing Latin Extended glyphs can fallback mid-word; incomplete OFL notices or unsupported weight declarations can create packaging/licensing defects.
+- **Relevant tests:** `npm run build`; `npm test`; inspect Vite production asset output and Tauri packaged font loading; visual/fallback checks including `ā`, all required weights, timecode legibility, and 800×550.
+- **Acceptance criteria:** All three families load from local bundled assets in browser and Tauri builds; approved weights/subsets render; fallbacks work; notices ship; no external font request or CSP widening; no unintended layout overflow.
+- **Own Git commit:** Yes — `feat: add locally bundled Resonance typography`.
+
+### Task 4 — Apply verified scale values and component variants
+
+- **Objective:** Represent global spacing/radius scales while preserving distinct screen and reusable component dimensions.
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/Header.tsx`](../../../src/components/Header.tsx), [`src/components/Sidebar.tsx`](../../../src/components/Sidebar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx), [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/QueueDrawer.tsx`](../../../src/components/QueueDrawer.tsx), [`src/components/AddTrackToPlaylistDialog.tsx`](../../../src/components/AddTrackToPlaylistDialog.tsx), [`src/components/PlaylistNameDialog.tsx`](../../../src/components/PlaylistNameDialog.tsx).
+- **Dependencies:** Task 0 radius/hit-target approvals; Tasks 1–2. Font metrics from Task 3 should be available before final compact-layout tuning.
+- **Implementation details:** Add the 4/8/12/16/24/32/48 spacing scale and 6/8/12 radius scale to existing Tailwind/CSS conventions. Keep component dimensions explicit: 52px screen track rows and 64px reusable family variant; 36px global control token versus 40px Button/IconButton and 44px SearchField/NavItem variants/instances as specified. Preserve MenuItem 38px, QueueRow 60px, PlayerBar 92px, Toast 54px. Apply only approved SearchField/NavItem radius and hit-area decisions. Do not create a React TrackRow abstraction or globally override button/row sizes.
+- **Risks/regressions:** Row and control density can cause clipping or overflow at 800×550; larger hit areas can collide in compact toolbars; one shared Tailwind dimension utility could erase intended variants.
+- **Relevant tests:** `npm run build`; `npm test`; visual interaction/focus checks at 800×550 and standard width. Check every compact icon hitbox against the approved policy.
+- **Acceptance criteria:** Global scale values are discoverable and exact; distinct variants remain distinguishable in code; screen track rows use 52px without changing a 64px reusable family spec; approved radii/hit areas are used consistently; no control is clipped or unreachable at minimum window size.
+- **Own Git commit:** Yes — `feat: apply verified component sizing and radii`.
+
+### Task 5 — Complete cross-mode validation and close the phase
+
+- **Objective:** Verify visual foundations in browser and Tauri contexts and ensure Phase 1 introduced no application functionality changes.
+- **Exact files expected to change:** None unless validation exposes a defect; fix it in the owning task/milestone and re-review that diff.
+- **Dependencies:** Tasks 1–4.
+- **Implementation details:** Run the checks in Section 7; record any platform/build limitation explicitly. Rust code and Rust tests are out of scope unless an actual Rust file is changed (which requires a separate scope review).
+- **Risks/regressions:** A successful Vite build does not prove packaged font loading, contrast, or minimum-window usability.
+- **Relevant tests:** `npm run build`, `npm test`, browser-only checks, contrast/focus review, reduced-motion check, 800×550 visual check, and the applicable Tauri production build.
+- **Acceptance criteria:** The final checklist in Section 10 passes; application actions and theme persistence remain unchanged; no unrelated files are staged.
+- **Own Git commit:** No standalone commit; any fixes belong in their task commit or a narrowly scoped follow-up commit.
+
+## 6. Exact implementation file inventory
+
+| Concern | Existing files | New files only if approved |
+|---|---|---|
+| Palette, semantic CSS roles, surfaces, focus, reduced motion | `src/index.css`, `tailwind.config.js` | None |
+| Theme identity and persistence regression coverage | `src/App.tsx`, `src/components/SettingsView.tsx`, `src/stores/playerStore.test.ts` | `src/App.test.tsx` for App-level initialization/switch/persistence coverage |
+| Theme-dependent surface/state call sites | `src/components/AddTrackToPlaylistDialog.tsx`, `AlbumGrid.tsx`, `Header.tsx`, `PlayerBar.tsx`, `PlaylistNameDialog.tsx`, `PlaylistView.tsx`, `QueueDrawer.tsx`, `SettingsView.tsx`, `Sidebar.tsx`, `TrackList.tsx` | None |
+| Typography | `src/index.css`, `tailwind.config.js`, `src/components/PlayerBar.tsx`, `TrackList.tsx`, `PlaylistView.tsx` | Licensed local assets and OFL notice file(s) under `src/assets/fonts/` |
+| Sizing/radii | `src/index.css`, `tailwind.config.js`, `src/components/Header.tsx`, `Sidebar.tsx`, `TrackList.tsx`, `PlaylistView.tsx`, `SettingsView.tsx`, `PlayerBar.tsx`, `QueueDrawer.tsx`, `AddTrackToPlaylistDialog.tsx`, `PlaylistNameDialog.tsx` | None |
+| Tauri config | `src-tauri/tauri.conf.json` | No change expected; same-origin fonts are already allowed |
+| Browser entry/build config | `index.html`, `src/main.tsx`, `vite.config.ts` | No change expected |
+| Backend/Rust | No files | No files |
+
+The two existing reports and the design archive are read-only inputs. Do not modify them during implementation. Do not add dependencies or Rust changes for this phase.
+
+## 7. Testing and validation strategy
+
+### Automated frontend validation
+
+1. Run `npm run build` (TypeScript check plus Vite production bundle).
+2. Run `npm test` (Vitest).
+3. Add focused App-level tests in `src/App.test.tsx`: default/recognized theme initialization, switching theme via SettingsView, persistence under the unchanged `anahata-theme` key, and legacy `light` → Parchment compatibility. Keep existing SettingsView callback test. Do not test by changing Zustand ownership.
+4. Do not add Rust tests for CSS/theme-only work. If a Rust source file becomes affected, stop and scope the change; then run the relevant Rust test target and `cargo test --workspace` only if the change warrants it.
+
+### Manual appearance/accessibility validation
+
+- Cycle Obsidian, Parchment, and Midnight; verify selector `aria-pressed`, `document.documentElement.dataset.theme`, app rendering, reload persistence, and browser-only operation.
+- Check foreground/background contrast for text (≥4.5:1) and meaningful UI boundaries/focus indicators (≥3:1) across base, raised, hover, selected/playing, accent-filled, disabled, danger, warning, and success states. Calculate composited colors where alpha is used; decorative dividers may be subtler only when they are not the sole control boundary.
+- Keyboard-tab through the theme chooser, search, track actions, player, queue, dialogs, and settings. Verify a visible `:focus-visible` ring on all themes and no focus obscured by overlays.
+- With `prefers-reduced-motion: reduce`, confirm CSS animations/transitions remain suppressed and `updateWithViewTransition` bypasses the native transition. Do not regress motion behavior while editing theme CSS.
+- In Tauri at the declared minimum **800×550**, check sidebar/nav, search, track lists, player, queue overlay, dialogs, and Settings for clipping, scrolling, collisions, and accessible hit areas. Repeat at a normal desktop size.
+- Browser-only: run Vite in a browser and confirm theme selection/persistence works without a Tauri backend; existing explicit backend-unavailable messaging remains intact.
+
+### Tauri production build considerations
+
+- Run the repository's Tauri production build (`npm run tauri -- build`) on a supported build host after the frontend checks. It runs the configured `npm run build` first.
+- Confirm generated local font URLs load under production `font-src 'self' data:`; check the packaged app, not only Vite dev mode. Do not fetch fonts at runtime or loosen CSP to accommodate a remote host.
+- Platform packaging may require native toolchains and OS libraries; record missing environment prerequisites rather than changing app code to bypass them.
+
+## 8. Risks and unresolved decisions
+
+1. **Missing raw variable export:** `design/figma-archive/design-system/variables.json` is absent in this branch. Before implementation, reconcile the transcribed table against the raw source. No values should be guessed or sampled.
+2. **Font package selection:** upstream OFL terms are verified, but source revision, exact file names, variable/static builds, axis ranges, subset strategy, and notice layout are not. Obtain approval before adding binaries.
+3. **Contrast:** semantic `line` values are intentionally subtle but fail 3:1 as control boundaries. The `strong` role also misses 3:1 against hover/selected combinations. Keep the verified palette exact and solve through approved pairings/treatment; validate computed states.
+4. **Compact hit targets:** 36px and 32px minimum notes conflict, and existing 28px icon affordances have unverified hitboxes. Require a decision before resizing or asserting conformance.
+5. **Search/navigation radius:** direct screen contexts show 22px while the direction summary says 20px. Gate those components; do not normalize them silently.
+6. **Hard-coded colors:** white/black alpha utilities and white borders can fail to express Parchment states. Convert only presentation styles and verify each theme; avoid changing overlays' behavior or stacking.
+7. **Font metrics and responsive layout:** new families can change wrapping and vertical rhythm; verify 800×550 after all font and size work.
+8. **Current localStorage semantics:** retain theme IDs, the `anahata-theme` key, legacy `light` handling, effect timing, and warning behavior. No Zustand/database migration.
+9. **Reduced motion/focus:** existing focus ring and reduced-motion behavior are already implemented and are regressions to preserve, not new features to replace.
+10. **Scope boundary:** no artwork, screen/navigation redesign, auto-scan, queue/player behavior, persisted playback preferences, Rust API, dependency, remote font, or backend change.
+
+## 9. Git checkpoints and commit procedure
+
+Commit each completed implementation milestone independently, after its relevant validation:
+
+1. `feat: add Resonance semantic theme tokens`
+2. `feat: apply theme-aware semantic states`
+3. `feat: add locally bundled Resonance typography`
+4. `feat: apply verified component sizing and radii`
+5. If a focused test-only milestone is needed after the implementation commits: `test: cover Resonance theme persistence and contrast states`
+
+Before **every** future implementation commit:
+
+1. Inspect `git status` and confirm only intended milestone files are changed.
+2. Review the complete diff (including untracked files).
+3. Run validation relevant to that milestone and review the results.
+4. Stage only that milestone's files by explicit path; never stage unrelated changes.
+5. Commit with the descriptive message above (or a more precise equivalent).
+6. Verify the new commit and inspect the remaining working-tree status.
+
+Do not amend, push, create a PR, or merge without explicit approval. For this planning task, commit only this new plan document using `docs: plan Resonance design-system foundation`.
+
+## 10. Phase 1 acceptance checklist
+
+- [ ] Existing theme IDs (`obsidian`, `parchment`, `midnight`), `anahata-theme` key, legacy `light` behavior, and SettingsView switching remain intact.
+- [ ] All 45 palette values are reconciled to the raw variables export and mapped into the existing CSS/Tailwind architecture without a parallel token system.
+- [ ] Raised, muted, selected, hover, border, accent/on-accent, and danger/warning/success roles are distinct and correctly used.
+- [ ] Contrast is checked on actual composed component states: text ≥4.5:1; meaningful UI edges and focus visibility ≥3:1.
+- [ ] Fredoka, Nunito, and IBM Plex Mono use approved local licensed files, weight ranges, subsets, fallbacks, and notices; no runtime remote font fetching.
+- [ ] Spacing/radius scale values remain distinct from component variants; screen TrackRows stay 52px and reusable TrackRow variants 64px.
+- [ ] 36px global control token is not forced onto 40–44px component variants; the hit-target conflict is resolved before compact hitboxes change.
+- [ ] Search/NavItem radius conflict is explicitly resolved; component radii remain specific rather than forced into one global radius.
+- [ ] Theme behavior works in all three themes in browser-only mode and in packaged Tauri; no CSP widening is needed for local fonts.
+- [ ] Keyboard focus remains visible; reduced-motion behavior remains intact.
+- [ ] `npm run build` and `npm test` pass; relevant Rust tests are run only if Rust source is actually affected.
+- [ ] 800×550 and normal-size layouts are visually checked; no clipping, overflow, or inaccessible controls.
+- [ ] No functionality, backend, queue, scan, or persistence behavior changed; only approved design-system presentation changed.
+- [ ] Each milestone was separately reviewed, validated, selectively staged, committed, and verified; no unrelated changes were committed.
