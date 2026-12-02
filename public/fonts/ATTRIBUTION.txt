@@ -1,0 +1,23 @@
+Font assets bundled from the official Google Fonts web-font service as
+WOFF2 Latin and Latin Extended subsets.
+
+Fredoka v17
+  Variable source axes: weight 300-700 and width 75-125.
+  Used weights: 500 and 600.
+  Source metadata: https://github.com/google/fonts/tree/main/ofl/fredoka
+  Source revision: 35c584ff23450c9bcdf8819706e12fcdeefe1712
+  License: SIL Open Font License 1.1; see OFL-Fredoka.txt.
+
+Nunito v32
+  Variable source axis: weight 200-1000.
+  Used weights: 500, 700, and 800.
+  Source metadata: https://github.com/google/fonts/tree/main/ofl/nunito
+  Source revision: 8c6a9bb9732545b9ed53f29ec5e1ab0ff53c4e6f
+  License: SIL Open Font License 1.1; see OFL-Nunito.txt.
+
+IBM Plex Mono v23
+  Static regular weight: 400.
+  Source metadata: https://github.com/google/fonts/tree/main/ofl/ibmplexmono
+  Source revision: 9ab3b5b3b96325fb20f365ee0804adca92024cbf
+  License: SIL Open Font License 1.1; Reserved Font Name "Plex";
+  see OFL-IBM-Plex-Mono.txt.

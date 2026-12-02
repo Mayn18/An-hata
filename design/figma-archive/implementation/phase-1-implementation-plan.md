@@ -4,7 +4,7 @@
 
 **Evidence reviewed:** [`implementation-mapping.md`](./implementation-mapping.md) and [`design-specification-verification.md`](./design-specification-verification.md), plus the checked-out React, CSS, Tailwind, Tauri, and test files on `agents/anahata-redesign-analysis-plan` at `c4ee102`.
 
-**Important source caveat:** the expected `design/figma-archive/design-system/variables.json` is not present in this branch (the tracked archive currently contains the two implementation reports only). The exact 45 hex values below are transcribed from the verification report's complete mapping. Before implementation, reconcile them against a read-only copy of the raw variable export; do not modify either existing report or archive file.
+**Source recovery:** `design/figma-archive/design-system/variables.json` was restored from the original archive and committed as `c311043`. Its SHA-256 matches the original file; JSON validation and a role-by-role comparison confirmed all 45 color values match the table below with no missing or conflicting values.
 
 ## 1. Current architecture findings
 
@@ -51,7 +51,7 @@ These are supported examples, not evidence of a complete global type scale. Keep
 4. Add matching font-family names to the existing Tailwind `fontFamily` extension only if component utilities need them; use the global body and heading rules in `src/index.css` as the defaults. Apply the mono family only to timecode/duration elements.
 5. Keep all URLs local. Current Tauri production and development CSP already permits same-origin fonts. Change `tauri.conf.json` only if the final emitted asset path demonstrably requires a narrowly scoped adjustment; never add a remote font host.
 
-**Gate before font-file work:** approve the upstream revision, static/variable choice, exact weights/ranges, Latin subsets, and license-file packaging. No font files are to be downloaded or added as part of this planning task.
+**Implemented source selection:** Milestone A uses Google Fonts WOFF2 Latin and Latin Extended subsets: Fredoka v17 at 500–600, Nunito v32 at 500–800, and IBM Plex Mono v23 at 400. Source revisions, axes, weights, subset choices, and individual OFL notices are recorded in `public/fonts/ATTRIBUTION.txt`; Vite copies the notices into the production bundle.
 
 ## 3. Theme and token mapping
 
@@ -155,7 +155,7 @@ Tasks are ordered to put approvals and semantic foundations before application-w
 ### Task 3 — Bundle and apply the verified typography
 
 - **Objective:** Apply Fredoka, Nunito, and IBM Plex Mono with local fallbacks and compliant license notices.
-- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx); new `src/assets/fonts/` WOFF2 files and OFL notice file(s) (exact filenames depend on Task 0 approval).
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx); six WOFF2 subsets under `src/assets/fonts/`, plus `public/fonts/ATTRIBUTION.txt` and three OFL notices.
 - **Dependencies:** Task 0 font approval. Does not depend on Task 2.
 - **Implementation details:** Add local `@font-face` entries and clear family/weight declarations. Use Fredoka for heading styles; Nunito for interface text; IBM Plex Mono for elapsed/remaining and track-duration timecodes. Use variable-font weight ranges only if the approved files support them. Preserve tabular digits where already used. Avoid unrelated type-size or copy changes.
 - **Risks/regressions:** Font metrics can reflow headings, buttons, tables, queue, and compact layouts. Missing Latin Extended glyphs can fallback mid-word; incomplete OFL notices or unsupported weight declarations can create packaging/licensing defects.
@@ -192,7 +192,7 @@ Tasks are ordered to put approvals and semantic foundations before application-w
 | Palette, semantic CSS roles, surfaces, focus, reduced motion | `src/index.css`, `tailwind.config.js` | None |
 | Theme identity and persistence regression coverage | `src/App.tsx`, `src/components/SettingsView.tsx`, `src/stores/playerStore.test.ts` | `src/App.test.tsx` for App-level initialization/switch/persistence coverage |
 | Theme-dependent surface/state call sites | `src/components/AddTrackToPlaylistDialog.tsx`, `AlbumGrid.tsx`, `Header.tsx`, `PlayerBar.tsx`, `PlaylistNameDialog.tsx`, `PlaylistView.tsx`, `QueueDrawer.tsx`, `SettingsView.tsx`, `Sidebar.tsx`, `TrackList.tsx` | None |
-| Typography | `src/index.css`, `tailwind.config.js`, `src/components/PlayerBar.tsx`, `TrackList.tsx`, `PlaylistView.tsx` | Licensed local assets and OFL notice file(s) under `src/assets/fonts/` |
+| Typography | `src/index.css`, `tailwind.config.js`, `src/components/PlayerBar.tsx`, `TrackList.tsx`, `PlaylistView.tsx` | Licensed WOFF2 subsets under `src/assets/fonts/`; attribution and OFL notices under `public/fonts/` |
 | Sizing/radii | `src/index.css`, `tailwind.config.js`, `src/components/Header.tsx`, `Sidebar.tsx`, `TrackList.tsx`, `PlaylistView.tsx`, `SettingsView.tsx`, `PlayerBar.tsx`, `QueueDrawer.tsx`, `AddTrackToPlaylistDialog.tsx`, `PlaylistNameDialog.tsx` | None |
 | Tauri config | `src-tauri/tauri.conf.json` | No change expected; same-origin fonts are already allowed |
 | Browser entry/build config | `index.html`, `src/main.tsx`, `vite.config.ts` | No change expected |
