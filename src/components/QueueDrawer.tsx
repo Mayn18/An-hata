@@ -53,7 +53,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
       id={id}
       role="region"
       aria-labelledby="queue-heading"
-      className="queue-popover absolute bottom-[calc(100%+0.75rem)] right-0 z-30 flex max-h-[min(70vh,34rem)] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-xl"
+      className="queue-popover absolute bottom-[calc(100%+0.75rem)] right-0 z-30 flex max-h-[min(70vh,34rem)] w-[min(26rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-panel"
     >
       <header className="flex shrink-0 items-center justify-between border-b border-border/15 px-4 py-3">
         <div>
@@ -67,11 +67,11 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
             disabled={upNext.length === 0}
             aria-label="Clear upcoming tracks"
             title="Clear upcoming"
-            className="focus-ring motion-control flex h-8 items-center rounded-full px-3 text-[11px] text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
+            className="focus-ring motion-control flex h-control items-center rounded-full px-3 text-[11px] text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
           >
             Clear
           </button>
-          <button type="button" onClick={onClose} aria-label="Close Up Next" className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
+          <button type="button" onClick={onClose} aria-label="Close Up Next" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -119,9 +119,9 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
                 }
               }}
               onDragEnd={() => setDraggedId(null)}
-              className={`group flex min-w-0 items-center gap-1 border-b border-border/10 px-1 py-1.5 last:border-0 ${draggedId === item.id ? 'opacity-45' : ''}`}
+              className={`group flex min-h-[60px] min-w-0 items-center gap-1 border-b border-border/10 px-1 py-1.5 last:border-0 ${draggedId === item.id ? 'opacity-45' : ''}`}
             >
-              <span aria-hidden="true" className="flex h-8 w-6 shrink-0 cursor-grab items-center justify-center text-secondary/55 active:cursor-grabbing">
+              <span aria-hidden="true" className="flex h-control w-control shrink-0 cursor-grab items-center justify-center text-secondary/55 active:cursor-grabbing">
                 <GripVertical className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1 py-1">
@@ -129,16 +129,16 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose }) => {
                 <p className="mt-0.5 truncate text-[10px] text-secondary">{item.artist}</p>
               </div>
               <div className="flex shrink-0 items-center opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                <button type="button" onClick={() => moveItem(item.id, -1)} disabled={index === 0} aria-label={`Move ${item.title} up`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
+                <button type="button" onClick={() => moveItem(item.id, -1)} disabled={index === 0} aria-label={`Move ${item.title} up`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
                   <ChevronUp className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => moveItem(item.id, 1)} disabled={index === upNext.length - 1} aria-label={`Move ${item.title} down`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
+                <button type="button" onClick={() => moveItem(item.id, 1)} disabled={index === upNext.length - 1} aria-label={`Move ${item.title} down`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink disabled:opacity-30">
                   <ChevronDown className="h-3.5 w-3.5" />
                 </button>
-                <button type="button" onClick={() => void playQueueItem(item.id)} aria-label={`Play ${item.title} now`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
+                <button type="button" onClick={() => void playQueueItem(item.id)} aria-label={`Play ${item.title} now`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
                   <Play className="h-3.5 w-3.5 fill-current" />
                 </button>
-                <button type="button" onClick={() => void removeQueueItem(item.id)} aria-label={`Remove ${item.title} from queue`} className="focus-ring motion-control flex h-7 w-7 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
+                <button type="button" onClick={() => void removeQueueItem(item.id)} aria-label={`Remove ${item.title} from queue`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
                   <Trash2 className="h-3.5 w-3.5" />
                 </button>
               </div>

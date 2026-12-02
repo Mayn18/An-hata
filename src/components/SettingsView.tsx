@@ -64,7 +64,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
             </div>
             <div className="flex items-center gap-2">
               {scanning ? (
-                <button type="button" onClick={() => void cancelScan()} className="focus-ring motion-control h-9 rounded-lg border border-danger/20 px-3 text-xs text-danger hover:bg-danger/10 active:scale-[0.98]">
+                <button type="button" onClick={() => void cancelScan()} className="focus-ring motion-control h-10 rounded-button border border-danger/20 px-3 text-xs text-danger hover:bg-danger/10 active:scale-[0.98]">
                   Cancel scan
                 </button>
               ) : (
@@ -72,7 +72,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                   type="button"
                   onClick={() => void rescanAll()}
                   disabled={!backendAvailable || folders.length === 0}
-                  className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-strong px-3 text-xs text-secondary hover:border-accent hover:bg-hover hover:text-ink active:scale-[0.98] disabled:opacity-40"
+                  className="focus-ring motion-control inline-flex h-10 items-center gap-2 rounded-button border border-strong px-3 text-xs text-secondary hover:border-accent hover:bg-hover hover:text-ink active:scale-[0.98] disabled:opacity-40"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Rescan
                 </button>
@@ -81,7 +81,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                 type="button"
                 onClick={() => void addFolder()}
                 disabled={!backendAvailable || scanning}
-                className="focus-ring motion-control inline-flex h-9 items-center gap-2 rounded-lg border border-accent/30 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent/15 active:scale-[0.98] disabled:opacity-40"
+                className="focus-ring motion-control inline-flex h-10 items-center gap-2 rounded-button border border-accent/30 bg-accent/10 px-3 text-xs font-medium text-accent hover:bg-accent/15 active:scale-[0.98] disabled:opacity-40"
               >
                 <FolderPlus className="h-3.5 w-3.5" /> Add folder
               </button>

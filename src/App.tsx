@@ -60,7 +60,7 @@ export const App: React.FC = () => {
           {errorMessage && (
             <div role="alert" className="feedback-enter mx-8 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
               <span>{errorMessage}</span>
-              <button onClick={dismissError} className="focus-ring shrink-0 px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
+              <button onClick={dismissError} className="focus-ring flex h-control shrink-0 items-center justify-center px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
             </div>
           )}
           <main className="flex min-h-0 flex-1 flex-col overflow-hidden">

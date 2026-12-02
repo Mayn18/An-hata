@@ -34,7 +34,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
             {loading ? 'Loading tracks…' : `${tracks.length} ${tracks.length === 1 ? 'track' : 'tracks'}`}
           </p>
         </div>
-        <button type="button" onClick={() => void playPlaylist(playlistId)} disabled={loading || tracks.length === 0} className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+        <button type="button" onClick={() => void playPlaylist(playlistId)} disabled={loading || tracks.length === 0} className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-button bg-accent px-4 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
           <Play className="h-4 w-4 fill-current" /> Play playlist
         </button>
       </div>
@@ -65,9 +65,9 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
               {tracks.map((track, index) => {
                 const isCurrent = currentItem?.track_id === track.id;
                 return (
-                  <tr key={track.id} className={`motion-row group ${isCurrent ? 'bg-selected' : 'hover:bg-hover'}`}>
+                  <tr key={track.id} className={`motion-row group h-row ${isCurrent ? 'bg-selected' : 'hover:bg-hover'}`}>
                     <td className="border-b border-border/10 px-3 py-1 text-center">
-                      <button type="button" onClick={() => playTrackIds(tracks.map((item) => item.id), track.id)} aria-label={`Play ${track.title}`} className="focus-ring motion-control flex h-9 w-9 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
+                      <button type="button" onClick={() => playTrackIds(tracks.map((item) => item.id), track.id)} aria-label={`Play ${track.title}`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
                         <Play className="h-3.5 w-3.5 fill-current" />
                       </button>
                     </td>
@@ -75,7 +75,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
                     <td className="max-w-0 truncate border-b border-border/10 px-3 py-2 text-secondary">{track.artist}</td>
                     <td className="border-b border-border/10 px-4 py-2 text-right font-mono text-[11px] tabular-nums text-secondary">{formatDuration(track.duration_ms)}</td>
                     <td className="border-b border-border/10 px-2 py-1 text-right">
-                      <button type="button" onClick={() => void removeTrack(playlistId, track.id)} aria-label={`Remove ${track.title} from playlist`} title="Remove from playlist" className="focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary opacity-0 hover:bg-hover hover:text-danger group-hover:opacity-100 focus:opacity-100">
+                      <button type="button" onClick={() => void removeTrack(playlistId, track.id)} aria-label={`Remove ${track.title} from playlist`} title="Remove from playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary opacity-0 hover:bg-hover hover:text-danger group-hover:opacity-100 focus:opacity-100">
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                       <span className="sr-only">Track {index + 1}</span>

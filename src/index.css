@@ -62,6 +62,18 @@
   --motion-view: 190ms;
   --ease-standard: cubic-bezier(0.22, 0.68, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius-s: 6px;
+  --radius-m: 8px;
+  --radius-l: 12px;
+  --size-control: 36px;
+  --size-row: 52px;
 }
 
 :root,

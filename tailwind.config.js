@@ -6,6 +6,36 @@ export default {
   ],
   theme: {
     extend: {
+      spacing: {
+        'space-1': 'var(--space-1)',
+        'space-2': 'var(--space-2)',
+        'space-3': 'var(--space-3)',
+        'space-4': 'var(--space-4)',
+        'space-5': 'var(--space-5)',
+        'space-6': 'var(--space-6)',
+        'space-7': 'var(--space-7)',
+      },
+      width: {
+        control: 'var(--size-control)',
+      },
+      height: {
+        control: 'var(--size-control)',
+        row: 'var(--size-row)',
+      },
+      minHeight: {
+        control: 'var(--size-control)',
+      },
+      borderRadius: {
+        'scale-s': 'var(--radius-s)',
+        'scale-m': 'var(--radius-m)',
+        'scale-l': 'var(--radius-l)',
+        button: '20px',
+        search: '22px',
+        nav: '22px',
+        menu: '12px',
+        panel: '28px',
+        player: '36px',
+      },
       fontFamily: {
         sans: ['Nunito', 'Segoe UI', 'sans-serif'],
         display: ['Fredoka', 'Trebuchet MS', 'sans-serif'],

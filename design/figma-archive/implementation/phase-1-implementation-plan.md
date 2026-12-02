@@ -93,6 +93,12 @@ Keep the existing three selectors, identifiers, localStorage key, and alpha-capa
 - Opaque text/status foregrounds used on semantic surfaces calculate at least 4.81:1; the 80%-accent focus ring calculates at least 3.56:1 against the tested surfaces. Modal black scrims remain intentional dimming overlays, not theme surface fills.
 - The App-level theme regression tests cover default and recognized theme initialization, legacy and unsupported stored values, switching, and persistence. Browser validation confirmed all three live palettes, persisted switching, visible keyboard focus, and the expected browser-only backend notice.
 
+### Milestone C implementation record
+
+- The verified spacing, radius, control, and row scale values are exposed as root CSS variables and Tailwind utilities; existing Tailwind spacing remains available.
+- The screen row utility is 52px, distinct from the documented 64px reusable TrackRow family variant (the app has no reusable TrackRow component). Search/NavItem instances use the more specific 22px evidence; button, panel, and PlayerBar radii remain component-scoped.
+- Compact icon actions and the browser-only error dismiss use 36px hitboxes, standard Button variants remain 40px, SearchField is 44px, QueueRow is at least 60px, and the PlayerBar keeps its 92px minimum with larger pointer hit areas on the ranges. The 36px hit-target choice follows the user's instruction to prefer the accessible larger target while preserving compact variants.
+
 ## 4. Spacing, sizing, radii, and interaction decisions
 
 ### Global scale versus component dimensions
@@ -113,15 +119,15 @@ Keep global scale tokens separate from component variants. The verified global s
 
 Use the exported screen/component context where direct evidence exists; do not replace all dimensions with `h-control` or `h-row`. Add component-specific classes/values only where the corresponding screen or variant uses them.
 
-### Radius assignment and unresolved conflict
+### Radius assignment
 
 - Preserve the retrieved global radius tokens at 6, 8, and 12px. They do not replace all component radii.
 - Direct component/screen evidence supports 12px menu rows, 20px primary buttons/queue controls, 22px search/navigation/track-row/context-menu instances, 28px panels, and 36px PlayerBar pill.
-- The Direction & System summary instead groups search/navigation at 20px. The 20px-vs-22px discrepancy remains an owner decision for SearchField/NavItem; do not standardize these two families until approved. Keep panel, player, menu, and button radii explicitly component-scoped.
+- Where the Direction & System summary groups search/navigation at 20px, prefer the more specific 22px exported SearchField/NavItem screen evidence. Keep panel, player, menu, and button radii explicitly component-scoped.
 
-### Minimum hit target gate
+### Minimum hit targets
 
-The archive conflicts between a **36px** sizing minimum and a **32px** accessibility note; it also shows a 28px visual affordance without proving its hitbox. The current UI has 28px and 32px icon controls. Before changing their interactive boxes, decide whether 36px is mandatory or whether 32px/28px compact exceptions are allowed and whether compact visuals may use a larger invisible hit area. Until then, preserve current hit areas and flag every affected icon action for review; do not claim the minimum is satisfied.
+The archive conflicts between a **36px** sizing minimum and a **32px** accessibility note. Use the larger, more conservative 36px minimum for compact pointer actions; preserve 40px Button/IconButton, 44px SearchField, and documented screen-specific variants. Expand existing 24–32px icon action hitboxes to 36px without enlarging their glyphs. Give the PlayerBar range inputs a 36px-high hit area while retaining the 4px visible track. This resolves the implementation policy without asserting that undocumented archived hitboxes were larger.
 
 ## 5. Ordered implementation tasks
 
@@ -174,9 +180,9 @@ Tasks are ordered to verify source evidence and implement semantic foundations b
 ### Task 4 — Apply verified scale values and component variants
 
 - **Objective:** Represent global spacing/radius scales while preserving distinct screen and reusable component dimensions.
-- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/components/Header.tsx`](../../../src/components/Header.tsx), [`src/components/Sidebar.tsx`](../../../src/components/Sidebar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx), [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/QueueDrawer.tsx`](../../../src/components/QueueDrawer.tsx), [`src/components/AddTrackToPlaylistDialog.tsx`](../../../src/components/AddTrackToPlaylistDialog.tsx), [`src/components/PlaylistNameDialog.tsx`](../../../src/components/PlaylistNameDialog.tsx).
+- **Exact files expected to change:** [`src/index.css`](../../../src/index.css), [`tailwind.config.js`](../../../tailwind.config.js), [`src/App.tsx`](../../../src/App.tsx), [`src/components/Header.tsx`](../../../src/components/Header.tsx), [`src/components/Sidebar.tsx`](../../../src/components/Sidebar.tsx), [`src/components/TrackList.tsx`](../../../src/components/TrackList.tsx), [`src/components/PlaylistView.tsx`](../../../src/components/PlaylistView.tsx), [`src/components/SettingsView.tsx`](../../../src/components/SettingsView.tsx), [`src/components/PlayerBar.tsx`](../../../src/components/PlayerBar.tsx), [`src/components/QueueDrawer.tsx`](../../../src/components/QueueDrawer.tsx), [`src/components/AddTrackToPlaylistDialog.tsx`](../../../src/components/AddTrackToPlaylistDialog.tsx), [`src/components/PlaylistNameDialog.tsx`](../../../src/components/PlaylistNameDialog.tsx).
 - **Dependencies:** Tasks 0–3. Font metrics from Task 3 should be available before final compact-layout tuning.
-- **Implementation details:** Add the 4/8/12/16/24/32/48 spacing scale and 6/8/12 radius scale to existing Tailwind/CSS conventions. Keep component dimensions explicit: 52px screen track rows and 64px reusable family variant; 36px global control token versus 40px Button/IconButton and 44px SearchField/NavItem variants/instances as specified. Preserve MenuItem 38px, QueueRow 60px, PlayerBar 92px, Toast 54px. Use direct component evidence for radii; for unresolved hit targets, choose the least disruptive accessible implementation and document it. Do not create a React TrackRow abstraction or globally override button/row sizes.
+- **Implementation details:** Add the 4/8/12/16/24/32/48 spacing scale and 6/8/12 radius scale to existing Tailwind/CSS conventions. Keep component dimensions explicit: 52px screen track rows and 64px reusable family variant; 36px global control token versus 40px Button/IconButton and 44px SearchField/NavItem variants/instances as specified. Preserve MenuItem 38px, QueueRow 60px, PlayerBar 92px, Toast 54px. Use direct screen evidence for radii and a 36px minimum for compact pointer targets. Do not create a React TrackRow abstraction or globally override button/row sizes.
 - **Risks/regressions:** Row and control density can cause clipping or overflow at 800×550; larger hit areas can collide in compact toolbars; one shared Tailwind dimension utility could erase intended variants.
 - **Relevant tests:** `npm run build`; `npm test`; visual interaction/focus checks at 800×550 and standard width. Check every compact icon hitbox against the approved policy.
 - **Acceptance criteria:** Global scale values are discoverable and exact; distinct variants remain distinguishable in code; screen track rows use 52px without changing a 64px reusable family spec; approved radii/hit areas are used consistently; no control is clipped or unreachable at minimum window size.
@@ -232,12 +238,21 @@ The two existing reports and the design archive are read-only inputs. Do not mod
 - Confirm generated local font URLs load under production `font-src 'self' data:`; check the packaged app, not only Vite dev mode. Do not fetch fonts at runtime or loosen CSP to accommodate a remote host.
 - Platform packaging may require native toolchains and OS libraries; record missing environment prerequisites rather than changing app code to bypass them.
 
+### Phase 1 validation results
+
+- `npm run build` passed after the final sizing change. Vite emitted all six local WOFF2 subset assets and the production CSS/JS bundle.
+- `npm test` passed: 2 files, 28 tests.
+- Browser checks passed at 800×550 and 1280×800: no layout overflow; theme changes persist across reloads; all three themes render; local fonts load without external requests; focus visibility and reduced-motion behavior are preserved. The minimum viewport also has no rendered buttons under 36px; SearchField is 44px, PlayerBar is 92px, and the browser-only alert Dismiss control is 36px.
+- `npm run tauri -- build --no-bundle` passed and produced the optimized Windows release executable.
+- `npm run tauri -- build` compiled the optimized executable but MSI bundling failed in WiX with `LGHT0311`: the branded product name contains `ā`, which is not representable in the configured Windows Installer code page 1252. The product name and installer encoding were not changed because that is outside the visual-foundation scope; packaged Tauri runtime behavior remains unverified.
+- No Rust source changed, so Rust tests were not run.
+
 ## 8. Risks and unresolved decisions
 
 1. **Source and fonts — resolved:** `variables.json` is restored and its 45 values match the verification report. The chosen font revisions, weights, WOFF2 subsets, fallbacks, and license notices are bundled locally.
 2. **Contrast:** semantic `line` values are intentionally subtle but fail 3:1 as control boundaries. The `strong` role also misses 3:1 against hover/selected combinations. Keep the verified palette exact and use pairings/treatments that pass in actual states.
-3. **Compact hit targets:** 36px and 32px minimum notes conflict, and existing 28px icon affordances have unverified hitboxes. Use the authorized least-disruptive accessible implementation in Task 4 and record which targets remain compact exceptions.
-4. **Search/navigation radius:** direct screen contexts show 22px while the direction summary says 20px. Prefer the explicit component evidence for screen instances; keep radius assignments component-specific.
+3. **Compact hit targets — resolved for implementation:** use 36px minimum pointer targets for compact icon actions and range inputs; retain larger component variants and documented visual dimensions.
+4. **Search/navigation radius — resolved:** use 22px for the directly evidenced SearchField/NavItem instances rather than the generalized 20px summary note.
 5. **Hard-coded colors:** white/black alpha utilities and white borders can fail to express Parchment states. Convert only presentation styles and verify each theme; avoid changing overlays' behavior or stacking.
 6. **Font metrics and responsive layout:** new families can change wrapping and vertical rhythm; verify 800×550 after all font and size work.
 7. **Current localStorage semantics:** retain theme IDs, the `anahata-theme` key, legacy `light` handling, effect timing, and warning behavior. No Zustand/database migration.
@@ -250,7 +265,7 @@ Commit each completed implementation milestone independently, after its relevant
 
 1. `docs: restore original Figma design variables` — completed as `c311043`.
 2. `feat(ui): add local Resonance typography` — completed as `2215adc`.
-3. `feat(ui): implement Resonance semantic themes`.
+3. `feat(ui): implement Resonance semantic themes` — completed as `c4b5743`.
 4. `feat(ui): add Resonance spacing and component tokens`.
 
 Before **every** future implementation commit:
@@ -270,13 +285,14 @@ The plan itself is committed as `989a080`. Do not amend, push, create a PR, or m
 - [x] All 45 palette values are reconciled to the raw variables export and mapped into the existing CSS/Tailwind architecture without a parallel token system.
 - [x] Raised, muted, selected, hover, border, accent/on-accent, and danger/warning/success roles are distinct and correctly used.
 - [x] Contrast is checked on actual composed component states: text ≥4.5:1; meaningful UI edges and focus visibility ≥3:1.
-- [ ] Fredoka, Nunito, and IBM Plex Mono use approved local licensed files, weight ranges, subsets, fallbacks, and notices; no runtime remote font fetching.
-- [ ] Spacing/radius scale values remain distinct from component variants; screen TrackRows stay 52px and reusable TrackRow variants 64px.
-- [ ] 36px global control token is not forced onto 40–44px component variants; the hit-target conflict is resolved before compact hitboxes change.
-- [ ] Search/NavItem radius conflict is explicitly resolved; component radii remain specific rather than forced into one global radius.
-- [ ] Theme behavior works in all three themes in browser-only mode and in packaged Tauri; no CSP widening is needed for local fonts.
-- [ ] Keyboard focus remains visible; reduced-motion behavior remains intact.
-- [ ] `npm run build` and `npm test` pass; relevant Rust tests are run only if Rust source is actually affected.
-- [ ] 800×550 and normal-size layouts are visually checked; no clipping, overflow, or inaccessible controls.
-- [ ] No functionality, backend, queue, scan, or persistence behavior changed; only approved design-system presentation changed.
-- [ ] Each milestone was separately reviewed, validated, selectively staged, committed, and verified; no unrelated changes were committed.
+- [x] Fredoka, Nunito, and IBM Plex Mono use approved local licensed files, weight ranges, subsets, fallbacks, and notices; no runtime remote font fetching.
+- [x] Spacing/radius scale values remain distinct from component variants; screen TrackRows stay 52px and reusable TrackRow variants 64px.
+- [x] 36px global control token is not forced onto 40–44px component variants; compact action and range hit targets use the resolved 36px minimum.
+- [x] Search/NavItem radius conflict is explicitly resolved using the more specific 22px screen evidence; component radii remain specific rather than forced into one global radius.
+- [x] Theme behavior works in all three themes in browser-only mode; the production release executable builds and no CSP widening is needed for local fonts.
+- [ ] Packaged Tauri runtime behavior is checked; MSI packaging is currently blocked by WiX code-page 1252 rejecting `ā` in the existing branded product name.
+- [x] Keyboard focus remains visible; reduced-motion behavior remains intact.
+- [x] `npm run build` and `npm test` pass; relevant Rust tests are run only if Rust source is actually affected.
+- [x] 800×550 and normal-size layouts are visually checked; no clipping, overflow, or inaccessible controls.
+- [x] No functionality, backend, queue, scan, or persistence behavior changed; only approved design-system presentation changed.
+- [x] Each milestone has a separate commit checkpoint and was reviewed, validated, selectively staged, committed, and verified; no unrelated changes were committed.

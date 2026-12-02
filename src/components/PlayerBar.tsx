@@ -89,10 +89,10 @@ export const PlayerBar: React.FC = () => {
     }
   };
 
-  const controlClass = 'focus-ring motion-control flex h-8 w-8 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
+  const controlClass = 'focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
-    <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-xl px-5 py-3">
+    <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
       <div className="flex min-w-0 items-center gap-3">
         <div className="now-playing-art relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg text-primary/75">
           <Disc3 className={`record-disc h-6 w-6 ${isPlaying ? 'is-playing' : ''}`} strokeWidth={1.4} />
@@ -149,7 +149,7 @@ export const PlayerBar: React.FC = () => {
             onKeyUp={handleSeekKeyUp}
             style={{ '--range-progress': `${progressPercent}%` } as React.CSSProperties}
             aria-label="Playback position"
-            className={`focus-ring player-range h-1 min-w-0 flex-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${scrubPercent !== null ? 'is-scrubbing' : ''}`}
+            className={`focus-ring player-range h-control min-w-0 flex-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${scrubPercent !== null ? 'is-scrubbing' : ''}`}
           />
           <span className="w-8 shrink-0 font-mono text-[9px] tabular-nums text-ink3">{formatTime(duration ?? 0)}</span>
         </div>
@@ -164,7 +164,7 @@ export const PlayerBar: React.FC = () => {
           aria-expanded={queueOpen}
           aria-controls="queue-panel"
           disabled={!backendAvailable}
-          className="focus-ring motion-control flex h-9 items-center gap-2 rounded-full px-2 text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
+          className="focus-ring motion-control flex h-10 items-center gap-2 rounded-button px-2 text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
         >
           <ListMusic className="h-4 w-4" />
           <span className="min-w-4 text-[11px] tabular-nums">{upNext.length}</span>
@@ -181,7 +181,7 @@ export const PlayerBar: React.FC = () => {
           type="button"
           onClick={() => setVolume(volume > 0 ? 0 : 0.8)}
           aria-label={volume === 0 ? 'Unmute' : 'Mute'}
-          className="focus-ring motion-control flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95"
+          className="focus-ring motion-control flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95"
         >
           {volume === 0 ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
         </button>
@@ -194,7 +194,7 @@ export const PlayerBar: React.FC = () => {
           onChange={(e) => setVolume(parseFloat(e.target.value))}
           style={{ '--range-progress': `${volume * 100}%` } as React.CSSProperties}
           aria-label="Volume"
-          className="focus-ring player-range h-1 w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
+          className="focus-ring player-range h-control w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
         />
       </div>
       {queueOpen && <QueueDrawer id="queue-panel" onClose={closeQueue} />}
