@@ -32,7 +32,7 @@ export const TrackList: React.FC = () => {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-end justify-between gap-5 px-6 pb-6 pt-4">
+      <div className="track-list-heading flex shrink-0 items-end justify-between gap-5 px-6 pb-6 pt-4">
         <div className="min-w-0">
           <h2 className="view-title truncate text-[32px] leading-tight text-ink">
             {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
@@ -55,7 +55,7 @@ export const TrackList: React.FC = () => {
         )}
       </div>
 
-      <div className="mx-4 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
+      <div className="track-list-frame mx-4 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
         {tracks.length === 0 && !isLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
             <div className="mb-5 text-secondary/60">
@@ -84,13 +84,13 @@ export const TrackList: React.FC = () => {
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
+            <table className="compact-track-table w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
               <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
                 <tr>
                   <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
                   <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Title</th>
                   <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Artist</th>
-                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Album</th>
+                  <th scope="col" className="album-column w-[23%] border-b border-border/15 px-3 py-3 font-medium">Album</th>
                   <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
                     <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
                   </th>
@@ -124,7 +124,7 @@ export const TrackList: React.FC = () => {
                       key={track.id}
                       onDoubleClick={() => playTrack(track)}
                       className={`motion-row group h-row cursor-default active:bg-hover ${
-                        isCurrent ? 'bg-selected' : 'hover:bg-hover'
+                        isCurrent ? 'track-row-selected bg-selected' : 'hover:bg-hover'
                       }`}
                     >
                       <td className="border-b border-border/10 px-3 py-1 text-center">
@@ -150,7 +150,7 @@ export const TrackList: React.FC = () => {
                         </span>
                       </td>
                       <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary">{track.artist}</td>
-                      <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-ink3">{track.album}</td>
+                      <td className="album-column max-w-0 truncate border-b border-border/10 px-3 py-1 text-ink3">{track.album}</td>
                       <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-ink3">
                         {formatDuration(track.duration_ms)}
                       </td>
