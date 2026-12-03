@@ -40,17 +40,16 @@ export const Sidebar: React.FC = () => {
   ] as const;
 
   return (
-    <aside className="sidebar-rail z-10 flex w-[12.5rem] shrink-0 flex-col justify-between px-4 pb-5 pt-6">
+    <aside className="sidebar-rail glass-sidebar relative z-10 flex w-[13.5rem] shrink-0 flex-col justify-between rounded-[28px] px-3 pb-[108px] pt-4">
       <div>
-        <div className="mb-12 flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08] text-primary">
-            <AudioLines className="h-6 w-6" strokeWidth={1.8} />
+        <div className="mb-6 flex items-center gap-2.5 px-1.5">
+          <div className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.12] text-primary">
+            <AudioLines className="h-4 w-4" strokeWidth={1.8} />
           </div>
-          <h1 className="text-[14px] font-semibold tracking-[0.12em] text-ink">ANĀHATA</h1>
+          <h1 className="font-display text-[19px] font-medium leading-[26px] text-ink">Anāhata</h1>
         </div>
 
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink3">Library</p>
-        <nav aria-label="Main navigation" className="space-y-1">
+        <nav aria-label="Main navigation" className="space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeView === item.id;
@@ -59,10 +58,10 @@ export const Sidebar: React.FC = () => {
                 key={item.id}
                 onClick={() => navigateTo(item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className={`focus-ring motion-control group flex min-h-control w-full items-center gap-3 rounded-nav border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
+                className={`focus-ring motion-control group flex h-9 w-full items-center gap-3 rounded-nav px-3.5 text-[14px] font-medium active:scale-[0.98] ${
                   isActive
-                    ? 'border-accent text-accent'
-                    : 'border-transparent text-secondary hover:text-ink'
+                    ? 'bg-selected text-ink'
+                    : 'text-ink2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 <Icon className={`motion-control h-[18px] w-[18px] ${isActive ? '' : 'group-hover:scale-105'}`} strokeWidth={1.8} />
@@ -72,8 +71,8 @@ export const Sidebar: React.FC = () => {
           })}
         </nav>
 
-        <div className="mb-2 mt-7 flex items-center justify-between px-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-ink3">Playlists</p>
+        <div className="mb-1 mt-4 flex items-center justify-between px-2">
+          <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">Playlists</p>
           <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -87,7 +86,7 @@ export const Sidebar: React.FC = () => {
                   type="button"
                   onClick={() => updateWithViewTransition(() => openPlaylist(playlist.id))}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`focus-ring motion-control flex min-h-control min-w-0 flex-1 items-center gap-2 rounded-nav border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-accent text-accent' : 'border-transparent text-secondary hover:text-ink'}`}
+                  className={`focus-ring motion-control flex h-9 min-w-0 flex-1 items-center gap-2 rounded-nav px-3.5 text-left text-[13px] ${isActive ? 'bg-selected text-ink' : 'text-ink2 hover:bg-hover hover:text-ink'}`}
                 >
                   <Music2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
                   <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
@@ -106,14 +105,14 @@ export const Sidebar: React.FC = () => {
           })}
         </nav>
 
-        <div className="mx-3 my-6 h-px bg-border/15" />
+        <div className="mx-2 my-3 h-px bg-border/40" />
         <button
           onClick={() => navigateTo('settings')}
           aria-current={activeView === 'settings' ? 'page' : undefined}
-          className={`focus-ring motion-control flex min-h-control w-full items-center gap-3 rounded-nav border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
+          className={`focus-ring motion-control flex h-9 w-full items-center gap-3 rounded-nav px-3.5 text-[14px] font-medium active:scale-[0.98] ${
             activeView === 'settings'
-              ? 'border-accent text-accent'
-              : 'border-transparent text-secondary hover:text-ink'
+              ? 'bg-selected text-ink'
+              : 'text-ink2 hover:bg-hover hover:text-ink'
           }`}
         >
           <Settings className="h-[18px] w-[18px]" strokeWidth={1.8} />
@@ -121,7 +120,7 @@ export const Sidebar: React.FC = () => {
         </button>
       </div>
 
-      <div className="border-t border-border/15 px-2 pt-4">
+      <div className="border-t border-border/40 px-2 pt-3">
         <div className="flex items-center gap-2 text-[11px] font-medium text-secondary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
           Local library

@@ -32,9 +32,9 @@ export const TrackList: React.FC = () => {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="flex shrink-0 items-end justify-between gap-5 px-8 pb-6 pt-4">
+      <div className="flex shrink-0 items-end justify-between gap-5 px-6 pb-6 pt-4">
         <div className="min-w-0">
-          <h2 className="view-title truncate text-[34px] leading-tight text-ink">
+          <h2 className="view-title truncate text-[32px] leading-tight text-ink">
             {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
           </h2>
           <p className="mt-2 text-[12px] text-secondary">
@@ -55,7 +55,7 @@ export const TrackList: React.FC = () => {
         )}
       </div>
 
-      <div className="mx-8 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
+      <div className="mx-4 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-border/15">
         {tracks.length === 0 && !isLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
             <div className="mb-5 text-secondary/60">

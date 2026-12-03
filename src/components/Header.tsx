@@ -27,7 +27,7 @@ export const Header: React.FC = () => {
   }, []);
 
   return (
-    <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-8 py-3">
+    <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-6 py-3">
       <div className="flex min-w-0 flex-1 items-center gap-2">
         {showLibraryTools && (
           <label className="glass-subtle motion-control focus-within:ring-2 focus-within:ring-accent/80 relative mr-auto flex h-11 w-[min(34vw,25rem)] min-w-[12rem] items-center gap-2.5 rounded-search px-3 text-secondary hover:border-strong">

@@ -52,27 +52,32 @@ export const App: React.FC = () => {
   }, [init]);
 
   return (
-    <div data-theme={theme} className="flex h-screen w-screen overflow-hidden bg-background text-ink">
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <Sidebar />
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          <Header />
-          {errorMessage && (
-            <div role="alert" className="feedback-enter mx-8 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
-              <span>{errorMessage}</span>
-              <button onClick={dismissError} className="focus-ring flex h-control shrink-0 items-center justify-center px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
-            </div>
-          )}
-          <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-            <div key={activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
-              {activeView === 'library' && <TrackList />}
-              {activeView === 'albums' && <AlbumGrid />}
-              {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
-              {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
-            </div>
-          </main>
-          <PlayerBar />
-        </div>
+    <div data-theme={theme} className="app-shell relative isolate flex h-screen w-screen gap-4 overflow-hidden bg-background p-4 text-ink">
+      <div aria-hidden="true" className="ambient-glows">
+        <span className="ambient-glow ambient-glow-one" />
+        <span className="ambient-glow ambient-glow-two" />
+        <span className="ambient-glow ambient-glow-three" />
+      </div>
+      <Sidebar />
+      <div className="main-panel relative z-[1] flex min-w-0 flex-1 flex-col overflow-hidden pb-[108px]">
+        <Header />
+        {errorMessage && (
+          <div role="alert" className="feedback-enter mx-6 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
+            <span>{errorMessage}</span>
+            <button onClick={dismissError} className="focus-ring flex h-control shrink-0 items-center justify-center px-2 py-1 underline underline-offset-2 hover:bg-danger/10">Dismiss</button>
+          </div>
+        )}
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
+          <div key={activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
+            {activeView === 'library' && <TrackList />}
+            {activeView === 'albums' && <AlbumGrid />}
+            {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
+            {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
+          </div>
+        </main>
+      </div>
+      <div className="pointer-events-none absolute inset-4 z-10">
+        <PlayerBar />
       </div>
     </div>
   );

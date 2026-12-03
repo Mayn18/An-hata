@@ -92,7 +92,7 @@ export const PlayerBar: React.FC = () => {
   const controlClass = 'focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink active:scale-95 disabled:cursor-not-allowed disabled:opacity-35';
 
   return (
-    <footer className="player-dock relative z-20 mx-5 mb-4 grid min-h-[5.75rem] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
+    <footer className="player-dock pointer-events-auto absolute inset-x-0 bottom-0 z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
       <div className="flex min-w-0 items-center gap-3">
         <div className="now-playing-art relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg text-primary/75">
           <Disc3 className={`record-disc h-6 w-6 ${isPlaying ? 'is-playing' : ''}`} strokeWidth={1.4} />
