@@ -1,5 +1,7 @@
 # Anāhata — Resonance Redesign: Phase 1 Implementation Plan
 
+> **Partly superseded (2026-12-03):** statements here that surfaces are opaque with blur only on the Now Playing glow, and the plum/coral/mint theme names, come from stale Direction-page wording. The approved design uses translucent glass on the floating layer and graphite/orange, parchment/rust and teal/cyan themes. See `../README.md` and `../screens/additional-frame-specs.md`.
+
 **Scope:** Design-system foundation only. This phase changes presentation and styling infrastructure, not playback, library, queue, scan, or settings behavior.
 
 **Evidence reviewed:** [`implementation-mapping.md`](./implementation-mapping.md) and [`design-specification-verification.md`](./design-specification-verification.md), plus the checked-out React, CSS, Tailwind, Tauri, and test files on `agents/anahata-redesign-analysis-plan` at `c4ee102`.

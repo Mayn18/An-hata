@@ -1,5 +1,7 @@
 # Anāhata — Resonance Redesign: Design Specification Verification
 
+> **Partly superseded (2026-12-03):** statements here that surfaces are opaque with blur only on the Now Playing glow, and the plum/coral/mint theme names, come from stale Direction-page wording. The approved design uses translucent glass on the floating layer and graphite/orange, parchment/rust and teal/cyan themes. See `../README.md` and `../screens/additional-frame-specs.md`.
+
 ## Scope and evidence labels
 
 This report verifies the extracted archive and the existing app styling contract. It does not implement Phase 1 or modify the previous [implementation mapping](implementation-mapping.md).

@@ -30,22 +30,26 @@
     }
   ],
   "screens": {
-    "total": 37,
+    "total": 40,
     "authoritativeInventory": "screens/top-level-screens.json",
     "extractionStatusFile": "screens/extraction-status.json",
-    "metadataComplete": 37,
+    "metadataComplete": 40,
     "topLevelRuntimeSummariesComplete": 37,
     "designContext": {
       "complete": 3,
       "failed": 3,
-      "notRetrieved": 31
+      "notRetrieved": 34
     },
     "individualScreenshots": {
       "complete": 2,
+      "lowResolution": 2,
       "failed": 4,
-      "notRetrieved": 31
+      "notRetrieved": 32
     },
-    "fullPageReference": "references/screens-page.png"
+    "fullPageReference": "references/screens-page.png",
+    "topLevelRuntimeSummariesNotRead": 3,
+    "additionalSpecifications": "screens/additional-frame-specs.md",
+    "indexCorrection": "2026-12-03: index extended from 37 to 40 frames (10b, 18b, 26b were present in the page XML but missing from the index)."
   },
   "designSystem": {
     "status": "partial",
@@ -286,9 +290,12 @@
     "references/screens-page.png",
     "references/screens/01-songs.png",
     "references/screens/02-songs-context-menu.png",
+    "references/screens/35-parchment-songs@0.6x.png",
+    "references/screens/37-midnight-songs@0.6x.png",
     "screens/01-songs-node-2-2.design-context.txt",
     "screens/02-songs-context-menu-node-2-490.design-context.txt",
     "screens/03-add-to-playlist-node-2-1006.design-context.txt",
+    "screens/additional-frame-specs.md",
     "screens/extraction-status.json",
     "screens/top-level-screens.json"
   ]

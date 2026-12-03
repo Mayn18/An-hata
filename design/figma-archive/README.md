@@ -4,14 +4,24 @@ Source: [Anāhata — Resonance Redesign](https://www.figma.com/design/XjWeLfWNP
 
 This is a local design reference, not an implementation. No application source or behavior was changed.
 
+## Approved design direction (corrected 2026-12-03)
+
+The approved design is the **glass** design shown in `references/` and in [screens/additional-frame-specs.md](./screens/additional-frame-specs.md), not the older wording preserved in `metadata/page-01-direction-system.xml`.
+
+- **Themes:** Obsidian is graphite with an orange accent (`#FA934E`), Parchment is warm cream with a rust accent (`#AA3606`) and Midnight is deep teal with a cyan accent (`#47C5D2`). Exact values are in `design-system/variables.json`.
+- **Surfaces:** translucent glass with blur, a light edge and a soft shadow on the sidebar, player bar, menus, dialogs, toasts and compact queue overlay, over accent-tinted ambient glows. The content layer (table, rows, covers, docked queue) stays solid.
+- **Superseded wording:** the Direction page still says "plum-black… coral accent" and "surfaces are opaque… the only blur is the Now Playing glow", and the Settings theme cards say "Dark plum, coral accent" and "Deep teal, mint accent". These are stale. The raw metadata is left unedited as an export record.
+- **Frame count:** the extraction notes below describe the original 37-frame read. The page also holds `10b`, `18b` and `26b`, now indexed.
+- **Source files:** the archived file `XjWeLfWNPwhvpm56pBiSxl` could not be opened from the account used for this correction. A working file, `twk7XzNCDQ0Ki0qcOkjNOt`, has identical variable IDs, the same 117 ambient-glow layers and the same 40 frames, so the two appear to be the same lineage. Which one is master has not been confirmed.
+
 ## Extraction summary
 
 | Area | Result |
 |---|---|
 | Figma pages | All 3 pages inspected and page metadata preserved |
-| Screen frames | All 37 top-level frames indexed; frame dimensions and frame-level reactions recorded for all 37 |
-| Per-screen structured design context | 3 of 37 (`01 Songs`, `02 Songs · context menu`, `03 Add to playlist`) |
-| Individual screen PNGs | 2 of 37 (`01 Songs`, `02 Songs · context menu`); the full Screens & Prototype page image is also retained |
+| Screen frames | All 40 top-level frames indexed (the original 37 plus `10b`, `18b` and `26b`, added 2026-12-03); frame dimensions recorded for all 40, frame-level reactions for the original 37 only |
+| Per-screen structured design context | 3 of 40 (`01 Songs`, `02 Songs · context menu`, `03 Add to playlist`); concise specifications for 13 more frames are in [screens/additional-frame-specs.md](./screens/additional-frame-specs.md) |
+| Individual screen PNGs | 2 of 40 at natural size (`01 Songs`, `02 Songs · context menu`), plus 2 low-resolution 0.6x exports (`35 Parchment · Songs`, `37 Midnight · Songs`); the full Screens & Prototype page image is also retained |
 | Design variables | 57 variables in 4 collections, including all 45 color values for Obsidian, Parchment and Midnight and 12 scale values |
 | Components | 10 families, 35 icon symbols and 57 recorded variant instances |
 | Prototype | All 5 starting points and 17 top-level frame reactions across 16 frames |
@@ -22,7 +32,7 @@ The archive remains **partial**. The Figma Starter-plan MCP call limit was reach
 ## Navigating the archive
 
 - [manifest.json](./manifest.json) is the generated file inventory and coverage overview.
-- [screens/top-level-screens.json](./screens/top-level-screens.json) is the authoritative 37-frame list with Figma node IDs.
+- [screens/top-level-screens.json](./screens/top-level-screens.json) is the authoritative 40-frame list with Figma node IDs.
 - [screens/extraction-status.json](./screens/extraction-status.json) records metadata, context and screenshot coverage frame by frame.
 - [metadata/page-01-direction-system.xml](./metadata/page-01-direction-system.xml) and [metadata/page-03-screens-prototype.xml](./metadata/page-03-screens-prototype.xml) preserve the full returned page hierarchies.
 - [metadata/page-03-runtime-details.json](./metadata/page-03-runtime-details.json) preserves runtime frame summaries, starting points, reactions and all variables retrieved in the same Figma read.
@@ -35,7 +45,7 @@ The archive remains **partial**. The Figma Starter-plan MCP call limit was reach
 
 ## Screens and references
 
-All 37 frames appear in `screens/top-level-screens.json`. The complete hierarchy, IDs, positions and dimensions returned by Figma are preserved in `metadata/page-03-screens-prototype.xml`. `metadata/page-03-runtime-details.json` adds the top-level frame dimensions, layout mode and direct reactions.
+All 40 frames appear in `screens/top-level-screens.json`. The complete hierarchy, IDs, positions and dimensions returned by Figma are preserved in `metadata/page-03-screens-prototype.xml`. `metadata/page-03-runtime-details.json` adds the top-level frame dimensions, layout mode and direct reactions.
 
 Detailed design-context text was retrieved for:
 

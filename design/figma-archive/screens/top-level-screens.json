@@ -40,8 +40,16 @@
         "name":  "26 Albums · load error"
     },
     {
+        "id":  "2:10419",
+        "name":  "26b Albums · empty"
+    },
+    {
         "id":  "2:3451",
         "name":  "10 Playlist"
+    },
+    {
+        "id":  "2:3862",
+        "name":  "10b Playlist · track removed"
     },
     {
         "id":  "2:4286",
@@ -74,6 +82,10 @@
     {
         "id":  "2:7345",
         "name":  "18 Queue · empty"
+    },
+    {
+        "id":  "2:7799",
+        "name":  "18b Queue · reorder conflict"
     },
     {
         "id":  "2:8345",

@@ -1,15 +1,18 @@
 {
   "sourcePageId": "1:3",
-  "totalScreens": 37,
+  "totalScreens": 40,
   "counts": {
     "designContextComplete": 3,
     "designContextFailed": 3,
-    "designContextNotRetrieved": 31,
+    "designContextNotRetrieved": 34,
     "screenshotComplete": 2,
     "screenshotFailed": 4,
-    "screenshotNotRetrieved": 31,
-    "metadataComplete": 37,
-    "runtimeFrameAndReactionDataComplete": 37
+    "screenshotNotRetrieved": 32,
+    "metadataComplete": 40,
+    "runtimeFrameAndReactionDataComplete": 37,
+    "screenshotLowResolution": 2,
+    "runtimeFrameAndReactionDataNotRetrieved": 3,
+    "specificationsDerivedFromMetadata": 13
   },
   "failedOperation": {
     "tool": "get_design_context / get_screenshot",
@@ -327,6 +330,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -447,6 +454,37 @@
       }
     },
     {
+      "id": "2:10419",
+      "name": "26b Albums · empty",
+      "dimensions": {
+        "x": 4720,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
       "id": "2:3451",
       "name": "10 Playlist",
       "dimensions": {
@@ -471,6 +509,37 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:3862",
+      "name": "10b Playlist · track removed",
+      "dimensions": {
+        "x": 1180,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -723,6 +792,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -816,6 +889,37 @@
       }
     },
     {
+      "id": "2:7799",
+      "name": "18b Queue · reorder conflict",
+      "dimensions": {
+        "x": 3540,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
       "id": "2:8345",
       "name": "19 Now Playing",
       "dimensions": {
@@ -840,6 +944,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -894,6 +1002,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1229,6 +1341,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1274,6 +1390,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1301,6 +1421,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1353,8 +1477,14 @@
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
       },
       "screenshot": {
-        "status": "not-retrieved",
-        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+        "status": "low-resolution",
+        "file": "references/screens/35-parchment-songs@0.6x.png",
+        "scale": 0.6,
+        "note": "Figma render at 0.6x (660x432) taken after the glass pass; not a natural-size export."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1382,6 +1512,10 @@
       "screenshot": {
         "status": "not-retrieved",
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     },
     {
@@ -1407,8 +1541,14 @@
         "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
       },
       "screenshot": {
-        "status": "not-retrieved",
-        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+        "status": "low-resolution",
+        "file": "references/screens/37-midnight-songs@0.6x.png",
+        "scale": 0.6,
+        "note": "Figma render at 0.6x (660x432) taken after the glass pass; not a natural-size export."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
       }
     }
   ]
