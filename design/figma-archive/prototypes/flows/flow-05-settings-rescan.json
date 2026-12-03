@@ -1,0 +1,103 @@
+{
+  "name": "Settings and rescan",
+  "pageId": "1:3",
+  "startingPoint": {
+    "nodeId": "2:8618",
+    "frameName": "20 Settings",
+    "startingPointVerified": true
+  },
+  "relatedFrames": [
+    {
+      "nodeId": "2:8618",
+      "name": "20 Settings",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:8909",
+      "name": "21 Settings · scanning",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:9176",
+      "name": "22 Settings · cancelled + folder unavailable",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:9469",
+      "name": "23 Keyboard shortcuts",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    }
+  ],
+  "observedFrameLevelReactions": [
+    {
+      "nodeId": "2:8909",
+      "frameName": "21 Settings · scanning",
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "2:8618",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.15000000596046448
+            },
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "2:8618",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ],
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "nodeId": "2:9469",
+      "frameName": "23 Keyboard shortcuts",
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only page starting points and reactions attached directly to top-level screen frames were retrieved.",
+    "Hotspot/component/child-node reactions and complete connected paths were not retrieved after the Starter-plan MCP limit.",
+    "Frame grouping by subject is descriptive only; it is not evidence that the frames are connected in this order."
+  ]
+}

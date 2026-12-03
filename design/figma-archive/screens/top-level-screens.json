@@ -1,0 +1,150 @@
+﻿[
+    {
+        "id":  "2:2",
+        "name":  "01 Songs"
+    },
+    {
+        "id":  "2:490",
+        "name":  "02 Songs · context menu"
+    },
+    {
+        "id":  "2:1006",
+        "name":  "03 Add to playlist"
+    },
+    {
+        "id":  "2:1508",
+        "name":  "04 Added confirmation"
+    },
+    {
+        "id":  "2:1936",
+        "name":  "05 Search results"
+    },
+    {
+        "id":  "2:2253",
+        "name":  "06 Search · no results"
+    },
+    {
+        "id":  "2:2471",
+        "name":  "07 Albums"
+    },
+    {
+        "id":  "2:2748",
+        "name":  "08 Album"
+    },
+    {
+        "id":  "2:3092",
+        "name":  "09 Artist results"
+    },
+    {
+        "id":  "2:10199",
+        "name":  "26 Albums · load error"
+    },
+    {
+        "id":  "2:3451",
+        "name":  "10 Playlist"
+    },
+    {
+        "id":  "2:4286",
+        "name":  "11 Playlist · empty"
+    },
+    {
+        "id":  "2:4531",
+        "name":  "12 New playlist"
+    },
+    {
+        "id":  "2:4978",
+        "name":  "13 Playlist menu"
+    },
+    {
+        "id":  "2:5420",
+        "name":  "14 Rename playlist"
+    },
+    {
+        "id":  "2:5855",
+        "name":  "15 Delete playlist"
+    },
+    {
+        "id":  "2:6292",
+        "name":  "16 Queue open"
+    },
+    {
+        "id":  "2:6844",
+        "name":  "17 Queue · clear confirm"
+    },
+    {
+        "id":  "2:7345",
+        "name":  "18 Queue · empty"
+    },
+    {
+        "id":  "2:8345",
+        "name":  "19 Now Playing"
+    },
+    {
+        "id":  "2:10579",
+        "name":  "27 Playback error · skipped"
+    },
+    {
+        "id":  "2:8618",
+        "name":  "20 Settings"
+    },
+    {
+        "id":  "2:8909",
+        "name":  "21 Settings · scanning"
+    },
+    {
+        "id":  "2:9176",
+        "name":  "22 Settings · cancelled + folder unavailable"
+    },
+    {
+        "id":  "2:9469",
+        "name":  "23 Keyboard shortcuts"
+    },
+    {
+        "id":  "2:9810",
+        "name":  "24 First run"
+    },
+    {
+        "id":  "2:9996",
+        "name":  "25 First scan · loading"
+    },
+    {
+        "id":  "2:11008",
+        "name":  "28 No audio device"
+    },
+    {
+        "id":  "2:11411",
+        "name":  "29 Outside desktop shell"
+    },
+    {
+        "id":  "2:11576",
+        "name":  "30 Database startup error (native)"
+    },
+    {
+        "id":  "2:11586",
+        "name":  "31 Compact 800×550"
+    },
+    {
+        "id":  "2:11957",
+        "name":  "32 Compact · queue overlay"
+    },
+    {
+        "id":  "2:12416",
+        "name":  "33 Wide 1440×900 · queue docked"
+    },
+    {
+        "id":  "2:12975",
+        "name":  "34 Keyboard focus"
+    },
+    {
+        "id":  "2:13405",
+        "name":  "35 Parchment · Songs"
+    },
+    {
+        "id":  "2:13827",
+        "name":  "36 Parchment · Now Playing"
+    },
+    {
+        "id":  "2:14097",
+        "name":  "37 Midnight · Songs"
+    }
+]

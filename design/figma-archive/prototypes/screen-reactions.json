@@ -1,0 +1,751 @@
+{
+  "source": "Figma Plugin API frame-level reactions; child-node reactions were not retrieved.",
+  "pageId": "1:3",
+  "pageStartingPoints": [
+    {
+      "nodeId": "2:2",
+      "name": "1 · Play, queue & add to playlist"
+    },
+    {
+      "nodeId": "2:2471",
+      "name": "2 · Find an album or artist"
+    },
+    {
+      "nodeId": "2:3451",
+      "name": "3 · Manage playlists"
+    },
+    {
+      "nodeId": "2:9810",
+      "name": "4 · First run & library setup"
+    },
+    {
+      "nodeId": "2:8618",
+      "name": "5 · Settings & rescan"
+    }
+  ],
+  "reactionFrameCount": 16,
+  "totalFrameReactions": 17,
+  "screens": [
+    {
+      "id": "2:2",
+      "name": "01 Songs",
+      "x": 0,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "2:6292",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.15000000596046448
+            },
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "2:6292",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              81
+            ]
+          }
+        },
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "2:1936",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.15000000596046448
+            },
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "2:1936",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              17,
+              75
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:490",
+      "name": "02 Songs · context menu",
+      "x": 1180,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:1006",
+      "name": "03 Add to playlist",
+      "x": 2360,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:1508",
+      "name": "04 Added confirmation",
+      "x": 3540,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:1936",
+      "name": "05 Search results",
+      "x": 4720,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:2253",
+      "name": "06 Search · no results",
+      "x": 5900,
+      "y": 96,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:2471",
+      "name": "07 Albums",
+      "x": 0,
+      "y": 1016,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:2748",
+      "name": "08 Album",
+      "x": 1180,
+      "y": 1016,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:3092",
+      "name": "09 Artist results",
+      "x": 2360,
+      "y": 1016,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:10199",
+      "name": "26 Albums · load error",
+      "x": 3540,
+      "y": 1016,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:3451",
+      "name": "10 Playlist",
+      "x": 0,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:4286",
+      "name": "11 Playlist · empty",
+      "x": 2360,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:4531",
+      "name": "12 New playlist",
+      "x": 3540,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:4978",
+      "name": "13 Playlist menu",
+      "x": 4720,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:5420",
+      "name": "14 Rename playlist",
+      "x": 5900,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:5855",
+      "name": "15 Delete playlist",
+      "x": 7080,
+      "y": 1936,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:6292",
+      "name": "16 Queue open",
+      "x": 0,
+      "y": 2856,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:6844",
+      "name": "17 Queue · clear confirm",
+      "x": 1180,
+      "y": 2856,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:7345",
+      "name": "18 Queue · empty",
+      "x": 2360,
+      "y": 2856,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:8345",
+      "name": "19 Now Playing",
+      "x": 4720,
+      "y": 2856,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:10579",
+      "name": "27 Playback error · skipped",
+      "x": 5900,
+      "y": 2856,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:8618",
+      "name": "20 Settings",
+      "x": 0,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:8909",
+      "name": "21 Settings · scanning",
+      "x": 1180,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "2:8618",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.15000000596046448
+            },
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "2:8618",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ],
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 2.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:9176",
+      "name": "22 Settings · cancelled + folder unavailable",
+      "x": 2360,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:9469",
+      "name": "23 Keyboard shortcuts",
+      "x": 3540,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:9810",
+      "name": "24 First run",
+      "x": 4720,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:9996",
+      "name": "25 First scan · loading",
+      "x": 5900,
+      "y": 3776,
+      "width": 1100,
+      "height": 720,
+      "reactions": [
+        {
+          "action": {
+            "type": "NODE",
+            "destinationId": "2:2",
+            "navigation": "NAVIGATE",
+            "transition": {
+              "type": "DISSOLVE",
+              "easing": {
+                "type": "EASE_OUT"
+              },
+              "duration": 0.15000000596046448
+            },
+            "resetVideoPosition": false,
+            "resetScrollPosition": true
+          },
+          "actions": [
+            {
+              "type": "NODE",
+              "destinationId": "2:2",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            }
+          ],
+          "trigger": {
+            "type": "AFTER_TIMEOUT",
+            "timeout": 1.7999999523162842
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:11008",
+      "name": "28 No audio device",
+      "x": 0,
+      "y": 4696,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:11411",
+      "name": "29 Outside desktop shell",
+      "x": 1180,
+      "y": 4696,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:11576",
+      "name": "30 Database startup error (native)",
+      "x": 2360,
+      "y": 4696,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:11586",
+      "name": "31 Compact 800×550",
+      "x": 0,
+      "y": 5616,
+      "width": 800,
+      "height": 550,
+      "reactions": []
+    },
+    {
+      "id": "2:11957",
+      "name": "32 Compact · queue overlay",
+      "x": 880,
+      "y": 5616,
+      "width": 800,
+      "height": 550,
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "2:12416",
+      "name": "33 Wide 1440×900 · queue docked",
+      "x": 1760,
+      "y": 5616,
+      "width": 1440,
+      "height": 900,
+      "reactions": []
+    },
+    {
+      "id": "2:12975",
+      "name": "34 Keyboard focus",
+      "x": 3280,
+      "y": 5616,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:13405",
+      "name": "35 Parchment · Songs",
+      "x": 0,
+      "y": 6716,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:13827",
+      "name": "36 Parchment · Now Playing",
+      "x": 1180,
+      "y": 6716,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    },
+    {
+      "id": "2:14097",
+      "name": "37 Midnight · Songs",
+      "x": 2360,
+      "y": 6716,
+      "width": 1100,
+      "height": 720,
+      "reactions": []
+    }
+  ]
+}

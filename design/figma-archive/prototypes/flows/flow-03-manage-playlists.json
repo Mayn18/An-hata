@@ -1,0 +1,140 @@
+{
+  "name": "Manage playlists",
+  "pageId": "1:3",
+  "startingPoint": {
+    "nodeId": "2:3451",
+    "frameName": "10 Playlist",
+    "startingPointVerified": true
+  },
+  "relatedFrames": [
+    {
+      "nodeId": "2:3451",
+      "name": "10 Playlist",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:4286",
+      "name": "11 Playlist · empty",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:4531",
+      "name": "12 New playlist",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:4978",
+      "name": "13 Playlist menu",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:5420",
+      "name": "14 Rename playlist",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    },
+    {
+      "nodeId": "2:5855",
+      "name": "15 Delete playlist",
+      "relationship": "grouped by flow subject from frame names; not asserted as a prototype edge"
+    }
+  ],
+  "observedFrameLevelReactions": [
+    {
+      "nodeId": "2:4531",
+      "frameName": "12 New playlist",
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "nodeId": "2:4978",
+      "frameName": "13 Playlist menu",
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "nodeId": "2:5420",
+      "frameName": "14 Rename playlist",
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "nodeId": "2:5855",
+      "frameName": "15 Delete playlist",
+      "reactions": [
+        {
+          "action": {
+            "type": "BACK"
+          },
+          "actions": [
+            {
+              "type": "BACK"
+            }
+          ],
+          "trigger": {
+            "type": "ON_KEY_DOWN",
+            "device": "KEYBOARD",
+            "keyCodes": [
+              27
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Only page starting points and reactions attached directly to top-level screen frames were retrieved.",
+    "Hotspot/component/child-node reactions and complete connected paths were not retrieved after the Starter-plan MCP limit.",
+    "Frame grouping by subject is descriptive only; it is not evidence that the frames are connected in this order."
+  ]
+}

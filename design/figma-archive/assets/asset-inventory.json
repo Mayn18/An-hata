@@ -1,0 +1,1013 @@
+{
+  "summary": {
+    "downloadedSvgCount": 148,
+    "contextAssetSvgCount": 128,
+    "previousExportSvgCount": 20,
+    "rawUploadedRasterAssetsRetrieved": 0,
+    "screenshotPngCount": 4,
+    "uniqueScreenshotExports": 3
+  },
+  "files": [
+    {
+      "path": "assets/other/svg-02-01.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-02.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-03.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-04.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-05.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-06.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-07.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-08.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-09.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-10.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-11.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-12.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-13.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-14.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-15.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-16.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-17.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-18.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-19.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/other/svg-02-20.svg",
+      "format": "svg",
+      "source": "Earlier download_assets call for node 2:2; returned 20 SVGs and reported truncation."
+    },
+    {
+      "path": "assets/icons/01-songs-imgiconqueue-9a6fe7b7-fb46-4aaa-ba7e-6a736c642a4c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIconQueue",
+      "assetId": "9a6fe7b7-fb46-4aaa-ba7e-6a736c642a4c"
+    },
+    {
+      "path": "assets/icons/01-songs-imgiconnext-321d9c95-0ee9-4a7c-824e-8c269e6ba570.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIconNext",
+      "assetId": "321d9c95-0ee9-4a7c-824e-8c269e6ba570"
+    },
+    {
+      "path": "assets/icons/01-songs-imgiconprev-b13b0a3b-adc1-4b92-be52-f658a9e8607b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIconPrev",
+      "assetId": "b13b0a3b-adc1-4b92-be52-f658a9e8607b"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon-3fffae06-9d31-42b2-92af-df302eb3fae2.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon",
+      "assetId": "3fffae06-9d31-42b2-92af-df302eb3fae2"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgambientglow-8be343cc-df0c-4f5b-9907-e386e03e918a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgAmbientGlow",
+      "assetId": "8be343cc-df0c-4f5b-9907-e386e03e918a"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgambientglow1-a44fd59b-fc65-47dd-a7a8-f92c674c2e91.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgAmbientGlow1",
+      "assetId": "a44fd59b-fc65-47dd-a7a8-f92c674c2e91"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgambientglow2-1b7bfe64-6b6a-44c1-946a-9822bfa272ff.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgAmbientGlow2",
+      "assetId": "1b7bfe64-6b6a-44c1-946a-9822bfa272ff"
+    },
+    {
+      "path": "assets/covers/01-songs-imgcover-f0f1151e-2fd4-4793-9e43-88c2f5cfac48.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgCover",
+      "assetId": "f0f1151e-2fd4-4793-9e43-88c2f5cfac48"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon1-8a85bd3e-c9db-4282-be04-ab6858dce489.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon1",
+      "assetId": "8a85bd3e-c9db-4282-be04-ab6858dce489"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon2-4afc9145-58cf-48ad-9888-eedc478a337d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon2",
+      "assetId": "4afc9145-58cf-48ad-9888-eedc478a337d"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon3-e2fe39ff-71de-4b8e-9500-941649e81966.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon3",
+      "assetId": "e2fe39ff-71de-4b8e-9500-941649e81966"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon4-f75a5a9c-89fc-43e9-979f-f991abb48f1b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon4",
+      "assetId": "f75a5a9c-89fc-43e9-979f-f991abb48f1b"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon5-482bb45e-ebed-4449-88f5-917243ebd59c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon5",
+      "assetId": "482bb45e-ebed-4449-88f5-917243ebd59c"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon6-561f545f-1818-46ef-a013-87a8849d7fb2.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon6",
+      "assetId": "561f545f-1818-46ef-a013-87a8849d7fb2"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon7-da378265-d1da-49d8-8cbf-c94fdcd0894c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon7",
+      "assetId": "da378265-d1da-49d8-8cbf-c94fdcd0894c"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon8-ffcbcf1f-4e37-4a78-84a8-fb6df7247388.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon8",
+      "assetId": "ffcbcf1f-4e37-4a78-84a8-fb6df7247388"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon9-e6152dff-07d3-484a-9a08-40ee53ef74da.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon9",
+      "assetId": "e6152dff-07d3-484a-9a08-40ee53ef74da"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon10-4383e949-bfd5-4b15-8acf-3ada2cefdb03.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon10",
+      "assetId": "4383e949-bfd5-4b15-8acf-3ada2cefdb03"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgellipse-02637503-91aa-4e1b-b8f4-94ee60f9e220.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgEllipse",
+      "assetId": "02637503-91aa-4e1b-b8f4-94ee60f9e220"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgellipse1-f17b8af5-dce1-4d3d-a80a-fad66bbe1a60.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgEllipse1",
+      "assetId": "f17b8af5-dce1-4d3d-a80a-fad66bbe1a60"
+    },
+    {
+      "path": "assets/illustrations/01-songs-imgellipse2-794d2a55-7e3f-4739-87a5-2b1c3be46cf9.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgEllipse2",
+      "assetId": "794d2a55-7e3f-4739-87a5-2b1c3be46cf9"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon11-82323485-a52c-425d-8a2b-e830f03077d3.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon11",
+      "assetId": "82323485-a52c-425d-8a2b-e830f03077d3"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb-988776cd-7d9c-4d03-ada2-eb5dd2cfc694.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb",
+      "assetId": "988776cd-7d9c-4d03-ada2-eb5dd2cfc694"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon12-a66c52b4-e78a-471b-9039-02d317f62c1a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon12",
+      "assetId": "a66c52b4-e78a-471b-9039-02d317f62c1a"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon13-1c5d842f-c298-4458-ab61-92f58586a153.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon13",
+      "assetId": "1c5d842f-c298-4458-ab61-92f58586a153"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb1-a3d2f790-b79d-4272-bba5-e6dcf401bf09.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb1",
+      "assetId": "a3d2f790-b79d-4272-bba5-e6dcf401bf09"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon14-502edc53-dd65-4aa0-9b6b-ee7da683f23a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon14",
+      "assetId": "502edc53-dd65-4aa0-9b6b-ee7da683f23a"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb2-4cc13c27-ef0e-4626-8f36-184006ec896e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb2",
+      "assetId": "4cc13c27-ef0e-4626-8f36-184006ec896e"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb3-66e741f7-fd5a-4335-9e4d-72a98565a45d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb3",
+      "assetId": "66e741f7-fd5a-4335-9e4d-72a98565a45d"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb4-32dedc3d-7036-460c-ad1d-4d52c44687ff.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb4",
+      "assetId": "32dedc3d-7036-460c-ad1d-4d52c44687ff"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb5-44b03b34-4a53-49ed-ab30-c7cf60b49351.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb5",
+      "assetId": "44b03b34-4a53-49ed-ab30-c7cf60b49351"
+    },
+    {
+      "path": "assets/covers/01-songs-imgcover1-46afacfa-becd-472c-8cae-dfa05ad3ab56.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgCover1",
+      "assetId": "46afacfa-becd-472c-8cae-dfa05ad3ab56"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon15-2225bdd0-229a-42c9-92ad-37f46c5725cb.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon15",
+      "assetId": "2225bdd0-229a-42c9-92ad-37f46c5725cb"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon16-eea8b697-9aa1-46f0-91c2-7574d409cd5f.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon16",
+      "assetId": "eea8b697-9aa1-46f0-91c2-7574d409cd5f"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon17-ad58afd5-69f7-4aff-99d0-a1e482f76e82.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon17",
+      "assetId": "ad58afd5-69f7-4aff-99d0-a1e482f76e82"
+    },
+    {
+      "path": "assets/covers/01-songs-imgthumb6-b5c05814-5823-4743-9b69-ab35d1adb8ed.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgThumb6",
+      "assetId": "b5c05814-5823-4743-9b69-ab35d1adb8ed"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon18-225d98b5-1676-403b-a9e6-dbd41ff5142b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon18",
+      "assetId": "225d98b5-1676-403b-a9e6-dbd41ff5142b"
+    },
+    {
+      "path": "assets/icons/01-songs-imgicon19-d89f32e1-87db-4a6d-8997-1eb8bc97bd36.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgIcon19",
+      "assetId": "d89f32e1-87db-4a6d-8997-1eb8bc97bd36"
+    },
+    {
+      "path": "assets/icons/01-songs-imgvolume-461bb736-8190-4be2-be45-365310e4b782.svg",
+      "format": "svg",
+      "sourceNodeId": "2:2",
+      "sourceName": "imgVolume",
+      "assetId": "461bb736-8190-4be2-be45-365310e4b782"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon-e4dd0eab-cd99-4d3b-99f3-77113afb95e5.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon",
+      "assetId": "e4dd0eab-cd99-4d3b-99f3-77113afb95e5"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgiconqueue-c9636fcd-7092-47e0-a9cc-f7dc4d44514e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIconQueue",
+      "assetId": "c9636fcd-7092-47e0-a9cc-f7dc4d44514e"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgiconnext-c3d98a44-bb7f-4378-a115-f52e5b5728e4.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIconNext",
+      "assetId": "c3d98a44-bb7f-4378-a115-f52e5b5728e4"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgiconprev-259265af-05a5-40c3-a31d-fce2c5e7e941.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIconPrev",
+      "assetId": "259265af-05a5-40c3-a31d-fce2c5e7e941"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgiconplay-12e6980c-9f64-459e-95a5-354e790b096e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIconPlay",
+      "assetId": "12e6980c-9f64-459e-95a5-354e790b096e"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon1-529257f5-961f-403d-9353-aa932db3de8c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon1",
+      "assetId": "529257f5-961f-403d-9353-aa932db3de8c"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgambientglow-772a5c90-4c47-461c-8114-71afa993c658.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgAmbientGlow",
+      "assetId": "772a5c90-4c47-461c-8114-71afa993c658"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgambientglow1-ca1de8a8-cdf7-4da6-b1a5-d66eb88b1d80.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgAmbientGlow1",
+      "assetId": "ca1de8a8-cdf7-4da6-b1a5-d66eb88b1d80"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgambientglow2-f5fced7f-a479-48cf-950b-6a5555f7a5b7.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgAmbientGlow2",
+      "assetId": "f5fced7f-a479-48cf-950b-6a5555f7a5b7"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgcover-44498542-fda3-4ec2-93b7-79ebf0035041.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgCover",
+      "assetId": "44498542-fda3-4ec2-93b7-79ebf0035041"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon2-62ec1107-f580-4a06-914a-ef79124aff09.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon2",
+      "assetId": "62ec1107-f580-4a06-914a-ef79124aff09"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon3-dac57e6f-842b-43d8-8b43-270a74024043.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon3",
+      "assetId": "dac57e6f-842b-43d8-8b43-270a74024043"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon4-89ea3f90-1174-4ae8-aa47-0655f8c2c726.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon4",
+      "assetId": "89ea3f90-1174-4ae8-aa47-0655f8c2c726"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon5-6f77a19f-9c22-4b0e-8d60-0e72c84268fe.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon5",
+      "assetId": "6f77a19f-9c22-4b0e-8d60-0e72c84268fe"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon6-bfd27cd4-2772-4033-bc98-eba283f3817d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon6",
+      "assetId": "bfd27cd4-2772-4033-bc98-eba283f3817d"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon7-1ba4c535-3583-4a99-9173-13314203cde4.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon7",
+      "assetId": "1ba4c535-3583-4a99-9173-13314203cde4"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon8-0bfed182-3979-4128-a1c5-18900de080cf.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon8",
+      "assetId": "0bfed182-3979-4128-a1c5-18900de080cf"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon9-1f2fe8a2-191f-4981-8b9a-8cf18b62a1b4.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon9",
+      "assetId": "1f2fe8a2-191f-4981-8b9a-8cf18b62a1b4"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon10-6be3bcb7-98bc-40f8-ad38-f031f8f2671c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon10",
+      "assetId": "6be3bcb7-98bc-40f8-ad38-f031f8f2671c"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon11-84a80db8-af8e-4946-a9aa-15ab4ba2500c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon11",
+      "assetId": "84a80db8-af8e-4946-a9aa-15ab4ba2500c"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgellipse-61520d1f-f760-4c01-9d94-83b93aaf9913.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgEllipse",
+      "assetId": "61520d1f-f760-4c01-9d94-83b93aaf9913"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgellipse1-76c3cb52-37d0-46ac-a9bb-dad4a23624d4.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgEllipse1",
+      "assetId": "76c3cb52-37d0-46ac-a9bb-dad4a23624d4"
+    },
+    {
+      "path": "assets/illustrations/02-songs-context-menu-imgellipse2-28cbb775-02eb-4936-ae43-e46215dc9230.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgEllipse2",
+      "assetId": "28cbb775-02eb-4936-ae43-e46215dc9230"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon12-dae3436b-e24b-4914-a3bd-3331e260335e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon12",
+      "assetId": "dae3436b-e24b-4914-a3bd-3331e260335e"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb-13360d1c-bc41-4a35-946e-1a02572bf5bc.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb",
+      "assetId": "13360d1c-bc41-4a35-946e-1a02572bf5bc"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon13-220e09f2-31cc-4c09-b37b-e40a5b2e0d6b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon13",
+      "assetId": "220e09f2-31cc-4c09-b37b-e40a5b2e0d6b"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon14-5a51a917-d36a-413e-be9e-4de94af81959.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon14",
+      "assetId": "5a51a917-d36a-413e-be9e-4de94af81959"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb1-0d3ba25a-3fc0-402a-b2e3-413104e724b1.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb1",
+      "assetId": "0d3ba25a-3fc0-402a-b2e3-413104e724b1"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon15-3c62145b-8d59-4631-b106-15148968aeaf.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon15",
+      "assetId": "3c62145b-8d59-4631-b106-15148968aeaf"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb2-2ef3054f-9937-4e29-be89-6c5de7c31d9a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb2",
+      "assetId": "2ef3054f-9937-4e29-be89-6c5de7c31d9a"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb3-84b78419-bda2-45a4-a0d0-b3a9f42a9000.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb3",
+      "assetId": "84b78419-bda2-45a4-a0d0-b3a9f42a9000"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb4-466597ae-9c25-4094-8ac8-5c259ea85ac3.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb4",
+      "assetId": "466597ae-9c25-4094-8ac8-5c259ea85ac3"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb5-be697fc2-e7b9-4ec5-9215-022f2c0785ef.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb5",
+      "assetId": "be697fc2-e7b9-4ec5-9215-022f2c0785ef"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgcover1-d3e1309d-7f6b-40a6-9356-be3875e52f5c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgCover1",
+      "assetId": "d3e1309d-7f6b-40a6-9356-be3875e52f5c"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon16-b5bf9e49-bc15-43ac-886f-cd3515c9203c.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon16",
+      "assetId": "b5bf9e49-bc15-43ac-886f-cd3515c9203c"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon17-b2d989ab-fb91-4ec8-9d60-35b40442015d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon17",
+      "assetId": "b2d989ab-fb91-4ec8-9d60-35b40442015d"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon18-4e40c365-7888-4707-9745-6687d594c014.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon18",
+      "assetId": "4e40c365-7888-4707-9745-6687d594c014"
+    },
+    {
+      "path": "assets/covers/02-songs-context-menu-imgthumb6-2b671ad6-8e62-4e53-96e8-b2241efc7705.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgThumb6",
+      "assetId": "2b671ad6-8e62-4e53-96e8-b2241efc7705"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon19-665aa848-0ff0-4df0-b947-e8a8346c93e5.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon19",
+      "assetId": "665aa848-0ff0-4df0-b947-e8a8346c93e5"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon20-3ffa103b-bfe4-40ad-b5fc-2b4c1a177bc5.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon20",
+      "assetId": "3ffa103b-bfe4-40ad-b5fc-2b4c1a177bc5"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgvolume-89c62852-7e73-4456-a081-24d905945c28.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgVolume",
+      "assetId": "89c62852-7e73-4456-a081-24d905945c28"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon21-2100b36b-f3ab-4894-921d-692c213b22e5.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon21",
+      "assetId": "2100b36b-f3ab-4894-921d-692c213b22e5"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon22-3fff87e7-2568-4a7f-96f0-fbcea4d07771.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon22",
+      "assetId": "3fff87e7-2568-4a7f-96f0-fbcea4d07771"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon23-9d8868aa-a965-471e-a9a1-17cd932ab6b8.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon23",
+      "assetId": "9d8868aa-a965-471e-a9a1-17cd932ab6b8"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon24-7ede0c05-f673-4ad6-be55-556708e9e4b8.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon24",
+      "assetId": "7ede0c05-f673-4ad6-be55-556708e9e4b8"
+    },
+    {
+      "path": "assets/icons/02-songs-context-menu-imgicon25-bb66ae10-30bb-4a30-a227-09fe28ae16e8.svg",
+      "format": "svg",
+      "sourceNodeId": "2:490",
+      "sourceName": "imgIcon25",
+      "assetId": "bb66ae10-30bb-4a30-a227-09fe28ae16e8"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgiconqueue-fdef250b-6387-41dc-b5f1-615e0b8e15bf.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIconQueue",
+      "assetId": "fdef250b-6387-41dc-b5f1-615e0b8e15bf"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgiconnext-042ce4ea-9f77-441c-ba10-19faa8e305b0.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIconNext",
+      "assetId": "042ce4ea-9f77-441c-ba10-19faa8e305b0"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgiconprev-2dad5f9d-48ee-4ee6-8f19-a410a3bd4b2e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIconPrev",
+      "assetId": "2dad5f9d-48ee-4ee6-8f19-a410a3bd4b2e"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon-16149f7a-b6e7-4bae-b739-ec3ce44e21df.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon",
+      "assetId": "16149f7a-b6e7-4bae-b739-ec3ce44e21df"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgambientglow-d07984f9-a349-409c-a196-50dba4f556ec.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgAmbientGlow",
+      "assetId": "d07984f9-a349-409c-a196-50dba4f556ec"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgambientglow1-c0d34713-9336-4da3-95de-263bd119df00.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgAmbientGlow1",
+      "assetId": "c0d34713-9336-4da3-95de-263bd119df00"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgambientglow2-738d9970-118f-434e-b6f0-a9bb195aa20b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgAmbientGlow2",
+      "assetId": "738d9970-118f-434e-b6f0-a9bb195aa20b"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgcover-53d35a28-230e-4db3-bf41-142ad39a0b12.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgCover",
+      "assetId": "53d35a28-230e-4db3-bf41-142ad39a0b12"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon1-14fcd4dc-1b87-4e01-9486-90264efa3f5f.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon1",
+      "assetId": "14fcd4dc-1b87-4e01-9486-90264efa3f5f"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon2-0effbac7-74cd-477b-a139-0ffc568fd840.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon2",
+      "assetId": "0effbac7-74cd-477b-a139-0ffc568fd840"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon3-f4b13df0-ba83-4ab7-90ab-2698fdf86e46.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon3",
+      "assetId": "f4b13df0-ba83-4ab7-90ab-2698fdf86e46"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon4-bc6ee0b9-1cac-4cfa-8a7c-2dfca8c10f97.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon4",
+      "assetId": "bc6ee0b9-1cac-4cfa-8a7c-2dfca8c10f97"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon5-64960b8b-9848-4544-bfd0-90748342e07d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon5",
+      "assetId": "64960b8b-9848-4544-bfd0-90748342e07d"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon6-7e810536-f99a-48a1-a9ef-b803afbc629a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon6",
+      "assetId": "7e810536-f99a-48a1-a9ef-b803afbc629a"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon7-32c22977-4157-4d01-b6ce-6e2d75aa6eb8.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon7",
+      "assetId": "32c22977-4157-4d01-b6ce-6e2d75aa6eb8"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon8-a73056e0-3c2d-4459-915f-7dff59f2436e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon8",
+      "assetId": "a73056e0-3c2d-4459-915f-7dff59f2436e"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon9-9e115af9-1eb0-437f-8ef6-89f50a7110ea.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon9",
+      "assetId": "9e115af9-1eb0-437f-8ef6-89f50a7110ea"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon10-061f2fe8-2c7f-4e8a-a523-32a30c14595a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon10",
+      "assetId": "061f2fe8-2c7f-4e8a-a523-32a30c14595a"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgellipse-00ccddd5-c945-45a2-8959-dd83db6f5965.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgEllipse",
+      "assetId": "00ccddd5-c945-45a2-8959-dd83db6f5965"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgellipse1-6bc3a845-4e97-48a9-9ddd-c0bce99bd7ba.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgEllipse1",
+      "assetId": "6bc3a845-4e97-48a9-9ddd-c0bce99bd7ba"
+    },
+    {
+      "path": "assets/illustrations/03-add-to-playlist-imgellipse2-2be84056-8cc1-44bd-8ca7-fd7abcbcab84.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgEllipse2",
+      "assetId": "2be84056-8cc1-44bd-8ca7-fd7abcbcab84"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon11-3069e82e-e332-4a16-8616-3a4f6288d65f.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon11",
+      "assetId": "3069e82e-e332-4a16-8616-3a4f6288d65f"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb-176a83fa-4c93-497a-b44a-7d2eccf3bfd3.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb",
+      "assetId": "176a83fa-4c93-497a-b44a-7d2eccf3bfd3"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon12-bfef4c3f-b1af-413d-8138-4579db2eb452.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon12",
+      "assetId": "bfef4c3f-b1af-413d-8138-4579db2eb452"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon13-8d366510-de14-4ef2-929d-58ade223bc9f.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon13",
+      "assetId": "8d366510-de14-4ef2-929d-58ade223bc9f"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb1-b4adff55-7fec-4ac9-8511-ad7a43aa2cb5.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb1",
+      "assetId": "b4adff55-7fec-4ac9-8511-ad7a43aa2cb5"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon14-59b33baa-dcd5-4d29-a2c2-9f2d118f314d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon14",
+      "assetId": "59b33baa-dcd5-4d29-a2c2-9f2d118f314d"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb2-404e53a2-96f4-4f51-a295-7fc2b681b1cc.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb2",
+      "assetId": "404e53a2-96f4-4f51-a295-7fc2b681b1cc"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb3-72eadf72-cf04-47c2-9d36-d8a2eb9b350b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb3",
+      "assetId": "72eadf72-cf04-47c2-9d36-d8a2eb9b350b"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb4-f33f7535-ae1d-4641-92ba-1a8cf723e0fd.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb4",
+      "assetId": "f33f7535-ae1d-4641-92ba-1a8cf723e0fd"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb5-8cb885e7-aeb1-41c7-83c7-fe380f1ebb95.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb5",
+      "assetId": "8cb885e7-aeb1-41c7-83c7-fe380f1ebb95"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgcover1-639481c4-99b4-42a5-9d88-e39c84812f53.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgCover1",
+      "assetId": "639481c4-99b4-42a5-9d88-e39c84812f53"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon15-26945c57-2055-4a1f-b8c6-952c8f0e566a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon15",
+      "assetId": "26945c57-2055-4a1f-b8c6-952c8f0e566a"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon16-42b41dd8-fe1f-423b-aa41-6b0d6ea93aa1.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon16",
+      "assetId": "42b41dd8-fe1f-423b-aa41-6b0d6ea93aa1"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon17-a2b7602e-e978-4cda-8fe7-54a1607ef18e.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon17",
+      "assetId": "a2b7602e-e978-4cda-8fe7-54a1607ef18e"
+    },
+    {
+      "path": "assets/covers/03-add-to-playlist-imgthumb6-42b673d1-0b56-4a2f-9c7d-36eb830f680d.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgThumb6",
+      "assetId": "42b673d1-0b56-4a2f-9c7d-36eb830f680d"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon18-8132ea8b-b7a3-4ea3-a664-17297990da2b.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon18",
+      "assetId": "8132ea8b-b7a3-4ea3-a664-17297990da2b"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon19-493065bb-008b-432d-a6c4-2c6499d02cc0.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon19",
+      "assetId": "493065bb-008b-432d-a6c4-2c6499d02cc0"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgvolume-1f57ae33-34ad-4d69-ab7f-c499ba580ee9.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgVolume",
+      "assetId": "1f57ae33-34ad-4d69-ab7f-c499ba580ee9"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon20-c4092439-d951-4511-adf7-a91f2210f49a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon20",
+      "assetId": "c4092439-d951-4511-adf7-a91f2210f49a"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon21-76cbfeb5-8b04-4525-a55e-2696ea8c7fd4.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon21",
+      "assetId": "76cbfeb5-8b04-4525-a55e-2696ea8c7fd4"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon22-a93cbbb6-cfe5-41dd-a569-ebab1678968a.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon22",
+      "assetId": "a93cbbb6-cfe5-41dd-a569-ebab1678968a"
+    },
+    {
+      "path": "assets/icons/03-add-to-playlist-imgicon23-abff9b6a-6102-42b1-9126-2d43899e698f.svg",
+      "format": "svg",
+      "sourceNodeId": "2:1006",
+      "sourceName": "imgIcon23",
+      "assetId": "abff9b6a-6102-42b1-9126-2d43899e698f"
+    }
+  ],
+  "notes": [
+    "Context exports supplied SVG-only asset references for the three screens with design context.",
+    "The earlier whole-node download_assets result contained no rawImages and was truncated after 20 SVG assets.",
+    "URLs for 128 assets already included in context outputs were downloaded locally; no further Figma MCP calls were made."
+  ]
+}

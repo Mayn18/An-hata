@@ -1,0 +1,75 @@
+{
+  "page": {
+    "id": "1:2",
+    "name": "2 · Components"
+  },
+  "coverage": {
+    "componentFamilyCount": 10,
+    "iconSymbolCount": 35,
+    "variantCount": 57,
+    "detailedComponentContext": "not-supported: Code Connect requires a Dev or Full seat; individual component design context was not retrieved before the Starter-plan MCP limit."
+  },
+  "icons": [
+    "Icon/audio-lines","Icon/library","Icon/disc","Icon/queue","Icon/music","Icon/settings",
+    "Icon/plus","Icon/search","Icon/folder-plus","Icon/folder","Icon/refresh","Icon/x",
+    "Icon/play","Icon/pause","Icon/prev","Icon/next","Icon/shuffle","Icon/repeat",
+    "Icon/repeat-one","Icon/volume","Icon/more","Icon/grip","Icon/trash","Icon/pencil",
+    "Icon/check","Icon/alert","Icon/back","Icon/up","Icon/down","Icon/expand",
+    "Icon/list-plus","Icon/play-next","Icon/queue-add","Icon/keyboard","Icon/artist"
+  ],
+  "components": [
+    {
+      "name": "Cover",
+      "id": "1:260",
+      "variants": []
+    },
+    {
+      "name": "Button",
+      "frameId": "1:358",
+      "variants": [
+        {"id":"1:266","name":"Kind=Primary, State=Default"},{"id":"1:270","name":"Kind=Primary, State=Hover"},
+        {"id":"1:274","name":"Kind=Primary, State=Focus"},{"id":"1:278","name":"Kind=Primary, State=Disabled"},
+        {"id":"1:282","name":"Kind=Primary, State=Loading"},{"id":"1:289","name":"Kind=Secondary, State=Default"},
+        {"id":"1:293","name":"Kind=Secondary, State=Hover"},{"id":"1:297","name":"Kind=Secondary, State=Focus"},
+        {"id":"1:301","name":"Kind=Secondary, State=Disabled"},{"id":"1:305","name":"Kind=Secondary, State=Loading"},
+        {"id":"1:312","name":"Kind=Ghost, State=Default"},{"id":"1:316","name":"Kind=Ghost, State=Hover"},
+        {"id":"1:320","name":"Kind=Ghost, State=Focus"},{"id":"1:324","name":"Kind=Ghost, State=Disabled"},
+        {"id":"1:328","name":"Kind=Ghost, State=Loading"},{"id":"1:335","name":"Kind=Danger, State=Default"},
+        {"id":"1:339","name":"Kind=Danger, State=Hover"},{"id":"1:343","name":"Kind=Danger, State=Focus"},
+        {"id":"1:347","name":"Kind=Danger, State=Disabled"},{"id":"1:351","name":"Kind=Danger, State=Loading"}
+      ]
+    },
+    {
+      "name":"IconButton","frameId":"1:384",
+      "variants":[{"id":"1:359","name":"State=Default"},{"id":"1:364","name":"State=Hover"},{"id":"1:369","name":"State=Focus"},{"id":"1:374","name":"State=On"},{"id":"1:379","name":"State=Disabled"}]
+    },
+    {
+      "name":"NavItem","frameId":"1:417",
+      "variants":[{"id":"1:385","name":"State=Default"},{"id":"1:393","name":"State=Hover"},{"id":"1:401","name":"State=Selected"},{"id":"1:409","name":"State=Focus"}]
+    },
+    {
+      "name":"TrackRow","frameId":"1:530",
+      "variants":[{"id":"1:418","name":"State=Default"},{"id":"1:439","name":"State=Hover"},{"id":"1:461","name":"State=Selected"},{"id":"1:482","name":"State=Playing"},{"id":"1:509","name":"State=Focus"}]
+    },
+    {
+      "name":"SearchField","frameId":"1:561",
+      "variants":[{"id":"1:531","name":"State=Empty"},{"id":"1:537","name":"State=Focus"},{"id":"1:543","name":"State=Filled"},{"id":"1:551","name":"State=Loading"}]
+    },
+    {
+      "name":"MenuItem","frameId":"1:598",
+      "variants":[{"id":"1:562","name":"State=Default"},{"id":"1:571","name":"State=Hover"},{"id":"1:580","name":"State=Danger"},{"id":"1:589","name":"State=Disabled"}]
+    },
+    {
+      "name":"QueueRow","frameId":"1:673",
+      "variants":[{"id":"1:599","name":"State=Default"},{"id":"1:610","name":"State=Hover"},{"id":"1:631","name":"State=Dragging"},{"id":"1:652","name":"State=Focus"}]
+    },
+    {
+      "name":"PlayerBar","frameId":"1:1180",
+      "variants":[{"id":"1:674","name":"Size=Regular, State=Playing"},{"id":"1:743","name":"Size=Regular, State=Paused"},{"id":"1:811","name":"Size=Regular, State=Idle"},{"id":"1:879","name":"Size=Regular, State=Error"},{"id":"1:947","name":"Size=Compact, State=Playing"},{"id":"1:1006","name":"Size=Compact, State=Paused"},{"id":"1:1064","name":"Size=Compact, State=Idle"},{"id":"1:1122","name":"Size=Compact, State=Error"}]
+    },
+    {
+      "name":"Toast","frameId":"1:1202",
+      "variants":[{"id":"1:1181","name":"Tone=Success"},{"id":"1:1186","name":"Tone=Info"},{"id":"1:1195","name":"Tone=Error"}]
+    }
+  ]
+}
