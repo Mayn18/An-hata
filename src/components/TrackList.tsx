@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowUp, Clock3, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
+import { ArrowUp, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
 import { AddTrackToPlaylistDialog } from './AddTrackToPlaylistDialog';
@@ -32,25 +32,35 @@ export const TrackList: React.FC = () => {
 
   return (
     <section className="flex min-h-0 flex-1 flex-col overflow-hidden">
-      <div className="track-list-heading flex shrink-0 items-end justify-between gap-5 px-6 pb-6 pt-4">
+      <div className="track-list-heading flex shrink-0 items-end justify-between gap-5 px-6 pb-3 pt-1.5">
         <div className="min-w-0">
-          <h2 className="view-title truncate text-[32px] leading-tight text-ink">
+          <p className="mb-0.5 text-[11px] font-extrabold leading-4 uppercase tracking-[0.1em] text-accent">
+            {searching ? 'Search results' : 'Good evening'}
+          </p>
+          <h2 className="view-title truncate text-[32px] leading-[38px] text-ink">
             {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
           </h2>
-          <p className="mt-2 text-[12px] text-secondary">
-            {searching
-              ? tracks.length === 200 ? 'Up to 200 matching tracks' : `${tracks.length} matching ${tracks.length === 1 ? 'track' : 'tracks'}`
-              : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'track' : 'tracks'}`}
-          </p>
+          <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
+            <span className="inline-flex items-center gap-1.5 rounded-[14px] bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+              {searching
+                ? `${tracks.length.toLocaleString()} matching ${tracks.length === 1 ? 'track' : 'tracks'} loaded`
+                : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'song' : 'songs'} · ${tracks.length.toLocaleString()} loaded`}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-[14px] bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
+              <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
+              {playlists.length.toLocaleString()} {playlists.length === 1 ? 'playlist' : 'playlists'}
+            </span>
+          </div>
         </div>
         {tracks.length > 0 && (
           <button
             type="button"
             onClick={() => playTrack(tracks[0])}
-            className="focus-ring motion-control mb-1 flex h-10 shrink-0 items-center gap-2 rounded-lg bg-accent px-4 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98]"
+            className="focus-ring motion-control mb-1 flex h-9 shrink-0 items-center gap-2 rounded-button bg-accent px-5 text-[13px] font-extrabold text-onAccent hover:brightness-105 active:scale-[0.98]"
           >
-            <Play className="h-4 w-4 fill-current" />
-            Play shown
+            <Play className="h-4 w-4 fill-current" strokeWidth={1.8} />
+            Play loaded ({tracks.length})
           </button>
         )}
       </div>
@@ -85,22 +95,21 @@ export const TrackList: React.FC = () => {
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="compact-track-table w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
-              <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
+              <thead className="sticky top-0 z-[1] bg-surface text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">
                 <tr>
-                  <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center font-medium">#</th>
-                  <th scope="col" className="border-b border-border/15 px-3 py-3 font-medium">Title</th>
-                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-3 font-medium">Artist</th>
-                  <th scope="col" className="album-column w-[23%] border-b border-border/15 px-3 py-3 font-medium">Album</th>
-                  <th scope="col" className="w-20 border-b border-border/15 px-5 py-3 text-right font-medium">
-                    <Clock3 className="ml-auto h-3.5 w-3.5" aria-label="Duration" />
-                  </th>
+                  <th scope="col" className="w-10 border-b border-border/15 px-2 py-2 text-center font-extrabold">#</th>
+                  <th scope="col" aria-label="Cover art" className="w-14 border-b border-border/15 px-1 py-2" />
+                  <th scope="col" className="border-b border-border/15 px-3 py-2 font-extrabold">Title</th>
+                  <th scope="col" className="w-[23%] border-b border-border/15 px-3 py-2 font-extrabold">Artist</th>
+                  <th scope="col" className="album-column w-[23%] border-b border-border/15 px-3 py-2 font-extrabold">Album</th>
+                  <th scope="col" className="w-16 border-b border-border/15 px-3 py-2 text-right font-extrabold">Time</th>
                   <th scope="col" aria-label="Track actions" className="w-28 border-b border-border/15" />
                 </tr>
               </thead>
               <tbody>
                 {tracks.length === 0 && isLoading && (
                   <tr>
-                    <td colSpan={6} role="status" aria-label="Loading tracks" className="py-4">
+                    <td colSpan={7} role="status" aria-label="Loading tracks" className="py-4">
                       <div className="space-y-1">
                         {Array.from({ length: 6 }, (_, index) => (
                           <div key={index} className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 border-b border-border/10 px-3 py-3">
@@ -132,7 +141,7 @@ export const TrackList: React.FC = () => {
                           type="button"
                           onClick={() => isCurrent ? togglePlay() : playTrack(track)}
                           aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title} by ${track.artist}`}
-                          className="focus-ring motion-control flex h-10 w-10 items-center justify-center rounded-lg text-ink2 hover:bg-hover hover:text-accent group-hover:text-secondary active:scale-95"
+                          className="focus-ring motion-control flex h-9 w-8 items-center justify-center rounded-lg text-ink2 hover:bg-hover hover:text-accent group-hover:text-secondary active:scale-95"
                         >
                           {isCurrent ? (
                             <Disc3 className="h-4 w-4 text-accent" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
@@ -144,14 +153,19 @@ export const TrackList: React.FC = () => {
                           )}
                         </button>
                       </td>
+                      <td aria-hidden="true" className="border-b border-border/10 px-1 py-1">
+                        <div className="now-playing-art flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg text-primary/75">
+                          <Disc3 className="h-5 w-5" strokeWidth={1.4} />
+                        </div>
+                      </td>
                       <td className="max-w-0 border-b border-border/10 px-3 py-1">
-                        <span className={`block truncate font-medium ${isCurrent ? 'text-accent' : 'text-ink/90'}`}>
+                        <span className={`block truncate text-[14px] font-bold ${isCurrent ? 'text-accent' : 'text-ink/90'}`}>
                           {track.title}
                         </span>
                       </td>
                       <td className="max-w-0 truncate border-b border-border/10 px-3 py-1 text-secondary">{track.artist}</td>
                       <td className="album-column max-w-0 truncate border-b border-border/10 px-3 py-1 text-ink3">{track.album}</td>
-                      <td className="border-b border-border/10 px-5 py-1 text-right font-mono text-[11px] tabular-nums text-ink3">
+                      <td className="border-b border-border/10 px-3 py-1 text-right font-mono text-[12px] tabular-nums text-ink3">
                         {formatDuration(track.duration_ms)}
                       </td>
                       <td className="border-b border-border/10 px-2 py-1">
@@ -193,7 +207,7 @@ export const TrackList: React.FC = () => {
                 })}
                 {isLoading && tracks.length > 0 && (
                   <tr>
-                    <td colSpan={6} role="status" aria-label="Loading more tracks" className="py-2">
+                    <td colSpan={7} role="status" aria-label="Loading more tracks" className="py-2">
                       <div className="grid grid-cols-[3.5rem_minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)_3rem_4rem] items-center gap-3 px-3 py-2">
                         <span className="skeleton-block h-3 w-4 justify-self-center rounded-sm" />
                         <span className="skeleton-block h-3 w-3/5 rounded-sm" />
