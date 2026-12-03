@@ -9,6 +9,7 @@ import { AlbumGrid } from '../components/AlbumGrid';
 import { Header } from '../components/Header';
 import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
+import { TrackList } from '../components/TrackList';
 import { QueueDrawer } from '../components/QueueDrawer';
 import { PlaylistView } from '../components/PlaylistView';
 import { AddTrackToPlaylistDialog } from '../components/AddTrackToPlaylistDialog';
@@ -341,6 +342,32 @@ describe('player store regressions', () => {
     expect(container.textContent).toContain('Settings');
     expect(container.textContent).toContain('Playlists');
     expect(container.textContent).not.toContain('Playlists are not built yet');
+    await act(async () => root.unmount());
+  });
+
+  it('shows loaded library stats and plays the displayed tracks', async () => {
+    const loadedTracks = [track(11, 'First song'), track(12, 'Second song')];
+    usePlayerStore.setState({
+      tracks: loadedTracks,
+      totalTracks: 3,
+      playlists: [{ id: 5, name: 'Road songs', track_count: 2 }],
+    });
+    vi.mocked(api.playTracks).mockResolvedValue();
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(TrackList)));
+
+    expect(container.textContent).toContain('3 songs · 2 loaded');
+    expect(container.textContent).toContain('1 playlist');
+    const playLoaded = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent?.includes('Play loaded (2)'));
+    expect(playLoaded).toBeDefined();
+    expect(container.querySelectorAll('.now-playing-art')).toHaveLength(2);
+
+    await act(async () => playLoaded?.click());
+
+    expect(api.playTracks).toHaveBeenCalledWith([11, 12], 11);
     await act(async () => root.unmount());
   });
 
