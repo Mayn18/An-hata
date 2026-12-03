@@ -26,6 +26,8 @@ export const Header: React.FC = () => {
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
+  if (activeView === 'settings') return null;
+
   return (
     <header className="relative z-10 flex min-h-[4.5rem] shrink-0 items-center px-6 py-3">
       <div className="flex min-w-0 flex-1 items-center gap-2">

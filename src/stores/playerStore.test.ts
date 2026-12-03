@@ -443,6 +443,52 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
+  it('renders all scan counts and secondary scan results', async () => {
+    usePlayerStore.setState({
+      lastScan: {
+        ...summary(false),
+        files_seen: 1248,
+        added: 36,
+        updated: 4,
+        moved: 2,
+        missing: 1,
+        duplicates: 5,
+        unsupported: 3,
+        errors: 0,
+        skipped: 7,
+        purged: 2,
+      },
+    });
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'obsidian', onThemeChange: vi.fn() })));
+
+    expect(container.textContent).toContain('Complete, 1,248 files checked');
+    expect(container.textContent).toContain('36Added');
+    expect(container.textContent).toContain('2Moved');
+    expect(container.textContent).toContain('5Duplicates');
+    expect(container.textContent).toContain('3Unsupported');
+    expect(container.textContent).toContain('Also reported: 7 skipped · 2 removed from the index');
+    await act(async () => root.unmount());
+  });
+
+  it('shows only supported keyboard shortcuts and closes the reference with Escape', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'obsidian', onThemeChange: vi.fn() })));
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')?.click());
+
+    const dialog = container.querySelector<HTMLElement>('[role="dialog"]');
+    expect(dialog?.textContent).toContain('Ctrl K');
+    expect(dialog?.textContent).toContain('Esc');
+    expect(dialog?.textContent).not.toContain('Shift Enter');
+    await act(async () => {
+      dialog?.querySelector('button')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => root.unmount());
+  });
+
   it('rotates the record only while playback is active', async () => {
     usePlayerStore.setState({
       current_item: { id: 1, track_id: 1, title: 'Quiet Hours', artist: 'June' },
