@@ -101,3 +101,16 @@ export function coverFor(seed: string): CoverSpec {
 
   return { base: palette.base, circles };
 }
+
+/**
+ * Seed for a queue item. Queue items carry no album, so the track is looked up in the loaded library
+ * to keep its cover identical to its row; unmatched items fall back to artist, then title.
+ */
+export function queueItemCoverSeed(
+  item: { track_id: number; title: string; artist: string } | null | undefined,
+  tracks: ReadonlyArray<{ id: number; album: string }>,
+): string {
+  if (!item) return coverSeed('', '', '');
+  const track = tracks.find((candidate) => candidate.id === item.track_id);
+  return coverSeed(track?.album, item.artist, item.title);
+}

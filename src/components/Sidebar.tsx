@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
+import { Disc3, Headphones, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
 import { usePlayerStore, type View } from '../stores/playerStore';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { PlaylistNameDialog } from './PlaylistNameDialog';
@@ -37,6 +37,7 @@ export const Sidebar: React.FC = () => {
   const navItems = [
     { id: 'library', label: 'Songs', icon: Library },
     { id: 'albums', label: 'Albums', icon: Disc3 },
+    { id: 'nowplaying', label: 'Now Playing', icon: Headphones },
   ] as const;
 
   return (

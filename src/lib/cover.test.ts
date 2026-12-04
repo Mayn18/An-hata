@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Cover } from '../components/Cover';
-import { COVER_PALETTES, coverFor, coverSeed, hashString } from './cover';
+import { COVER_PALETTES, coverFor, coverSeed, hashString, queueItemCoverSeed } from './cover';
 
 describe('cover generation', () => {
   it('hashes strings to stable values', () => {
@@ -56,5 +56,13 @@ describe('cover generation', () => {
     const html = renderToStaticMarkup(React.createElement(Cover, { seed: 'album:x' }));
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('<circle');
+  });
+
+  it('matches a queue item to its library album, with an artist/title fallback', () => {
+    const tracks = [{ id: 7, album: 'Copper Tide' }];
+    const item = { track_id: 7, title: 'Song', artist: 'Juno' };
+    expect(queueItemCoverSeed(item, tracks)).toBe(coverSeed('copper tide'));
+    expect(queueItemCoverSeed({ ...item, track_id: 8 }, tracks)).toBe('artist:juno');
+    expect(queueItemCoverSeed(null, tracks)).toBe('title:');
   });
 });

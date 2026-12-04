@@ -11,7 +11,7 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'albums' | 'settings' | 'playlist';
+export type View = 'library' | 'albums' | 'nowplaying' | 'settings' | 'playlist';
 
 const PAGE = 200;
 
@@ -28,6 +28,7 @@ interface PlayerStore extends PlayerState {
   searchQuery: string;
   isLoading: boolean;
   activeView: View;
+  queueOpen: boolean;
   backendAvailable: boolean;
   queueLoaded: boolean;
   scanning: boolean;
@@ -40,6 +41,7 @@ interface PlayerStore extends PlayerState {
   loadMoreTracks: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   setActiveView: (view: View) => void;
+  setQueueOpen: (open: boolean) => void;
   openPlaylist: (playlistId: number) => void;
   refreshPlaylists: () => Promise<void>;
   loadPlaylistTracks: (playlistId: number) => Promise<void>;
@@ -108,6 +110,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     searchQuery: '',
     isLoading: false,
     activeView: 'library',
+    queueOpen: false,
     backendAvailable: false,
     queueLoaded: false,
     scanning: false,
@@ -189,6 +192,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     },
 
     setActiveView: (activeView) => set({ activeView }),
+
+    setQueueOpen: (queueOpen) => set({ queueOpen }),
 
     openPlaylist: (playlistId) => set({
       activeView: 'playlist',

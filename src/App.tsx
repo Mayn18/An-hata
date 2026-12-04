@@ -6,6 +6,7 @@ import { PlayerBar } from './components/PlayerBar';
 import { SettingsView } from './components/SettingsView';
 import { AlbumGrid } from './components/AlbumGrid';
 import { PlaylistView } from './components/PlaylistView';
+import { NowPlayingView } from './components/NowPlayingView';
 import { usePlayerStore } from './stores/playerStore';
 
 export type Theme = 'obsidian' | 'parchment' | 'midnight';
@@ -71,6 +72,7 @@ export const App: React.FC = () => {
           <div key={activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
             {activeView === 'library' && <TrackList />}
             {activeView === 'albums' && <AlbumGrid />}
+            {activeView === 'nowplaying' && <NowPlayingView />}
             {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
             {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
           </div>
