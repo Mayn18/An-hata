@@ -322,13 +322,12 @@
   animation: feedback-enter var(--motion-control) var(--ease-standard) both;
 }
 
-.record-disc {
-  animation: record-spin 9s linear infinite;
-  animation-play-state: paused;
+.player-cover {
+  transition: box-shadow 200ms ease;
 }
 
-.record-disc.is-playing {
-  animation-play-state: running;
+.player-cover.is-playing {
+  box-shadow: 0 0 0 1.5px rgb(var(--color-accent) / 0.55), 0 8px 22px rgb(var(--color-accent) / 0.25);
 }
 
 .skeleton-block {
@@ -494,9 +493,6 @@
   from { opacity: 0; transform: translateY(3px); }
 }
 
-@keyframes record-spin {
-  to { transform: rotate(360deg); }
-}
 
 @keyframes skeleton-breathe {
   from { opacity: 0.42; }

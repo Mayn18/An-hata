@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Disc3,
   ListMusic,
   Pause,
   Play,
@@ -14,6 +13,8 @@ import {
 } from 'lucide-react';
 import { interpolatedPositionMs, usePlayerStore } from '../stores/playerStore';
 import { QueueDrawer } from './QueueDrawer';
+import { Cover } from './Cover';
+import { coverSeed } from '../lib/cover';
 
 export const PlayerBar: React.FC = () => {
   const currentItem = usePlayerStore((s) => s.current_item);
@@ -35,6 +36,8 @@ export const PlayerBar: React.FC = () => {
   const setVolume = usePlayerStore((s) => s.setVolume);
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
   const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
+  // Queue items carry no album, so look the track up in the loaded library to keep its cover consistent.
+  const currentTrack = currentItem ? tracks.find((track) => track.id === currentItem.track_id) : undefined;
   const [queueOpen, setQueueOpen] = useState(false);
   const queueButtonRef = React.useRef<HTMLButtonElement>(null);
 
@@ -94,8 +97,8 @@ export const PlayerBar: React.FC = () => {
   return (
     <footer className="player-dock compact-player pointer-events-auto absolute inset-x-0 bottom-0 z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
       <div className="flex min-w-0 items-center gap-3">
-        <div className="now-playing-art relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg text-primary/75">
-          <Disc3 className={`record-disc h-6 w-6 ${isPlaying ? 'is-playing' : ''}`} strokeWidth={1.4} />
+        <div className={`now-playing-art player-cover h-14 w-14 shrink-0 overflow-hidden rounded-xl ${isPlaying ? 'is-playing' : ''}`}>
+          <Cover seed={coverSeed(currentTrack?.album, currentItem?.artist, currentItem?.title)} />
         </div>
         <div className="min-w-0">
           <p key={currentItem?.track_id ?? 'idle'} aria-live="polite" className="track-info-enter truncate text-[14px] font-medium text-ink">

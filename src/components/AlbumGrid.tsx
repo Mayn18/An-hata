@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Disc3, LoaderCircle, RotateCw, ChevronDown } from 'lucide-react';
 import { api } from '../services/api';
 import { updateWithViewTransition } from '../services/viewTransition';
+import { Cover } from './Cover';
+import { coverSeed } from '../lib/cover';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Album } from '../types';
 
@@ -129,8 +131,8 @@ export const AlbumGrid: React.FC = () => {
                   aria-label={`Browse ${album.title} by ${album.artist}, ${album.track_count} tracks`}
                   className="focus-ring motion-control group flex h-[258px] w-[194px] flex-col overflow-hidden rounded-[20px] text-left active:scale-[0.99]"
                 >
-                  <span aria-hidden="true" className="now-playing-art flex h-[194px] w-[194px] shrink-0 items-center justify-center rounded-[20px] text-primary/75 transition-colors group-hover:border-accent/50 group-hover:text-primary">
-                    <Disc3 className="h-12 w-12" strokeWidth={1.2} />
+                  <span aria-hidden="true" className="now-playing-art block h-[194px] w-[194px] shrink-0 overflow-hidden rounded-[20px] transition-transform group-hover:scale-[1.015]">
+                    <Cover seed={coverSeed(album.title, album.artist)} />
                   </span>
                   <span className="mt-2 block w-full truncate text-[14px] font-bold leading-5 text-ink">{album.title}</span>
                   <span className="mt-0.5 block w-full truncate text-[12px] leading-[18px] text-secondary">

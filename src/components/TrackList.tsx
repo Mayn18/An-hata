@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowUp, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
+import { Cover } from './Cover';
+import { coverSeed } from '../lib/cover';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
 import { AddTrackToPlaylistDialog } from './AddTrackToPlaylistDialog';
@@ -154,8 +156,8 @@ export const TrackList: React.FC = () => {
                         </button>
                       </td>
                       <td aria-hidden="true" className="border-b border-border/10 px-1 py-1">
-                        <div className="now-playing-art flex h-11 w-11 items-center justify-center overflow-hidden rounded-lg text-primary/75">
-                          <Disc3 className="h-5 w-5" strokeWidth={1.4} />
+                        <div className="now-playing-art h-11 w-11 overflow-hidden rounded-[9px]">
+                          <Cover seed={coverSeed(track.album, track.artist, track.title)} />
                         </div>
                       </td>
                       <td className="max-w-0 border-b border-border/10 px-3 py-1">

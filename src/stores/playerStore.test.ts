@@ -489,7 +489,7 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
-  it('rotates the record only while playback is active', async () => {
+  it('marks the cover as active only while playback is active', async () => {
     usePlayerStore.setState({
       current_item: { id: 1, track_id: 1, title: 'Quiet Hours', artist: 'June' },
       status: 'Paused',
@@ -498,7 +498,7 @@ describe('player store regressions', () => {
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(PlayerBar)));
 
-    const disc = container.querySelector('.record-disc');
+    const disc = container.querySelector('.player-cover');
     expect(disc?.classList.contains('is-playing')).toBe(false);
     await act(async () => usePlayerStore.setState({ status: 'Playing' }));
     expect(disc?.classList.contains('is-playing')).toBe(true);
