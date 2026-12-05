@@ -371,11 +371,12 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
-  it('opens album results in the searchable song library', async () => {
+  it('opens an album card in the Album view', async () => {
     vi.mocked(api.listAlbums).mockResolvedValue([
       { id: 8, title: 'Quiet Hours', artist: 'June', track_count: 7, year: 2024 },
     ]);
 
+    usePlayerStore.setState({ activeView: 'albums' });
     const container = document.createElement('div');
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(AlbumGrid)));
@@ -383,9 +384,9 @@ describe('player store regressions', () => {
       container.querySelector<HTMLButtonElement>('[aria-label^="Browse Quiet Hours"]')?.click();
     });
 
-    expect(usePlayerStore.getState().activeView).toBe('library');
-    expect(usePlayerStore.getState().searchQuery).toBe('Quiet Hours');
-    expect(api.searchTracks).toHaveBeenCalledWith('Quiet Hours', 200);
+    expect(usePlayerStore.getState().activeView).toBe('album');
+    expect(usePlayerStore.getState().backView).toBe('albums');
+    expect(usePlayerStore.getState().selectedAlbum).toMatchObject({ title: 'Quiet Hours', artist: 'June', year: 2024 });
     await act(async () => root.unmount());
   });
 

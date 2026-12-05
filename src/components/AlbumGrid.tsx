@@ -14,8 +14,7 @@ export const AlbumGrid: React.FC = () => {
   const [requestId, setRequestId] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
-  const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
-  const setActiveView = usePlayerStore((s) => s.setActiveView);
+  const openAlbum = usePlayerStore((s) => s.openAlbum);
   const addFolder = usePlayerStore((s) => s.addFolder);
   const folders = usePlayerStore((s) => s.folders);
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
@@ -40,10 +39,7 @@ export const AlbumGrid: React.FC = () => {
   }, [requestId]);
 
   const browseAlbum = (album: Album) => {
-    updateWithViewTransition(() => {
-      void setSearchQuery(album.title);
-      setActiveView('library');
-    });
+    updateWithViewTransition(() => openAlbum({ title: album.title, artist: album.artist, year: album.year, track_count: album.track_count }));
   };
 
   const loadMore = async () => {

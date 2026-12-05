@@ -29,7 +29,8 @@ export const TrackList: React.FC = () => {
   const playNext = usePlayerStore((s) => s.playNext);
   const playlists = usePlayerStore((s) => s.playlists);
   const addTrackToPlaylist = usePlayerStore((s) => s.addTrackToPlaylist);
-  const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
+  const openAlbum = usePlayerStore((s) => s.openAlbum);
+  const openArtistResults = usePlayerStore((s) => s.openArtistResults);
   const [trackForPlaylist, setTrackForPlaylist] = useState<Track | null>(null);
   const [menu, setMenu] = useState<{ track: Track; x: number; y: number; returnTo: HTMLElement | null } | null>(null);
 
@@ -290,8 +291,8 @@ export const TrackList: React.FC = () => {
             playNext: (track) => void playNext(track),
             addToQueue: (track) => void addToQueue(track),
             addToPlaylist: setTrackForPlaylist,
-            searchArtist: (track) => void setSearchQuery(track.artist),
-            searchAlbum: (track) => void setSearchQuery(track.album),
+            searchArtist: (track) => void openArtistResults(track.artist),
+            searchAlbum: (track) => openAlbum({ title: track.album, artist: track.artist }),
           }}
           onClose={(restoreFocus) => {
             if (restoreFocus) menu.returnTo?.focus();

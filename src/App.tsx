@@ -7,6 +7,7 @@ import { SettingsView } from './components/SettingsView';
 import { AlbumGrid } from './components/AlbumGrid';
 import { PlaylistView } from './components/PlaylistView';
 import { NowPlayingView } from './components/NowPlayingView';
+import { AlbumDetailView } from './components/AlbumDetailView';
 import { QueueDrawer } from './components/QueueDrawer';
 import { ToastHost } from './components/ToastHost';
 import { useCompactLayout } from './lib/useCompactLayout';
@@ -41,6 +42,20 @@ export const App: React.FC = () => {
     setQueueOpen(false);
     document.querySelector<HTMLElement>('[aria-controls="queue-panel"]')?.focus();
   }, [setQueueOpen]);
+
+  // Escape leaves the Album view or artist results (the prototype's BACK), unless an overlay owns the key.
+  useEffect(() => {
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (usePlayerStore.getState().queueOpen) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      if (usePlayerStore.getState().goBack()) event.preventDefault();
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, []);
 
   // Q toggles the queue, unless the person is typing or a dialog is open.
   useEffect(() => {
@@ -101,6 +116,7 @@ export const App: React.FC = () => {
             {activeView === 'library' && <TrackList />}
             {activeView === 'albums' && <AlbumGrid />}
             {activeView === 'nowplaying' && <NowPlayingView />}
+            {activeView === 'album' && <AlbumDetailView />}
             {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
             {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
           </div>

@@ -55,7 +55,7 @@ export const Sidebar: React.FC = () => {
         <nav aria-label="Main navigation" className="space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeView === item.id;
+            const isActive = activeView === item.id || (activeView === 'album' && item.id === 'albums');
             return (
               <button
                 key={item.id}

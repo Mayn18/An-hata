@@ -32,7 +32,10 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('[role="dialog"], [role="alertdialog"]')) onClose();
+      if (event.key !== 'Escape' || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
+      // Marks the key as handled so Escape-as-back elsewhere does not also fire.
+      event.preventDefault();
+      onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);

@@ -29,7 +29,7 @@ export const NowPlayingView: React.FC = () => {
   const setActiveView = usePlayerStore((s) => s.setActiveView);
   const queueOpen = usePlayerStore((s) => s.queueOpen);
   const setQueueOpen = usePlayerStore((s) => s.setQueueOpen);
-  const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
+  const openArtistResults = usePlayerStore((s) => s.openArtistResults);
   const playQueueItem = usePlayerStore((s) => s.playQueueItem);
 
   const isPlaying = status === 'Playing';
@@ -55,10 +55,7 @@ export const NowPlayingView: React.FC = () => {
 
   const showArtist = () => {
     if (!currentItem) return;
-    updateWithViewTransition(() => {
-      void setSearchQuery(currentItem.artist);
-      setActiveView('library');
-    });
+    updateWithViewTransition(() => void openArtistResults(currentItem.artist));
   };
 
   if (!currentItem) {

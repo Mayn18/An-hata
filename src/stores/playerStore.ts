@@ -11,7 +11,14 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'albums' | 'nowplaying' | 'settings' | 'playlist';
+export type View = 'library' | 'albums' | 'album' | 'nowplaying' | 'settings' | 'playlist';
+
+export interface AlbumRef {
+  title: string;
+  artist: string;
+  year?: number | null;
+  track_count?: number;
+}
 
 const PAGE = 200;
 const TOAST_MS = 5000;
@@ -38,6 +45,11 @@ interface PlayerStore extends PlayerState {
   searchQuery: string;
   isLoading: boolean;
   activeView: View;
+  /** The view Escape returns to from the Album view or artist results. */
+  backView: View;
+  selectedAlbum: AlbumRef | null;
+  /** Set while the song list shows results opened from an artist link, so Escape can leave them. */
+  resultsOrigin: 'artist' | null;
   queueOpen: boolean;
   backendAvailable: boolean;
   queueLoaded: boolean;
@@ -52,6 +64,10 @@ interface PlayerStore extends PlayerState {
   loadMoreTracks: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   setActiveView: (view: View) => void;
+  openAlbum: (album: AlbumRef) => void;
+  openArtistResults: (artist: string) => Promise<void>;
+  /** Leaves the Album view or artist results. Returns false when there is nothing to go back from. */
+  goBack: () => boolean;
   setQueueOpen: (open: boolean) => void;
   openPlaylist: (playlistId: number) => void;
   refreshPlaylists: () => Promise<void>;
@@ -123,6 +139,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     searchQuery: '',
     isLoading: false,
     activeView: 'library',
+    backView: 'library',
+    selectedAlbum: null,
+    resultsOrigin: null,
     queueOpen: false,
     backendAvailable: false,
     queueLoaded: false,
@@ -214,11 +233,38 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     },
 
     setSearchQuery: async (query: string) => {
-      set({ searchQuery: query });
+      set({ searchQuery: query, resultsOrigin: null });
       await get().fetchTracks();
     },
 
     setActiveView: (activeView) => set({ activeView }),
+
+    openAlbum: (album) => set((state) => ({
+      selectedAlbum: album,
+      backView: state.activeView === 'album' ? state.backView : state.activeView,
+      activeView: 'album',
+    })),
+
+    openArtistResults: async (artist) => {
+      const from = get().activeView;
+      set({ backView: from === 'album' ? get().backView : from, activeView: 'library' });
+      await get().setSearchQuery(artist);
+      set({ resultsOrigin: 'artist' });
+    },
+
+    goBack: () => {
+      const { activeView, resultsOrigin, backView } = get();
+      if (activeView === 'album') {
+        set({ activeView: backView === 'album' ? 'albums' : backView });
+        return true;
+      }
+      if (activeView === 'library' && resultsOrigin === 'artist') {
+        set({ activeView: backView, resultsOrigin: null });
+        void get().setSearchQuery('');
+        return true;
+      }
+      return false;
+    },
 
     setQueueOpen: (queueOpen) => set({ queueOpen }),
 
