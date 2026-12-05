@@ -7,6 +7,8 @@ import { SettingsView } from './components/SettingsView';
 import { AlbumGrid } from './components/AlbumGrid';
 import { PlaylistView } from './components/PlaylistView';
 import { NowPlayingView } from './components/NowPlayingView';
+import { QueueDrawer } from './components/QueueDrawer';
+import { useCompactLayout } from './lib/useCompactLayout';
 import { usePlayerStore } from './stores/playerStore';
 
 export type Theme = 'obsidian' | 'parchment' | 'midnight';
@@ -28,7 +30,32 @@ export const App: React.FC = () => {
   const errorMessage = usePlayerStore((s) => s.errorMessage);
   const dismissError = usePlayerStore((s) => s.dismissError);
   const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
+  const queueOpen = usePlayerStore((s) => s.queueOpen);
+  const setQueueOpen = usePlayerStore((s) => s.setQueueOpen);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
+  const compact = useCompactLayout();
   const [theme, setTheme] = useState<Theme>(readTheme);
+
+  const closeQueue = React.useCallback(() => {
+    setQueueOpen(false);
+    document.querySelector<HTMLElement>('[aria-controls="queue-panel"]')?.focus();
+  }, [setQueueOpen]);
+
+  // Q toggles the queue, unless the person is typing or a dialog is open.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() !== 'q' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
+      if (document.querySelector('[role="dialog"]') || !backendAvailable) return;
+      event.preventDefault();
+      const open = usePlayerStore.getState().queueOpen;
+      if (open) closeQueue();
+      else setQueueOpen(true);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [backendAvailable, closeQueue, setQueueOpen]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -53,7 +80,7 @@ export const App: React.FC = () => {
   }, [init]);
 
   return (
-    <div data-theme={theme} className="app-shell relative isolate flex h-screen w-screen gap-4 overflow-hidden bg-background p-4 text-ink">
+    <div data-theme={theme} data-queue-docked={queueOpen && !compact ? 'true' : undefined} className="app-shell relative isolate flex h-screen w-screen gap-4 overflow-hidden bg-background p-4 text-ink">
       <div aria-hidden="true" className="ambient-glows">
         <span className="ambient-glow ambient-glow-one" />
         <span className="ambient-glow ambient-glow-two" />
@@ -78,6 +105,12 @@ export const App: React.FC = () => {
           </div>
         </main>
       </div>
+      {queueOpen && !compact && <QueueDrawer id="queue-panel" variant="docked" onClose={closeQueue} />}
+      {queueOpen && compact && (
+        <div className="absolute right-4 top-4 z-30">
+          <QueueDrawer id="queue-panel" variant="overlay" onClose={closeQueue} />
+        </div>
+      )}
       <div className="pointer-events-none absolute inset-4 z-10">
         <PlayerBar />
       </div>

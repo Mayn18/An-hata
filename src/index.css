@@ -252,6 +252,20 @@
     --glass-shadow: 0 10px 32px rgba(70, 40, 18, 0.16);
   }
 
+  .queue-docked {
+    background: rgb(var(--color-surface));
+    border: 1px solid rgb(var(--color-line));
+  }
+
+  [data-queue-docked="true"] .compact-track-table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  [data-queue-docked="true"] .compact-track-table .album-column {
+    display: none;
+  }
+
   .glass-subtle {
     background: rgb(var(--color-surface));
     border: 1px solid rgb(var(--color-strong));
@@ -464,13 +478,6 @@
     padding-left: 12px;
   }
 
-  .player-dock.compact-player .queue-popover {
-    top: calc(124px - 100vh);
-    right: 0;
-    bottom: auto;
-    width: 320px;
-    max-height: 410px;
-  }
 }
 
 @keyframes view-enter {

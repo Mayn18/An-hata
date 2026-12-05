@@ -27,6 +27,7 @@ export const NowPlayingView: React.FC = () => {
   const toggleShuffle = usePlayerStore((s) => s.toggleShuffle);
   const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
+  const queueOpen = usePlayerStore((s) => s.queueOpen);
   const setQueueOpen = usePlayerStore((s) => s.setQueueOpen);
   const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
   const playQueueItem = usePlayerStore((s) => s.playQueueItem);
@@ -179,7 +180,7 @@ export const NowPlayingView: React.FC = () => {
         </div>
       </div>
 
-      <aside aria-label="Up next" className="glass-subtle hidden w-[300px] shrink-0 flex-col overflow-hidden rounded-panel p-4 lg:flex">
+      {!queueOpen && <aside aria-label="Up next" className="glass-subtle hidden w-[300px] shrink-0 flex-col overflow-hidden rounded-panel p-4 lg:flex">
         <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">Up next · {upNext.length}</h3>
         {upNext.length === 0 ? (
           <p className="py-4 text-[13px] text-secondary">Nothing queued after this song.</p>
@@ -214,7 +215,7 @@ export const NowPlayingView: React.FC = () => {
           <ListMusic className="h-4 w-4" />
           Edit queue (Q)
         </button>
-      </aside>
+      </aside>}
     </section>
   );
 };

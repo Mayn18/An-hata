@@ -12,7 +12,6 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { interpolatedPositionMs, usePlayerStore } from '../stores/playerStore';
-import { QueueDrawer } from './QueueDrawer';
 import { Cover } from './Cover';
 import { queueItemCoverSeed } from '../lib/cover';
 
@@ -39,7 +38,6 @@ export const PlayerBar: React.FC = () => {
   const queueOpen = usePlayerStore((s) => s.queueOpen);
   const setQueueOpen = usePlayerStore((s) => s.setQueueOpen);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
-  const queueButtonRef = React.useRef<HTMLButtonElement>(null);
 
   const isPlaying = status === 'Playing';
   const hasTrack = currentItem !== null;
@@ -53,23 +51,6 @@ export const PlayerBar: React.FC = () => {
     const timer = setInterval(() => forceTick((n) => n + 1), 250);
     return () => clearInterval(timer);
   }, [isPlaying]);
-
-  useEffect(() => {
-    if (!queueOpen) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setQueueOpen(false);
-        queueButtonRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [queueOpen]);
-
-  const closeQueue = () => {
-    setQueueOpen(false);
-    queueButtonRef.current?.focus();
-  };
 
   const positionMs = interpolatedPositionMs({ position, status, positionAnchorAt });
   const progressPercent = scrubPercent ?? (duration ? Math.min(100, (positionMs / duration) * 100) : 0);
@@ -160,7 +141,6 @@ export const PlayerBar: React.FC = () => {
 
       <div className="flex min-w-0 items-center justify-end gap-2">
         <button
-          ref={queueButtonRef}
           type="button"
           onClick={() => setQueueOpen(!queueOpen)}
           aria-label={`Up Next, ${upNext.length} ${upNext.length === 1 ? 'track' : 'tracks'}`}
@@ -200,7 +180,6 @@ export const PlayerBar: React.FC = () => {
           className="focus-ring player-range h-control w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
         />
       </div>
-      {queueOpen && <QueueDrawer id="queue-panel" onClose={closeQueue} />}
     </footer>
   );
 };
