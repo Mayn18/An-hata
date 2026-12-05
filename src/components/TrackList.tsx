@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { ArrowUp, Disc3, ListMusic, ListPlus, Play, Plus, SearchX } from 'lucide-react';
+import { ArrowUp, Disc3, ListMusic, ListPlus, MoreHorizontal, Play, Plus, SearchX } from 'lucide-react';
 import { Cover } from './Cover';
 import { coverSeed } from '../lib/cover';
 import { usePlayerStore } from '../stores/playerStore';
 import type { Track } from '../types';
 import { AddTrackToPlaylistDialog } from './AddTrackToPlaylistDialog';
+import { TrackContextMenu } from './TrackContextMenu';
 
 const formatDuration = (ms: number) => {
   const totalSecs = Math.floor(ms / 1000);
@@ -28,7 +29,15 @@ export const TrackList: React.FC = () => {
   const playNext = usePlayerStore((s) => s.playNext);
   const playlists = usePlayerStore((s) => s.playlists);
   const addTrackToPlaylist = usePlayerStore((s) => s.addTrackToPlaylist);
+  const setSearchQuery = usePlayerStore((s) => s.setSearchQuery);
   const [trackForPlaylist, setTrackForPlaylist] = useState<Track | null>(null);
+  const [menu, setMenu] = useState<{ track: Track; x: number; y: number; returnTo: HTMLElement | null } | null>(null);
+
+  const openMenu = (track: Track, x: number, y: number, returnTo: HTMLElement | null) => setMenu({ track, x, y, returnTo });
+  const openMenuAtElement = (track: Track, element: HTMLElement) => {
+    const rect = element.getBoundingClientRect();
+    openMenu(track, rect.left, rect.bottom + 4, element);
+  };
 
   const searching = Boolean(searchQuery.trim());
 
@@ -134,6 +143,26 @@ export const TrackList: React.FC = () => {
                     <tr
                       key={track.id}
                       onDoubleClick={() => playTrack(track)}
+                      tabIndex={0}
+                      aria-label={`${track.title} by ${track.artist}`}
+                      onContextMenu={(event) => {
+                        event.preventDefault();
+                        openMenu(track, event.clientX, event.clientY, event.currentTarget);
+                      }}
+                      onKeyDown={(event) => {
+                        if (event.target !== event.currentTarget) return;
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          if (event.shiftKey) {
+                            if (backendAvailable) void playNext(track);
+                          } else {
+                            playTrack(track);
+                          }
+                        } else if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+                          event.preventDefault();
+                          openMenuAtElement(track, event.currentTarget);
+                        }
+                      }}
                       className={`motion-row group h-row cursor-default active:bg-hover ${
                         isCurrent ? 'track-row-selected bg-selected' : 'hover:bg-hover'
                       }`}
@@ -202,6 +231,16 @@ export const TrackList: React.FC = () => {
                           >
                             <ListPlus className="h-4 w-4" />
                           </button>
+                          <button
+                            type="button"
+                            onClick={(event) => openMenuAtElement(track, event.currentTarget)}
+                            aria-label={`More actions for ${track.title}`}
+                            aria-haspopup="menu"
+                            title="More actions"
+                            className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent"
+                          >
+                            <MoreHorizontal className="h-4 w-4" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -240,6 +279,26 @@ export const TrackList: React.FC = () => {
           </div>
         )}
       </div>
+      {menu && (
+        <TrackContextMenu
+          track={menu.track}
+          x={menu.x}
+          y={menu.y}
+          backendAvailable={backendAvailable}
+          actions={{
+            play: playTrack,
+            playNext: (track) => void playNext(track),
+            addToQueue: (track) => void addToQueue(track),
+            addToPlaylist: setTrackForPlaylist,
+            searchArtist: (track) => void setSearchQuery(track.artist),
+            searchAlbum: (track) => void setSearchQuery(track.album),
+          }}
+          onClose={(restoreFocus) => {
+            if (restoreFocus) menu.returnTo?.focus();
+            setMenu(null);
+          }}
+        />
+      )}
       {trackForPlaylist && (
         <AddTrackToPlaylistDialog
           track={trackForPlaylist}

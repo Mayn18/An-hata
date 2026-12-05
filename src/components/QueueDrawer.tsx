@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronUp, Disc3, GripVertical, Play, Trash2, X } from 'lucide-react';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Cover } from './Cover';
 import { queueItemCoverSeed } from '../lib/cover';
 import { usePlayerStore } from '../stores/playerStore';
@@ -22,6 +23,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
   const clearQueue = usePlayerStore((state) => state.clearQueue);
   const reorderQueue = usePlayerStore((state) => state.reorderQueue);
   const [draggedId, setDraggedId] = useState<number | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   React.useEffect(() => {
@@ -30,7 +32,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('[role="dialog"]')) onClose();
+      if (event.key === 'Escape' && !document.querySelector('[role="dialog"], [role="alertdialog"]')) onClose();
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
@@ -107,7 +109,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
         <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-ink3">Up next</p>
         <button
           type="button"
-          onClick={() => void clearQueue()}
+          onClick={() => setConfirmingClear(true)}
           disabled={upNext.length === 0}
           aria-label="Clear upcoming tracks"
           title="Clear upcoming"
@@ -189,6 +191,18 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
         </ol>
       )}
       <p className="shrink-0 px-4 pb-3 pt-2 text-[10px] leading-4 text-ink3">Drag, use arrows, or Alt + ↑ ↓ to reorder</p>
+      {confirmingClear && (
+        <ConfirmDialog
+          title="Clear the queue?"
+          body={`This removes ${upNext.length} upcoming ${upNext.length === 1 ? 'song' : 'songs'}. The song that is playing keeps playing.`}
+          confirmLabel="Clear queue"
+          onCancel={() => setConfirmingClear(false)}
+          onConfirm={() => {
+            setConfirmingClear(false);
+            void clearQueue();
+          }}
+        />
+      )}
     </section>
   );
 };

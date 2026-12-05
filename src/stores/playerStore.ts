@@ -14,6 +14,16 @@ import type {
 export type View = 'library' | 'albums' | 'nowplaying' | 'settings' | 'playlist';
 
 const PAGE = 200;
+const TOAST_MS = 5000;
+
+export interface Toast {
+  id: number;
+  title: string;
+  detail?: string;
+}
+
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+let toastCounter = 0;
 
 interface PlayerStore extends PlayerState {
   /** Wall-clock time (ms) at which `position.position_ms` was true. Used to interpolate between backend updates. */
@@ -35,6 +45,7 @@ interface PlayerStore extends PlayerState {
   scanProgress: ScanProgress | null;
   lastScan: ScanSummary | null;
   errorMessage: string | null;
+  toast: Toast | null;
 
   init: () => Promise<() => void>;
   fetchTracks: () => Promise<void>;
@@ -55,6 +66,8 @@ interface PlayerStore extends PlayerState {
   rescanAll: () => Promise<void>;
   cancelScan: () => Promise<void>;
   dismissError: () => void;
+  showToast: (title: string, detail?: string) => void;
+  dismissToast: () => void;
   playTrack: (track: Track) => void;
   playTrackIds: (trackIds: number[], startTrackId: number | null) => void;
   togglePlay: () => void;
@@ -117,6 +130,19 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     scanProgress: null,
     lastScan: null,
     errorMessage: null,
+    toast: null,
+
+    showToast: (title, detail) => {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastCounter += 1;
+      set({ toast: { id: toastCounter, title, detail } });
+      toastTimer = setTimeout(() => set({ toast: null }), TOAST_MS);
+    },
+
+    dismissToast: () => {
+      if (toastTimer) clearTimeout(toastTimer);
+      set({ toast: null });
+    },
 
     init: async () => {
       if (!isTauri()) {
@@ -268,6 +294,8 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
         if (get().activeView === 'playlist' && get().selectedPlaylistId === playlistId) {
           await get().loadPlaylistTracks(playlistId);
         }
+        const playlistName = get().playlists.find((playlist) => playlist.id === playlistId)?.name;
+        get().showToast(playlistName ? `Added to ${playlistName}` : 'Added to playlist');
         return true;
       } catch (e) {
         report(e);
@@ -277,9 +305,12 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
 
     removeTrackFromPlaylist: async (playlistId, trackId) => {
       try {
+        const removedTitle = get().playlistTracks.find((track) => track.id === trackId)?.title;
         await api.removeTrackFromPlaylist(playlistId, trackId);
         await get().refreshPlaylists();
         if (get().selectedPlaylistId === playlistId) await get().loadPlaylistTracks(playlistId);
+        const playlistName = get().playlists.find((playlist) => playlist.id === playlistId)?.name;
+        get().showToast(playlistName ? `Removed from ${playlistName}` : 'Removed from playlist', removedTitle);
       } catch (e) {
         report(e);
       }
@@ -351,6 +382,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     addToQueue: async (track) => {
       try {
         await api.addToQueue(track.id);
+        get().showToast('Added to queue', track.title);
       } catch (e) {
         report(e);
       }
@@ -359,6 +391,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     playNext: async (track) => {
       try {
         await api.playNext(track.id);
+        get().showToast('Playing next', track.title);
       } catch (e) {
         report(e);
       }
@@ -392,7 +425,12 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       try {
         await api.reorderQueue(queueItemIds, expectedRevision);
       } catch (e) {
-        report(e);
+        // The backend rejects a reorder made from a stale queue snapshot; that is recoverable, not a fault.
+        if (String(e).includes('queue changed')) {
+          get().showToast('Queue changed', 'Your reorder was not applied because the queue was updated. Try again.');
+        } else {
+          report(e);
+        }
       }
     },
 

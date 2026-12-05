@@ -195,7 +195,8 @@
 
   .glass-sidebar,
   .player-dock,
-  .queue-popover {
+  .queue-popover,
+  .glass-raised {
     --glass-fill-alpha: 0.55;
     --glass-blur: 15px;
     --glass-edge-start: rgba(255, 255, 255, 0.34);
@@ -221,6 +222,19 @@
     --glass-blur: 16px;
   }
 
+  .glass-raised {
+    --glass-fill-alpha: 0.7;
+    --glass-blur: 40px;
+    background:
+      linear-gradient(rgb(var(--color-raised) / var(--glass-fill-alpha)), rgb(var(--color-raised) / var(--glass-fill-alpha))) padding-box,
+      linear-gradient(135deg, var(--glass-edge-start), var(--glass-edge-mid) 45%, var(--glass-edge-end)) border-box;
+    animation: feedback-enter var(--motion-control) var(--ease-standard) both;
+  }
+
+  .glass-toast {
+    --glass-blur: 36px;
+  }
+
   .queue-popover {
     --glass-fill-alpha: 0.68;
     --glass-blur: 40px;
@@ -244,7 +258,8 @@
 
   [data-theme="parchment"] .glass-sidebar,
   [data-theme="parchment"] .player-dock,
-  [data-theme="parchment"] .queue-popover {
+  [data-theme="parchment"] .queue-popover,
+  [data-theme="parchment"] .glass-raised {
     --glass-edge-start: rgba(255, 255, 255, 0.95);
     --glass-edge-mid: rgba(255, 255, 255, 0.5);
     --glass-edge-end: rgba(92, 54, 28, 0.1);

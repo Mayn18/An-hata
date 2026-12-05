@@ -3,6 +3,7 @@ import { Disc3, Headphones, Library, Music2, Pencil, Plus, Settings, AudioLines,
 import { usePlayerStore, type View } from '../stores/playerStore';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { PlaylistNameDialog } from './PlaylistNameDialog';
+import { ConfirmDialog } from './ConfirmDialog';
 import type { Playlist } from '../types';
 
 export const Sidebar: React.FC = () => {
@@ -18,6 +19,7 @@ export const Sidebar: React.FC = () => {
   const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPlaylist, setEditingPlaylist] = useState<Playlist | null>(null);
+  const [playlistToDelete, setPlaylistToDelete] = useState<Playlist | null>(null);
 
   const openCreateDialog = () => {
     setEditingPlaylist(null);
@@ -101,7 +103,7 @@ export const Sidebar: React.FC = () => {
                   <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
                     <Pencil className="h-3 w-3" />
                   </button>
-                  <button type="button" onClick={() => { if (window.confirm(`Delete “${playlist.name}”?`)) void deletePlaylist(playlist.id); }} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
+                  <button type="button" onClick={() => setPlaylistToDelete(playlist)} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
                     <Trash2 className="h-3 w-3" />
                   </button>
                 </div>
@@ -136,6 +138,19 @@ export const Sidebar: React.FC = () => {
           {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
         </p>
       </div>
+      {playlistToDelete && (
+        <ConfirmDialog
+          title="Delete this playlist?"
+          body={`“${playlistToDelete.name}” will be deleted. The songs stay in your library.`}
+          confirmLabel="Delete playlist"
+          onCancel={() => setPlaylistToDelete(null)}
+          onConfirm={() => {
+            const target = playlistToDelete;
+            setPlaylistToDelete(null);
+            void deletePlaylist(target.id);
+          }}
+        />
+      )}
       {dialogOpen && (
         <PlaylistNameDialog
           initialName={editingPlaylist?.name}

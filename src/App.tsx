@@ -8,6 +8,7 @@ import { AlbumGrid } from './components/AlbumGrid';
 import { PlaylistView } from './components/PlaylistView';
 import { NowPlayingView } from './components/NowPlayingView';
 import { QueueDrawer } from './components/QueueDrawer';
+import { ToastHost } from './components/ToastHost';
 import { useCompactLayout } from './lib/useCompactLayout';
 import { usePlayerStore } from './stores/playerStore';
 
@@ -47,7 +48,7 @@ export const App: React.FC = () => {
       if (event.key.toLowerCase() !== 'q' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       const target = event.target as HTMLElement | null;
       if (target && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))) return;
-      if (document.querySelector('[role="dialog"]') || !backendAvailable) return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]') || !backendAvailable) return;
       event.preventDefault();
       const open = usePlayerStore.getState().queueOpen;
       if (open) closeQueue();
@@ -111,6 +112,7 @@ export const App: React.FC = () => {
           <QueueDrawer id="queue-panel" variant="overlay" onClose={closeQueue} />
         </div>
       )}
+      <ToastHost />
       <div className="pointer-events-none absolute inset-4 z-10">
         <PlayerBar />
       </div>
