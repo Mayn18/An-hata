@@ -62,6 +62,7 @@ export interface BackendListeners {
   onState: (s: PlayerState) => void;
   onPosition: (p: PlaybackPosition) => void;
   onError: (message: string) => void;
+  onErrorCleared: () => void;
   onScanProgress: (p: ScanProgress) => void;
   onScanFinished: (s: ScanSummary) => void;
 }
@@ -72,6 +73,7 @@ export async function subscribe(l: BackendListeners): Promise<() => void> {
     listen<PlayerState>('player://state', (e) => l.onState(e.payload)),
     listen<PlaybackPosition>('player://position', (e) => l.onPosition(e.payload)),
     listen<string>('player://error', (e) => l.onError(e.payload)),
+    listen<null>('player://error-cleared', () => l.onErrorCleared()),
     listen<ScanProgress>('library://scan-progress', (e) => l.onScanProgress(e.payload)),
     listen<ScanSummary>('library://scan-finished', (e) => l.onScanFinished(e.payload)),
   ]);

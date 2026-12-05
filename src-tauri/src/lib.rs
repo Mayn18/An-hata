@@ -36,6 +36,7 @@ impl PlayerObserver for TauriObserver {
                 .emit("player://queue", serde_json::json!({ "revision": revision, "length": length })),
             PlayerEvent::PositionAnchor(pos) => self.app.emit("player://position", pos),
             PlayerEvent::Error(message) => self.app.emit("player://error", message),
+            PlayerEvent::ErrorCleared => self.app.emit("player://error-cleared", ()),
         };
         if let Err(e) = result {
             log::warn!("Failed to emit player event: {e}");

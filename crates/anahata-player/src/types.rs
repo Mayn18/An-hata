@@ -95,4 +95,6 @@ pub enum PlayerEvent {
     QueueChanged { revision: u64, length: usize },
     PositionAnchor(PlaybackPosition),
     Error(String),
+    /// The last reported error no longer applies (for example, output recovered).
+    ErrorCleared,
 }

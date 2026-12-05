@@ -132,6 +132,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
         onState: (s) => set({ ...s, positionAnchorAt: Date.now() }),
         onPosition: (position: PlaybackPosition) => set({ position, positionAnchorAt: Date.now() }),
         onError: (message) => set({ errorMessage: message }),
+        onErrorCleared: () => set({ errorMessage: null }),
         onScanProgress: (scanProgress) => set({ scanProgress }),
         onScanFinished: (lastScan) => set({ lastScan }),
       });
