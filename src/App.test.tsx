@@ -14,6 +14,7 @@ type ThemeValue = 'obsidian' | 'parchment' | 'midnight';
 type AppStoreState = {
   init: () => Promise<() => void>;
   activeView: 'settings';
+  playerExpanded: boolean;
   errorMessage: null;
   dismissError: () => void;
   selectedPlaylistId: null;
@@ -23,6 +24,7 @@ vi.mock('./stores/playerStore', () => ({
   usePlayerStore: (selector: (state: AppStoreState) => unknown) => selector({
     init: () => mockInit(),
     activeView: 'settings',
+    playerExpanded: false,
     errorMessage: null,
     dismissError: mockDismissError,
     selectedPlaylistId: null,

@@ -36,7 +36,7 @@ export const PlaylistNameDialog: React.FC<PlaylistNameDialogProps> = ({ initialN
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4"
       onMouseDown={(event) => { if (event.target === event.currentTarget && !saving) onClose(); }}
     >
-      <section role="dialog" aria-modal="true" aria-labelledby="playlist-dialog-title" className="queue-popover w-full max-w-sm rounded-panel p-5">
+      <section role="dialog" aria-modal="true" aria-labelledby="playlist-dialog-title" className="queue-popover w-full max-w-[420px] rounded-[32px] p-6">
         <div className="mb-4 flex items-center justify-between">
           <h2 id="playlist-dialog-title" className="text-[15px] font-medium text-ink">
             {initialName ? 'Rename playlist' : 'New playlist'}

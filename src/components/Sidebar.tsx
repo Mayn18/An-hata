@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Disc3, Headphones, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
+import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2, RefreshCw } from 'lucide-react';
 import { usePlayerStore, type View } from '../stores/playerStore';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { PlaylistNameDialog } from './PlaylistNameDialog';
@@ -9,13 +9,16 @@ import type { Playlist } from '../types';
 export const Sidebar: React.FC = () => {
   const activeView = usePlayerStore((s) => s.activeView);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
-  const totalTracks = usePlayerStore((s) => s.totalTracks);
   const playlists = usePlayerStore((s) => s.playlists);
   const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
   const openPlaylist = usePlayerStore((s) => s.openPlaylist);
   const createPlaylist = usePlayerStore((s) => s.createPlaylist);
   const renamePlaylist = usePlayerStore((s) => s.renamePlaylist);
   const deletePlaylist = usePlayerStore((s) => s.deletePlaylist);
+  const folders = usePlayerStore((s) => s.folders);
+  const rescanAll = usePlayerStore((s) => s.rescanAll);
+  const scanning = usePlayerStore((s) => s.scanning);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPlaylist, setEditingPlaylist] = useState<Playlist | null>(null);
@@ -39,13 +42,12 @@ export const Sidebar: React.FC = () => {
   const navItems = [
     { id: 'library', label: 'Songs', icon: Library },
     { id: 'albums', label: 'Albums', icon: Disc3 },
-    { id: 'nowplaying', label: 'Now Playing', icon: Headphones },
   ] as const;
 
   return (
     <aside className="sidebar-rail compact-sidebar glass-sidebar relative z-10 flex w-[13.5rem] shrink-0 flex-col justify-between rounded-[28px] px-3 pb-[108px] pt-4">
       <div>
-        <div className="mb-6 flex items-center gap-2.5 px-1.5">
+        <div className="mb-3 flex items-center gap-2.5 px-1.5">
           <div className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.12] text-primary">
             <AudioLines className="h-4 w-4" strokeWidth={1.8} />
           </div>
@@ -132,11 +134,17 @@ export const Sidebar: React.FC = () => {
       <div className="compact-sidebar-footer border-t border-border/40 px-2 pt-3">
         <div className="flex items-center gap-2 text-[11px] font-medium text-secondary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
-          Local library
+          Local library · {folders.length} {folders.length === 1 ? 'folder' : 'folders'}
         </div>
-        <p className="mt-2 text-[11px] tabular-nums text-ink3">
-          {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
-        </p>
+        <button
+          type="button"
+          onClick={() => void rescanAll()}
+          disabled={!backendAvailable || folders.length === 0 || scanning}
+          className="focus-ring motion-control mt-2 flex h-6 items-center gap-1.5 text-[13px] font-extrabold text-ink2 hover:text-accent disabled:opacity-40"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${scanning ? 'animate-spin' : ''}`} />
+          {scanning ? 'Scanning' : 'Rescan'}
+        </button>
       </div>
       {playlistToDelete && (
         <ConfirmDialog

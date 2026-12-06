@@ -11,7 +11,7 @@ import type {
   Track,
 } from '../types';
 
-export type View = 'library' | 'albums' | 'album' | 'nowplaying' | 'settings' | 'playlist';
+export type View = 'library' | 'albums' | 'album' | 'settings' | 'playlist';
 
 export interface AlbumRef {
   title: string;
@@ -45,6 +45,7 @@ interface PlayerStore extends PlayerState {
   searchQuery: string;
   isLoading: boolean;
   activeView: View;
+  playerExpanded: boolean;
   /** The view Escape returns to from the Album view or artist results. */
   backView: View;
   selectedAlbum: AlbumRef | null;
@@ -64,6 +65,7 @@ interface PlayerStore extends PlayerState {
   loadMoreTracks: () => Promise<void>;
   setSearchQuery: (query: string) => Promise<void>;
   setActiveView: (view: View) => void;
+  setPlayerExpanded: (expanded: boolean) => void;
   openAlbum: (album: AlbumRef) => void;
   openArtistResults: (artist: string) => Promise<void>;
   /** Leaves the Album view or artist results. Returns false when there is nothing to go back from. */
@@ -139,6 +141,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     searchQuery: '',
     isLoading: false,
     activeView: 'library',
+    playerExpanded: false,
     backView: 'library',
     selectedAlbum: null,
     resultsOrigin: null,
@@ -237,23 +240,30 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       await get().fetchTracks();
     },
 
-    setActiveView: (activeView) => set({ activeView }),
+    setActiveView: (activeView) => set({ activeView, playerExpanded: false }),
+
+    setPlayerExpanded: (playerExpanded) => set({ playerExpanded }),
 
     openAlbum: (album) => set((state) => ({
       selectedAlbum: album,
       backView: state.activeView === 'album' ? state.backView : state.activeView,
       activeView: 'album',
+      playerExpanded: false,
     })),
 
     openArtistResults: async (artist) => {
       const from = get().activeView;
-      set({ backView: from === 'album' ? get().backView : from, activeView: 'library' });
+      set({ backView: from === 'album' ? get().backView : from, activeView: 'library', playerExpanded: false });
       await get().setSearchQuery(artist);
       set({ resultsOrigin: 'artist' });
     },
 
     goBack: () => {
-      const { activeView, resultsOrigin, backView } = get();
+      const { activeView, resultsOrigin, backView, playerExpanded } = get();
+      if (playerExpanded) {
+        set({ playerExpanded: false });
+        return true;
+      }
       if (activeView === 'album') {
         set({ activeView: backView === 'album' ? 'albums' : backView });
         return true;
@@ -270,6 +280,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
 
     openPlaylist: (playlistId) => set({
       activeView: 'playlist',
+      playerExpanded: false,
       selectedPlaylistId: playlistId,
       playlistTracks: [],
       playlistTracksLoading: true,

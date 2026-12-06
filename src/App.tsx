@@ -29,6 +29,7 @@ function readTheme(): Theme {
 export const App: React.FC = () => {
   const init = usePlayerStore((s) => s.init);
   const activeView = usePlayerStore((s) => s.activeView);
+  const playerExpanded = usePlayerStore((s) => s.playerExpanded);
   const errorMessage = usePlayerStore((s) => s.errorMessage);
   const dismissError = usePlayerStore((s) => s.dismissError);
   const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
@@ -103,7 +104,7 @@ export const App: React.FC = () => {
         <span className="ambient-glow ambient-glow-three" />
       </div>
       <Sidebar />
-      <div className="main-panel relative z-[1] flex min-w-0 flex-1 flex-col overflow-hidden pb-[108px]">
+      <div data-player-expanded={playerExpanded || undefined} className="main-panel relative z-[1] flex min-w-0 flex-1 flex-col overflow-hidden pb-[108px]">
         <Header />
         {errorMessage && (
           <div role="alert" className="feedback-enter mx-6 mt-2 flex items-start justify-between gap-4 border-l-2 border-danger/45 bg-danger/[0.06] px-4 py-3 text-sm text-danger">
@@ -112,13 +113,16 @@ export const App: React.FC = () => {
           </div>
         )}
         <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div key={activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
-            {activeView === 'library' && <TrackList />}
-            {activeView === 'albums' && <AlbumGrid />}
-            {activeView === 'nowplaying' && <NowPlayingView />}
-            {activeView === 'album' && <AlbumDetailView />}
-            {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
-            {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
+          <div key={playerExpanded ? 'expanded-player' : activeView} className="view-content flex min-h-0 flex-1 flex-col overflow-hidden">
+            {playerExpanded ? <NowPlayingView /> : (
+              <>
+                {activeView === 'library' && <TrackList />}
+                {activeView === 'albums' && <AlbumGrid />}
+                {activeView === 'album' && <AlbumDetailView />}
+                {activeView === 'settings' && <SettingsView theme={theme} onThemeChange={setTheme} />}
+                {activeView === 'playlist' && selectedPlaylistId !== null && <PlaylistView playlistId={selectedPlaylistId} />}
+              </>
+            )}
           </div>
         </main>
       </div>

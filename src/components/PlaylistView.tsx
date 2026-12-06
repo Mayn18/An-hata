@@ -57,6 +57,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
                 <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center">#</th>
                 <th scope="col" className="border-b border-border/15 px-3 py-3">Title</th>
                 <th scope="col" className="w-[30%] border-b border-border/15 px-3 py-3">Artist</th>
+                <th scope="col" className="w-[30%] border-b border-border/15 px-3 py-3">Album</th>
                 <th scope="col" className="w-20 border-b border-border/15 px-4 py-3 text-right">Length</th>
                 <th scope="col" aria-label="Actions" className="w-16 border-b border-border/15" />
               </tr>
@@ -73,6 +74,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
                     </td>
                     <td className="max-w-0 truncate border-b border-border/10 px-3 py-2 text-[13px] font-medium text-ink">{track.title}</td>
                     <td className="max-w-0 truncate border-b border-border/10 px-3 py-2 text-secondary">{track.artist}</td>
+                    <td className="max-w-0 truncate border-b border-border/10 px-3 py-2 text-ink3">{track.album}</td>
                     <td className="border-b border-border/10 px-4 py-2 text-right font-mono text-[11px] tabular-nums text-secondary">{formatDuration(track.duration_ms)}</td>
                     <td className="border-b border-border/10 px-2 py-1 text-right">
                       <button type="button" onClick={() => void removeTrack(playlistId, track.id)} aria-label={`Remove ${track.title} from playlist`} title="Remove from playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary opacity-0 hover:bg-hover hover:text-danger group-hover:opacity-100 focus:opacity-100">

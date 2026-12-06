@@ -4,7 +4,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NowPlayingView } from './NowPlayingView';
-import { Sidebar } from './Sidebar';
+import { PlayerBar } from './PlayerBar';
 import { Header } from './Header';
 import { usePlayerStore } from '../stores/playerStore';
 import { api } from '../services/api';
@@ -30,7 +30,8 @@ describe('Now Playing view', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     usePlayerStore.setState({
-      activeView: 'nowplaying',
+      activeView: 'library',
+      playerExpanded: true,
       queueOpen: false,
       status: 'Paused',
       current_item: item(1, 'Copper Tide'),
@@ -46,6 +47,34 @@ describe('Now Playing view', () => {
     expect(container.textContent).toContain('Juno Abara');
     expect(container.textContent).toContain('Up next · 2');
     expect(container.querySelectorAll('svg[data-cover-seed]').length).toBe(3);
+    await unmount();
+  });
+
+  it('contains no playback controls and collapsing preserves the underlying view and playback state', async () => {
+    const { container, unmount } = await mount(React.createElement(NowPlayingView));
+    expect(container.querySelectorAll('input[type="range"]')).toHaveLength(0);
+    expect(container.querySelector('[aria-label="Pause playback"]')).toBeNull();
+    expect(container.querySelector('[aria-label="Volume"]')).toBeNull();
+
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-label="Collapse Now Playing"]')?.click());
+    expect(usePlayerStore.getState()).toMatchObject({
+      activeView: 'library',
+      playerExpanded: false,
+      status: 'Paused',
+      current_item: item(1, 'Copper Tide'),
+    });
+    await unmount();
+  });
+
+  it('keeps transport controls and sliders solely in the persistent player bar', async () => {
+    const { container, unmount } = await mount(
+      React.createElement(React.Fragment, null, React.createElement(PlayerBar), React.createElement(NowPlayingView)),
+    );
+    expect(container.querySelectorAll('input[type="range"]')).toHaveLength(2);
+    expect(container.querySelector('[aria-label="Playback position"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Volume"]')?.getAttribute('aria-valuetext')).toBe('80%');
+    expect(container.querySelectorAll('[aria-label="Previous track"]')).toHaveLength(1);
+    expect(container.querySelectorAll('[aria-label="Next track"]')).toHaveLength(1);
     await unmount();
   });
 
@@ -70,15 +99,16 @@ describe('Now Playing view', () => {
     await unmount();
   });
 
-  it('is reachable from the sidebar and hides the library header', async () => {
-    usePlayerStore.setState({ activeView: 'library' });
-    const sidebar = await mount(React.createElement(Sidebar));
-    const nav = sidebar.container.querySelector<HTMLButtonElement>('button[aria-label="Now Playing"]');
-    expect(nav).not.toBeNull();
-    await act(async () => nav?.click());
-    expect(usePlayerStore.getState().activeView).toBe('nowplaying');
-    await sidebar.unmount();
+  it('opens from the persistent player bar without changing playback', async () => {
+    usePlayerStore.setState({ playerExpanded: false });
+    const bar = await mount(React.createElement(PlayerBar));
+    await act(async () => bar.container.querySelector<HTMLButtonElement>('[aria-label="Open Now Playing"]')?.click());
+    expect(usePlayerStore.getState()).toMatchObject({ playerExpanded: true, activeView: 'library', status: 'Paused' });
+    await bar.unmount();
+  });
 
+  it('hides the library header while expanded', async () => {
+    usePlayerStore.setState({ playerExpanded: true });
     const header = await mount(React.createElement(Header));
     expect(header.container.querySelector('header')).toBeNull();
     await header.unmount();

@@ -28,7 +28,7 @@ export const AddTrackToPlaylistDialog: React.FC<AddTrackToPlaylistDialogProps> =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4" onMouseDown={(event) => { if (event.target === event.currentTarget && addingId === null) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="add-track-title" className="queue-popover w-full max-w-sm rounded-panel p-4">
+      <section role="dialog" aria-modal="true" aria-labelledby="add-track-title" className="queue-popover w-full max-w-[420px] rounded-[32px] p-6">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 id="add-track-title" className="text-[15px] font-medium text-ink">Add to playlist</h2>

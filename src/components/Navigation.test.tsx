@@ -48,7 +48,7 @@ beforeEach(() => {
   vi.mocked(api.listAlbums).mockResolvedValue([]);
   usePlayerStore.setState({
     activeView: 'albums', backView: 'library', selectedAlbum: null, resultsOrigin: null, searchQuery: '',
-    queueOpen: false, tracks: [], playlists: [], current_item: null, backendAvailable: true, errorMessage: null,
+    queueOpen: false, playerExpanded: false, tracks: [], playlists: [], current_item: null, backendAvailable: true, errorMessage: null,
   });
 });
 afterEach(() => { document.body.innerHTML = ''; });
@@ -67,13 +67,19 @@ describe('album and artist navigation', () => {
   });
 
   it('opens artist results and leaves them with goBack, clearing the search', async () => {
-    usePlayerStore.setState({ activeView: 'nowplaying' });
+    usePlayerStore.setState({ activeView: 'albums' });
     await act(async () => usePlayerStore.getState().openArtistResults('Juno Abara'));
-    expect(usePlayerStore.getState()).toMatchObject({ activeView: 'library', searchQuery: 'Juno Abara', resultsOrigin: 'artist', backView: 'nowplaying' });
+    expect(usePlayerStore.getState()).toMatchObject({ activeView: 'library', searchQuery: 'Juno Abara', resultsOrigin: 'artist', backView: 'albums' });
     expect(api.searchTracks).toHaveBeenCalledWith('Juno Abara', 200);
 
     await act(async () => { usePlayerStore.getState().goBack(); });
-    expect(usePlayerStore.getState()).toMatchObject({ activeView: 'nowplaying', searchQuery: '', resultsOrigin: null });
+    expect(usePlayerStore.getState()).toMatchObject({ activeView: 'albums', searchQuery: '', resultsOrigin: null });
+  });
+
+  it('collapses the expanded player before navigating back from the underlying view', () => {
+    usePlayerStore.setState({ activeView: 'albums', playerExpanded: true });
+    expect(usePlayerStore.getState().goBack()).toBe(true);
+    expect(usePlayerStore.getState()).toMatchObject({ activeView: 'albums', playerExpanded: false });
   });
 
   it('does not treat a typed search as artist results', async () => {

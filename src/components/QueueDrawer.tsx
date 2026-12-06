@@ -163,7 +163,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
                 event.preventDefault();
                 moveItem(item.id, event.key === 'ArrowUp' ? -1 : 1);
               }}
-              className={`focus-ring group flex min-h-[60px] min-w-0 items-center gap-1 border-b border-border/10 px-1 py-1.5 last:border-0 ${draggedId === item.id ? 'opacity-45' : ''}`}
+              className={`focus-ring group flex min-h-[48px] min-w-0 items-center gap-1 border-b border-border/10 px-1 py-1 last:border-0 ${draggedId === item.id ? 'opacity-45' : ''}`}
             >
               <span aria-hidden="true" className="flex h-control w-control shrink-0 cursor-grab items-center justify-center text-secondary/55 active:cursor-grabbing">
                 <GripVertical className="h-4 w-4" />

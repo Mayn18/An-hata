@@ -37,7 +37,8 @@ export const PlayerBar: React.FC = () => {
   const toggleRepeat = usePlayerStore((s) => s.toggleRepeat);
   const queueOpen = usePlayerStore((s) => s.queueOpen);
   const setQueueOpen = usePlayerStore((s) => s.setQueueOpen);
-  const setActiveView = usePlayerStore((s) => s.setActiveView);
+  const setPlayerExpanded = usePlayerStore((s) => s.setPlayerExpanded);
+  const playerExpanded = usePlayerStore((s) => s.playerExpanded);
 
   const isPlaying = status === 'Playing';
   const hasTrack = currentItem !== null;
@@ -77,8 +78,8 @@ export const PlayerBar: React.FC = () => {
 
   return (
     <footer className="player-dock compact-player pointer-events-auto absolute inset-x-0 bottom-0 z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
-      <button type="button" onClick={() => setActiveView('nowplaying')} aria-label="Open Now Playing" className="focus-ring motion-control flex min-w-0 items-center gap-3 rounded-nav text-left">
-        <div className={`now-playing-art player-cover h-14 w-14 shrink-0 overflow-hidden rounded-xl ${isPlaying ? 'is-playing' : ''}`}>
+      <button type="button" onClick={() => setPlayerExpanded(true)} aria-label="Open Now Playing" aria-expanded={playerExpanded} className="focus-ring motion-control flex min-w-0 items-center gap-3 rounded-nav text-left">
+        <div className={`now-playing-art player-cover h-16 w-16 shrink-0 overflow-hidden rounded-xl ${isPlaying ? 'is-playing' : ''}`}>
           <Cover seed={queueItemCoverSeed(currentItem, tracks)} />
         </div>
         <div className="min-w-0">
@@ -97,21 +98,21 @@ export const PlayerBar: React.FC = () => {
             <Shuffle className="h-4 w-4" strokeWidth={1.8} />
           </button>
           <button type="button" onClick={prevTrack} aria-label="Previous track" disabled={!canPlay} className={controlClass}>
-            <SkipBack className="h-[17px] w-[17px] fill-current" />
+            <SkipBack className="h-[18px] w-[18px] fill-current" />
           </button>
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
             disabled={!canPlay}
-            className={`focus-ring motion-control mx-1 flex h-11 w-11 items-center justify-center rounded-full bg-accent text-onAccent hover:scale-[1.04] active:scale-95 disabled:opacity-50 ${isPlaying ? 'scale-[1.02]' : ''}`}
+            className={`focus-ring motion-control mx-1 flex h-[52px] w-[52px] items-center justify-center rounded-full bg-accent text-onAccent hover:scale-[1.04] active:scale-95 disabled:opacity-50 ${isPlaying ? 'scale-[1.02]' : ''}`}
           >
             <span key={isPlaying ? 'pause' : 'play'} className="play-state-icon flex items-center justify-center">
-              {isPlaying ? <Pause className="h-[17px] w-[17px] fill-current" /> : <Play className="ml-0.5 h-[17px] w-[17px] fill-current" />}
+              {isPlaying ? <Pause className="h-5 w-5 fill-current" /> : <Play className="ml-0.5 h-5 w-5 fill-current" />}
             </span>
           </button>
           <button type="button" onClick={nextTrack} aria-label="Next track" disabled={!canPlay} className={controlClass}>
-            <SkipForward className="h-[17px] w-[17px] fill-current" />
+            <SkipForward className="h-[18px] w-[18px] fill-current" />
           </button>
           <button type="button" onClick={toggleRepeat} aria-label={`Repeat: ${repeat}`} aria-pressed={repeat !== 'Off'} className={`${controlClass} ${repeat !== 'Off' ? 'text-primary' : ''}`}>
             {repeat === 'One' ? <Repeat1 className="h-4 w-4" /> : <Repeat className="h-4 w-4" />}
@@ -177,7 +178,8 @@ export const PlayerBar: React.FC = () => {
           onChange={(e) => setVolume(parseFloat(e.target.value))}
           style={{ '--range-progress': `${volume * 100}%` } as React.CSSProperties}
           aria-label="Volume"
-          className="focus-ring player-range h-control w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
+          aria-valuetext={`${Math.round(volume * 100)}%`}
+          className="focus-ring player-range player-volume-range h-control w-[clamp(3.5rem,8vw,6rem)] cursor-pointer"
         />
       </div>
     </footer>
