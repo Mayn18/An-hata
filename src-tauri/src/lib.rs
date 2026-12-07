@@ -21,6 +21,8 @@ use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 use bridge::{clamp_limit, queue_from_rows};
 
+include!(concat!(env!("OUT_DIR"), "/app_command_handler.rs"));
+
 /// Forwards player events to the webview.
 struct TauriObserver {
     app: AppHandle,
@@ -431,42 +433,7 @@ pub fn run() {
             app.manage(AppState { player, db, active_scan: Mutex::new(None) });
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![
-            library_list_tracks,
-            library_count_tracks,
-            library_search_tracks,
-            library_list_albums,
-            library_get_artwork,
-            library_list_folders,
-            library_list_playlists,
-            library_list_playlist_tracks,
-            library_create_playlist,
-            library_rename_playlist,
-            library_delete_playlist,
-            library_add_track_to_playlist,
-            library_remove_track_from_playlist,
-            library_add_folder,
-            library_scan_folder,
-            library_cancel_scan,
-            player_play_tracks,
-            player_add_to_queue,
-            player_play_next,
-            player_reorder_queue,
-            player_play,
-            player_pause,
-            player_toggle,
-            player_stop,
-            player_next,
-            player_previous,
-            player_seek,
-            player_set_volume,
-            player_set_shuffle,
-            player_set_repeat,
-            player_play_item,
-            player_remove_queue_item,
-            player_clear_queue,
-            player_get_state,
-        ])
+        .invoke_handler(app_command_handler!())
         .run(tauri::generate_context!());
 
     if let Err(error) = result {

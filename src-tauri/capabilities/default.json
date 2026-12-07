@@ -11,6 +11,7 @@
     "allow-library-count-tracks",
     "allow-library-search-tracks",
     "allow-library-list-albums",
+    "allow-library-get-artwork",
     "allow-library-list-folders",
     "allow-library-list-playlists",
     "allow-library-list-playlist-tracks",

@@ -2,7 +2,8 @@
 
 Status: **Stage 3 draft** (2026-11-01). Owner approval pending.
 Scope: system architecture, component boundaries, communication contract, threading, state ownership, lifecycle, repository layout.
-Related: `AUDIO_ENGINE.md`, `DATABASE_DESIGN.md`, `TECHNICAL_DECISIONS.md`, `KNOWN_LIMITATIONS.md`.
+Related: `AUDIO_ENGINE.md`, `DATABASE_DESIGN.md`, `TECHNICAL_DECISIONS.md`, `KNOWN_LIMITATIONS.md`,
+`TAURI_COMMAND_PERMISSIONS.md`.
 
 Label legend used across all docs:
 **[Verified]** confirmed in official docs/source during research. **[Limitation]** known constraint. **[Assumption]** reasonable but unproven. **[Unverified]** compatibility not confirmed; needs a check before use. **[Recommendation]** architectural choice made by the architect.

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-library-get-artwork"
+description = "Enables the library_get_artwork command without any pre-configured scope."
+commands.allow = ["library_get_artwork"]
+
+[[permission]]
+identifier = "deny-library-get-artwork"
+description = "Denies the library_get_artwork command without any pre-configured scope."
+commands.deny = ["library_get_artwork"]

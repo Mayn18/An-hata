@@ -8,7 +8,9 @@
     "build": "tsc && vite build",
     "test": "vitest run",
     "preview": "vite preview",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "tauri:permissions": "node src-tauri/scripts/sync-command-capability.mjs",
+    "tauri:permissions:check": "node src-tauri/scripts/sync-command-capability.mjs --check"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.12.4",
