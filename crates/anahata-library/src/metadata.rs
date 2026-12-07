@@ -1,5 +1,6 @@
 use std::path::Path;
 use lofty::file::{AudioFile, TaggedFileExt};
+use lofty::picture::{MimeType, PictureType};
 use lofty::probe::Probe;
 use lofty::tag::Accessor;
 
@@ -23,6 +24,13 @@ pub struct TrackMetadata {
     pub channels: Option<u8>,
     pub format: String,
     pub codec: Option<String>,
+    pub artwork: Option<EmbeddedArtwork>,
+}
+
+#[derive(Debug, Clone)]
+pub struct EmbeddedArtwork {
+    pub mime_type: String,
+    pub data: Vec<u8>,
 }
 
 pub fn extract_metadata<P: AsRef<Path>>(path: P) -> LibraryResult<TrackMetadata> {
@@ -50,6 +58,7 @@ pub fn extract_metadata<P: AsRef<Path>>(path: P) -> LibraryResult<TrackMetadata>
         .to_lowercase();
 
     let tag = tagged_file.primary_tag().or_else(|| tagged_file.first_tag());
+    let artwork = tag.and_then(extract_embedded_artwork);
 
     let default_title = path_ref
         .file_stem()
@@ -92,6 +101,36 @@ pub fn extract_metadata<P: AsRef<Path>>(path: P) -> LibraryResult<TrackMetadata>
         channels,
         format,
         codec,
+        artwork,
+    })
+}
+
+pub const MAX_ARTWORK_BYTES: usize = 4 * 1024 * 1024;
+
+fn extract_embedded_artwork(tag: &lofty::tag::Tag) -> Option<EmbeddedArtwork> {
+    let pictures = tag.pictures();
+    let picture = pictures
+        .iter()
+        .find(|picture| picture.pic_type() == PictureType::CoverFront)
+        .or_else(|| pictures.first())?;
+    let data = picture.data();
+    if data.is_empty() || data.len() > MAX_ARTWORK_BYTES {
+        return None;
+    }
+
+    let mime_type = match picture.mime_type()? {
+        MimeType::Jpeg => "image/jpeg",
+        MimeType::Png => "image/png",
+        MimeType::Gif => "image/gif",
+        MimeType::Bmp => "image/bmp",
+        MimeType::Tiff => "image/tiff",
+        MimeType::Unknown(_) => return None,
+        _ => return None,
+    };
+
+    Some(EmbeddedArtwork {
+        mime_type: mime_type.to_string(),
+        data: data.to_vec(),
     })
 }
 

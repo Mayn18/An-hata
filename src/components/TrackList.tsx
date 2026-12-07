@@ -184,7 +184,7 @@ export const TrackList: React.FC = () => {
                       </td>
                       <td aria-hidden="true" className="border-b border-border/10 px-1 py-1">
                         <div className="now-playing-art h-11 w-11 overflow-hidden rounded-scale-m">
-                          <Cover seed={coverSeed(track.album, track.artist, track.title)} />
+                          <Cover seed={coverSeed(track.album, track.artist, track.title)} artworkId={track.artwork_id} />
                         </div>
                       </td>
                       <td className="max-w-0 border-b border-border/10 px-3 py-1">
@@ -289,7 +289,11 @@ export const TrackList: React.FC = () => {
             addToQueue: (track) => void addToQueue(track),
             addToPlaylist: setTrackForPlaylist,
             searchArtist: (track) => void openArtistResults(track.artist),
-            searchAlbum: (track) => openAlbum({ title: track.album, artist: track.artist }),
+            searchAlbum: (track) => openAlbum({
+              title: track.album,
+              artist: track.artist,
+              artwork_id: track.artwork_id,
+            }),
           }}
           onClose={(restoreFocus) => {
             if (restoreFocus) menu.returnTo?.focus();

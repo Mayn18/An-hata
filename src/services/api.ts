@@ -22,6 +22,7 @@ export const api = {
   countTracks: () => invoke<number>('library_count_tracks'),
   searchTracks: (query: string, limit = 200) => invoke<Track[]>('library_search_tracks', { query, limit }),
   listAlbums: (limit = 200, offset = 0) => invoke<Album[]>('library_list_albums', { limit, offset }),
+  getArtwork: (artworkId: number) => invoke<string | null>('library_get_artwork', { artworkId }),
   listFolders: () => invoke<Folder[]>('library_list_folders'),
   listPlaylists: () => invoke<Playlist[]>('library_list_playlists'),
   listPlaylistTracks: (playlistId: number) => invoke<Track[]>('library_list_playlist_tracks', { playlistId }),

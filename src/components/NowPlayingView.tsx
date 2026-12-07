@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronDown, Disc3, ListMusic } from 'lucide-react';
 import { Cover } from './Cover';
-import { coverFor, queueItemCoverSeed } from '../lib/cover';
+import { coverFor, queueItemArtworkId, queueItemCoverSeed } from '../lib/cover';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { usePlayerStore } from '../stores/playerStore';
 
@@ -44,7 +44,7 @@ export const NowPlayingView: React.FC = () => {
   const seed = queueItemCoverSeed(currentItem, tracks);
   const glow = coverFor(seed);
   const libraryTrack = tracks.find((track) => track.id === currentItem.track_id);
-  const album = libraryTrack?.album.trim();
+  const album = libraryTrack?.album.trim() || currentItem.album?.trim();
   const glowColours = [glow.circles[0].fill, glow.base, glow.circles[1].fill];
 
   return (
@@ -76,7 +76,7 @@ export const NowPlayingView: React.FC = () => {
         </button>
 
         <div className="now-playing-cover relative aspect-square w-[min(340px,48vh)] shrink-0 overflow-hidden rounded-[21.25%] shadow-[0_18px_48px_rgb(0_0_0/0.35)]">
-          <Cover seed={seed} />
+          <Cover seed={seed} artworkId={queueItemArtworkId(currentItem, tracks)} />
         </div>
 
         <div className="relative flex w-full max-w-[420px] flex-col items-center gap-1 text-center">
@@ -92,7 +92,11 @@ export const NowPlayingView: React.FC = () => {
           {album && (
             <button
               type="button"
-              onClick={() => updateWithViewTransition(() => openAlbum({ title: album, artist: currentItem.artist }))}
+              onClick={() => updateWithViewTransition(() => openAlbum({
+                title: album,
+                artist: currentItem.artist,
+                artwork_id: currentItem.artwork_id,
+              }))}
               aria-label={`Show album ${album}`}
               className="focus-ring motion-control mt-1 inline-flex max-w-full items-center gap-1.5 truncate text-[13px] text-secondary hover:text-accent"
             >
@@ -131,7 +135,7 @@ export const NowPlayingView: React.FC = () => {
                     className="focus-ring motion-control flex h-12 w-full items-center gap-3 rounded-scale-l px-2 text-left hover:bg-hover"
                   >
                     <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-scale-m">
-                      <Cover seed={queueItemCoverSeed(item, tracks)} />
+                      <Cover seed={queueItemCoverSeed(item, tracks)} artworkId={queueItemArtworkId(item, tracks)} />
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-bold text-ink">{item.title}</span>

@@ -88,7 +88,15 @@ impl PlayerObserver for Recorder {
 }
 
 fn item(id: u64, name: &str) -> QueueItem {
-    QueueItem { id, track_id: id as i64, path: PathBuf::from(format!("/m/{name}.flac")), title: name.into(), artist: "A".into() }
+    QueueItem {
+        id,
+        track_id: id as i64,
+        path: PathBuf::from(format!("/m/{name}.flac")),
+        title: name.into(),
+        artist: "A".into(),
+        album: "Album".into(),
+        artwork_id: None,
+    }
 }
 
 fn player(names: &[&str]) -> (Player<FakeBackend>, Arc<Recorder>) {

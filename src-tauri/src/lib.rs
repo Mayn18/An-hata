@@ -60,6 +60,7 @@ struct TrackView {
     artist: String,
     album: String,
     duration_ms: u64,
+    artwork_id: Option<i64>,
 }
 
 impl From<TrackRow> for TrackView {
@@ -70,6 +71,7 @@ impl From<TrackRow> for TrackView {
             artist: track.artist,
             album: track.album,
             duration_ms: track.duration_ms,
+            artwork_id: track.artwork_id,
         }
     }
 }
@@ -102,6 +104,50 @@ fn library_search_tracks(state: State<'_, AppState>, query: String, limit: usize
 #[tauri::command]
 fn library_list_albums(state: State<'_, AppState>, limit: usize, offset: usize) -> CmdResult<Vec<AlbumRow>> {
     Queries::list_albums(&state.db, clamp_limit(limit), offset).map_err(err)
+}
+
+#[tauri::command]
+fn library_get_artwork(state: State<'_, AppState>, artwork_id: i64) -> CmdResult<Option<String>> {
+    let Some(artwork) = Queries::artwork_by_id(&state.db, artwork_id).map_err(err)? else {
+        return Ok(None);
+    };
+    let relative_path = std::path::Path::new(&artwork.file_name);
+    if relative_path.as_os_str().is_empty()
+        || !relative_path.components().all(|part| matches!(part, std::path::Component::Normal(_)))
+    {
+        log::warn!("Ignoring unsafe artwork cache file name");
+        return Ok(None);
+    }
+    let artwork_path = state
+        .db
+        .path()
+        .parent()
+        .unwrap_or_else(|| std::path::Path::new("."))
+        .join("artwork")
+        .join(relative_path);
+    let data = match std::fs::read(&artwork_path) {
+        Ok(data) if !data.is_empty() && data.len() <= anahata_library::MAX_ARTWORK_BYTES => data,
+        Ok(data) => {
+            log::warn!("Ignoring artwork cache file with invalid size: {} bytes", data.len());
+            return Ok(None);
+        }
+        Err(error) => {
+            log::warn!("Could not read artwork cache file {}: {error}", artwork_path.display());
+            return Ok(None);
+        }
+    };
+    let mime_type = match artwork.mime_type.as_str() {
+        "image/jpeg" | "image/png" | "image/gif" | "image/bmp" | "image/tiff" => artwork.mime_type,
+        _ => {
+            log::warn!("Ignoring artwork with unsupported MIME type {}", artwork.mime_type);
+            return Ok(None);
+        }
+    };
+    use base64::Engine;
+    Ok(Some(format!(
+        "data:{mime_type};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(data)
+    )))
 }
 
 #[tauri::command]
@@ -390,6 +436,7 @@ pub fn run() {
             library_count_tracks,
             library_search_tracks,
             library_list_albums,
+            library_get_artwork,
             library_list_folders,
             library_list_playlists,
             library_list_playlist_tracks,
@@ -452,6 +499,7 @@ mod tests {
             artist: "Artist".to_string(),
             album: "Album".to_string(),
             duration_ms: 1000,
+            artwork_id: None,
             rel_path: "private/song.flac".to_string(),
             folder_location: "/home/user/Music".to_string(),
         };
@@ -469,6 +517,8 @@ mod tests {
             path: "/home/user/Music/private/song.flac".into(),
             title: "Song".to_string(),
             artist: "Artist".to_string(),
+            album: "Album".to_string(),
+            artwork_id: None,
         };
         let queue_json = serde_json::to_value(queue_item).unwrap();
         assert!(queue_json.get("path").is_none());

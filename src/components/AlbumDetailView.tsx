@@ -24,6 +24,7 @@ export const AlbumDetailView: React.FC = () => {
   const addToQueue = usePlayerStore((s) => s.addToQueue);
   const playlists = usePlayerStore((s) => s.playlists);
   const addTrackToPlaylist = usePlayerStore((s) => s.addTrackToPlaylist);
+  const lastScan = usePlayerStore((s) => s.lastScan);
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const [tracks, setTracks] = useState<Track[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -51,7 +52,7 @@ export const AlbumDetailView: React.FC = () => {
     return () => {
       alive = false;
     };
-  }, [title, album?.artist, attempt]);
+  }, [title, album?.artist, attempt, lastScan]);
 
   if (!album) return null;
 
@@ -72,7 +73,10 @@ export const AlbumDetailView: React.FC = () => {
           <ChevronLeft className="h-5 w-5" />
         </button>
         <span aria-hidden="true" className="now-playing-art block h-28 w-28 shrink-0 overflow-hidden rounded-scale-l">
-          <Cover seed={coverSeed(album.title, album.artist)} />
+          <Cover
+            seed={coverSeed(album.title, album.artist)}
+            artworkId={album.artwork_id ?? tracks?.find((track) => track.artwork_id != null)?.artwork_id}
+          />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="view-title truncate text-[32px] leading-[38px] text-ink">{album.title}</h2>

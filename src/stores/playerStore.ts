@@ -18,6 +18,7 @@ export interface AlbumRef {
   artist: string;
   year?: number | null;
   track_count?: number;
+  artwork_id?: number | null;
 }
 
 const PAGE = 200;

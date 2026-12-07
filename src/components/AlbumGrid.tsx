@@ -15,6 +15,7 @@ export const AlbumGrid: React.FC = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const openAlbum = usePlayerStore((s) => s.openAlbum);
+  const lastScan = usePlayerStore((s) => s.lastScan);
   const addFolder = usePlayerStore((s) => s.addFolder);
   const folders = usePlayerStore((s) => s.folders);
   const backendAvailable = usePlayerStore((s) => s.backendAvailable);
@@ -36,10 +37,16 @@ export const AlbumGrid: React.FC = () => {
     return () => {
       alive = false;
     };
-  }, [requestId]);
+  }, [requestId, lastScan]);
 
   const browseAlbum = (album: Album) => {
-    updateWithViewTransition(() => openAlbum({ title: album.title, artist: album.artist, year: album.year, track_count: album.track_count }));
+    updateWithViewTransition(() => openAlbum({
+      title: album.title,
+      artist: album.artist,
+      year: album.year,
+      track_count: album.track_count,
+      artwork_id: album.artwork_id,
+    }));
   };
 
   const loadMore = async () => {
@@ -128,7 +135,7 @@ export const AlbumGrid: React.FC = () => {
                   className="focus-ring motion-control group flex h-[258px] w-[194px] flex-col overflow-hidden rounded-scale-l text-left active:scale-[0.99]"
                 >
                   <span aria-hidden="true" className="now-playing-art block h-[194px] w-[194px] shrink-0 overflow-hidden rounded-scale-l transition-transform group-hover:scale-[1.015]">
-                    <Cover seed={coverSeed(album.title, album.artist)} />
+                    <Cover seed={coverSeed(album.title, album.artist)} artworkId={album.artwork_id} />
                   </span>
                   <span className="mt-2 block w-full truncate text-[14px] font-bold leading-5 text-ink">{album.title}</span>
                   <span className="mt-0.5 block w-full truncate text-[12px] leading-[18px] text-secondary">

@@ -2,7 +2,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Cover } from '../components/Cover';
-import { COVER_PALETTES, coverFor, coverSeed, hashString, queueItemCoverSeed } from './cover';
+import { COVER_PALETTES, coverFor, coverSeed, hashString, queueItemArtworkId, queueItemCoverSeed } from './cover';
 
 describe('cover generation', () => {
   it('hashes strings to stable values', () => {
@@ -64,5 +64,14 @@ describe('cover generation', () => {
     expect(queueItemCoverSeed(item, tracks)).toBe(coverSeed('copper tide'));
     expect(queueItemCoverSeed({ ...item, track_id: 8 }, tracks)).toBe('artist:juno');
     expect(queueItemCoverSeed(null, tracks)).toBe('title:');
+  });
+
+  it('uses refreshed library artwork when a queued item has no artwork snapshot', () => {
+    const item = { track_id: 7, artwork_id: null };
+    const tracks = [{ id: 7, artwork_id: 42 }];
+
+    expect(queueItemArtworkId(item, tracks)).toBe(42);
+    expect(queueItemArtworkId({ ...item, artwork_id: 43 }, tracks)).toBe(43);
+    expect(queueItemArtworkId(null, tracks)).toBeNull();
   });
 });

@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronUp, Disc3, GripVertical, Play, Trash2, X } from 'lucide-react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { Cover } from './Cover';
-import { queueItemCoverSeed } from '../lib/cover';
+import { queueItemArtworkId, queueItemCoverSeed } from '../lib/cover';
 import { usePlayerStore } from '../stores/playerStore';
 
 interface QueueDrawerProps {
@@ -98,7 +98,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
           <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-primary">Now playing</p>
           <div className="mt-2 flex items-center gap-3">
             <span aria-hidden="true" className="h-11 w-11 shrink-0 overflow-hidden rounded-scale-m">
-              <Cover seed={queueItemCoverSeed(currentItem, tracks)} />
+              <Cover seed={queueItemCoverSeed(currentItem, tracks)} artworkId={queueItemArtworkId(currentItem, tracks)} />
             </span>
             <div className="min-w-0">
               <p aria-live="polite" className="truncate text-[14px] font-bold text-ink">{currentItem.title}</p>
@@ -169,7 +169,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
                 <GripVertical className="h-4 w-4" />
               </span>
               <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-scale-m">
-                <Cover seed={queueItemCoverSeed(item, tracks)} />
+                <Cover seed={queueItemCoverSeed(item, tracks)} artworkId={queueItemArtworkId(item, tracks)} />
               </span>
               <div className="min-w-0 flex-1 py-1 pl-1">
                 <p className="truncate text-[13px] font-bold text-ink">{item.title}</p>

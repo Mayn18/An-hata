@@ -25,6 +25,8 @@ pub struct QueueItem {
     pub path: PathBuf,
     pub title: String,
     pub artist: String,
+    pub album: String,
+    pub artwork_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

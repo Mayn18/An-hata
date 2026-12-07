@@ -4,8 +4,8 @@
  * The Figma archive does not contain album artwork or a generation algorithm: its 27 cover SVGs are
  * 6 sample compositions (a rounded square with four circles) repeated across three frames. This module
  * reproduces that composition and uses the six archived palettes, choosing between them and a few
- * layout variants from a stable hash of the album name. Real embedded artwork would need a backend
- * pipeline, which the archive does not specify, so this is intentionally UI-only.
+ * layout variants from a stable hash of the album name. It remains the deterministic fallback when
+ * local embedded or cached artwork is absent or cannot be decoded.
  */
 
 export interface CoverPalette {
@@ -107,10 +107,20 @@ export function coverFor(seed: string): CoverSpec {
  * to keep its cover identical to its row; unmatched items fall back to artist, then title.
  */
 export function queueItemCoverSeed(
-  item: { track_id: number; title: string; artist: string } | null | undefined,
+  item: { track_id: number; title: string; artist: string; album?: string } | null | undefined,
   tracks: ReadonlyArray<{ id: number; album: string }>,
 ): string {
   if (!item) return coverSeed('', '', '');
+  if (item.album) return coverSeed(item.album, item.artist, item.title);
   const track = tracks.find((candidate) => candidate.id === item.track_id);
   return coverSeed(track?.album, item.artist, item.title);
+}
+
+/** Resolves queue artwork from the refreshed library track if its queue snapshot is stale. */
+export function queueItemArtworkId(
+  item: { track_id: number; artwork_id?: number | null } | null | undefined,
+  tracks: ReadonlyArray<{ id: number; artwork_id?: number | null }>,
+): number | null {
+  if (!item) return null;
+  return item.artwork_id ?? tracks.find((track) => track.id === item.track_id)?.artwork_id ?? null;
 }

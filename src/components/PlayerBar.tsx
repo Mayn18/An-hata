@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { interpolatedPositionMs, usePlayerStore } from '../stores/playerStore';
 import { Cover } from './Cover';
-import { queueItemCoverSeed } from '../lib/cover';
+import { queueItemArtworkId, queueItemCoverSeed } from '../lib/cover';
 
 export const PlayerBar: React.FC = () => {
   const currentItem = usePlayerStore((s) => s.current_item);
@@ -80,7 +80,7 @@ export const PlayerBar: React.FC = () => {
     <footer className="player-dock compact-player pointer-events-auto absolute inset-x-0 bottom-0 z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
       <button type="button" onClick={() => setPlayerExpanded(true)} aria-label="Open Now Playing" aria-expanded={playerExpanded} className="focus-ring motion-control flex min-w-0 items-center gap-3 rounded-nav text-left">
         <div className={`now-playing-art player-cover h-16 w-16 shrink-0 overflow-hidden rounded-scale-l ${isPlaying ? 'is-playing' : ''}`}>
-          <Cover seed={queueItemCoverSeed(currentItem, tracks)} />
+          <Cover seed={queueItemCoverSeed(currentItem, tracks)} artworkId={queueItemArtworkId(currentItem, tracks)} />
         </div>
         <div className="min-w-0">
           <p key={currentItem?.track_id ?? 'idle'} aria-live="polite" className="track-info-enter truncate text-[14px] font-medium text-ink">

@@ -137,6 +137,27 @@ describe('player store regressions', () => {
     expect(usePlayerStore.getState().tracks).toEqual([matchingTrack]);
   });
 
+  it('reloads album artwork after a library scan completes', async () => {
+    const beforeScan = {
+      id: 3, title: 'Test Album', artist: 'Test Artist', track_count: 1, year: null, artwork_id: null,
+    };
+    const afterScan = { ...beforeScan, artwork_id: 42 };
+    vi.mocked(api.listAlbums).mockResolvedValueOnce([beforeScan]).mockResolvedValueOnce([afterScan]);
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(AlbumGrid)));
+    expect(api.listAlbums).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      usePlayerStore.setState({ lastScan: summary(false) });
+      await Promise.resolve();
+    });
+
+    expect(api.listAlbums).toHaveBeenCalledTimes(2);
+    await act(async () => root.unmount());
+  });
+
   it('does not allow a stale search response to replace newer results', async () => {
     const oldTrack = track(1, 'Old result');
     const newTrack = track(2, 'New result');

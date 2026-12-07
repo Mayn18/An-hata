@@ -13,6 +13,7 @@ pub struct TrackRow {
     pub artist: String,
     pub album: String,
     pub duration_ms: u64,
+    pub artwork_id: Option<i64>,
     #[serde(skip)]
     pub rel_path: String,
     #[serde(skip)]
@@ -26,6 +27,13 @@ pub struct AlbumRow {
     pub artist: String,
     pub track_count: u32,
     pub year: Option<u32>,
+    pub artwork_id: Option<i64>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ArtworkRow {
+    pub file_name: String,
+    pub mime_type: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -56,6 +64,7 @@ fn map_track_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrackRow> {
         duration_ms: row.get::<_, Option<i64>>(4)?.unwrap_or(0).max(0) as u64,
         rel_path: row.get(5)?,
         folder_location: row.get(6)?,
+        artwork_id: row.get(7)?,
     })
 }
 
@@ -85,7 +94,8 @@ impl Queries {
         db.readers.with_connection(|conn| {
             let mut statement = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
-                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location
+                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
+                        COALESCE(al.artwork_id, t.artwork_id)
                  FROM playlist_tracks pt
                  JOIN tracks t ON t.id = pt.track_id AND t.is_visible = 1
                  JOIN library_folders f ON t.folder_id = f.id
@@ -200,7 +210,8 @@ impl Queries {
         db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
-                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location
+                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
+                        COALESCE(al.artwork_id, t.artwork_id)
                  FROM tracks t
                  JOIN library_folders f ON t.folder_id = f.id
                  LEFT JOIN albums al ON t.album_id = al.id
@@ -218,6 +229,7 @@ impl Queries {
                     duration_ms: row.get::<_, i64>(4).unwrap_or(0).max(0) as u64,
                     rel_path: row.get(5)?,
                     folder_location: row.get(6)?,
+                    artwork_id: row.get(7)?,
                 })
             })?;
 
@@ -233,7 +245,9 @@ impl Queries {
         db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare_cached(
                 "SELECT al.id, al.title, COALESCE(ar.name, 'Unknown Artist'),
-                        al.track_count, al.year
+                        al.track_count, al.year,
+                        COALESCE(al.artwork_id, (SELECT t.artwork_id FROM tracks t
+                          WHERE t.album_id = al.id AND t.artwork_id IS NOT NULL LIMIT 1))
                  FROM albums al
                  LEFT JOIN artists ar ON al.album_artist_id = ar.id
                  WHERE al.track_count > 0
@@ -248,6 +262,7 @@ impl Queries {
                     artist: row.get(2)?,
                     track_count: row.get(3)?,
                     year: row.get(4)?,
+                    artwork_id: row.get(5)?,
                 })
             })?;
 
@@ -274,7 +289,8 @@ impl Queries {
         db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
-                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location
+                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
+                        COALESCE(al.artwork_id, t.artwork_id)
                  FROM fts_tracks fts
                  JOIN tracks t ON fts.rowid = t.id
                  JOIN library_folders f ON t.folder_id = f.id
@@ -293,6 +309,7 @@ impl Queries {
                     duration_ms: row.get::<_, i64>(4).unwrap_or(0).max(0) as u64,
                     rel_path: row.get(5)?,
                     folder_location: row.get(6)?,
+                    artwork_id: row.get(7)?,
                 })
             })?;
 
@@ -308,6 +325,23 @@ impl Queries {
         db.readers.with_connection(|conn| {
             Ok(conn.query_row("SELECT COUNT(*) FROM tracks WHERE is_visible = 1;", [], |r| r.get::<_, i64>(0))?
                 .max(0) as u64)
+        })
+    }
+
+    pub fn artwork_by_id(db: &Database, artwork_id: i64) -> LibraryResult<Option<ArtworkRow>> {
+        db.readers.with_connection(|conn| {
+            Ok(conn
+                .query_row(
+                    "SELECT file_name, mime_type FROM artwork WHERE id = ?1;",
+                    [artwork_id],
+                    |row| {
+                        Ok(ArtworkRow {
+                            file_name: row.get(0)?,
+                            mime_type: row.get(1)?,
+                        })
+                    },
+                )
+                .optional()?)
         })
     }
 
@@ -338,7 +372,8 @@ impl Queries {
         db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
-                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location
+                        COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
+                        COALESCE(al.artwork_id, t.artwork_id)
                  FROM tracks t
                  JOIN library_folders f ON t.folder_id = f.id
                  LEFT JOIN albums al ON t.album_id = al.id
