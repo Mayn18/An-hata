@@ -69,7 +69,7 @@ export const NowPlayingView: React.FC = () => {
           type="button"
           onClick={() => setPlayerExpanded(false)}
           aria-label="Collapse Now Playing"
-          className="focus-ring motion-control absolute left-0 top-0 z-10 flex h-10 items-center gap-2 rounded-full px-3 text-[12px] font-semibold text-secondary hover:bg-hover hover:text-ink"
+          className="focus-ring motion-control absolute left-0 top-0 z-10 flex h-10 items-center gap-2 rounded-button px-3 text-[12px] font-semibold text-secondary hover:bg-hover hover:text-ink"
         >
           <ChevronDown className="h-4 w-4" />
           Back
@@ -128,9 +128,9 @@ export const NowPlayingView: React.FC = () => {
                     type="button"
                     onClick={() => void playQueueItem(item.id)}
                     aria-label={`Play ${item.title} by ${item.artist}`}
-                    className="focus-ring motion-control flex h-12 w-full items-center gap-3 rounded-nav px-2 text-left hover:bg-hover"
+                    className="focus-ring motion-control flex h-12 w-full items-center gap-3 rounded-scale-l px-2 text-left hover:bg-hover"
                   >
-                    <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-lg">
+                    <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-scale-m">
                       <Cover seed={queueItemCoverSeed(item, tracks)} />
                     </span>
                     <span className="min-w-0 flex-1">

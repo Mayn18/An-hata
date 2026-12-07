@@ -101,7 +101,7 @@ export const TrackContextMenu: React.FC<TrackContextMenuProps> = ({ track, x, y,
       aria-label={`Actions for ${track.title}`}
       onKeyDown={onKeyDown}
       style={{ left: position.left, top: position.top, width: MENU_WIDTH }}
-      className="glass-raised fixed z-50 flex flex-col gap-0.5 rounded-[22px] p-2"
+      className="glass-raised fixed z-50 flex flex-col gap-0.5 rounded-menu p-2"
     >
       {entries.map((entry, index) =>
         entry === 'divider' ? (
@@ -116,7 +116,7 @@ export const TrackContextMenu: React.FC<TrackContextMenuProps> = ({ track, x, y,
               onClose(false);
               entry.run();
             }}
-            className="focus-ring motion-control flex h-[38px] w-full items-center gap-2.5 rounded-xl px-2.5 text-left text-[14px] font-medium text-ink hover:bg-hover focus:bg-hover disabled:opacity-40"
+            className="focus-ring motion-control flex h-[38px] w-full items-center gap-2.5 rounded-scale-l px-2.5 text-left text-[14px] font-medium text-ink hover:bg-hover focus:bg-hover disabled:opacity-40"
           >
             {entry.icon}
             <span className="min-w-0 flex-1 truncate">{entry.label}</span>

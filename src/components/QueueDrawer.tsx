@@ -73,7 +73,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
       role="region"
       aria-labelledby="queue-heading"
       className={docked
-        ? 'queue-docked relative z-[1] flex w-[320px] shrink-0 flex-col overflow-hidden rounded-[28px] pb-[108px]'
+        ? 'queue-docked relative z-[1] flex w-[320px] shrink-0 flex-col overflow-hidden rounded-panel pb-[108px]'
         : 'queue-popover flex max-h-[410px] w-[320px] flex-col overflow-hidden rounded-panel'}
     >
       <header className="flex shrink-0 items-center gap-2 px-4 pb-2 pt-4">
@@ -94,10 +94,10 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
       </header>
 
       {currentItem && (
-        <div className="mx-3 mb-2 shrink-0 rounded-[20px] border border-line bg-raised/60 p-3">
+        <div className="mx-3 mb-2 shrink-0 rounded-scale-l border border-line bg-raised/60 p-3">
           <p className="text-[10px] font-extrabold uppercase tracking-[0.1em] text-primary">Now playing</p>
           <div className="mt-2 flex items-center gap-3">
-            <span aria-hidden="true" className="h-11 w-11 shrink-0 overflow-hidden rounded-[9px]">
+            <span aria-hidden="true" className="h-11 w-11 shrink-0 overflow-hidden rounded-scale-m">
               <Cover seed={queueItemCoverSeed(currentItem, tracks)} />
             </span>
             <div className="min-w-0">
@@ -116,7 +116,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
           disabled={upNext.length === 0}
           aria-label="Clear upcoming tracks"
           title="Clear upcoming"
-          className="focus-ring motion-control flex h-8 items-center rounded-full px-3 text-[11px] font-bold text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
+          className="focus-ring motion-control flex h-8 items-center rounded-scale-l px-3 text-[11px] font-bold text-secondary hover:bg-hover hover:text-ink disabled:opacity-40"
         >
           Clear
         </button>
@@ -168,7 +168,7 @@ export const QueueDrawer: React.FC<QueueDrawerProps> = ({ id, onClose, variant =
               <span aria-hidden="true" className="flex h-control w-control shrink-0 cursor-grab items-center justify-center text-secondary/55 active:cursor-grabbing">
                 <GripVertical className="h-4 w-4" />
               </span>
-              <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-lg">
+              <span aria-hidden="true" className="h-9 w-9 shrink-0 overflow-hidden rounded-scale-m">
                 <Cover seed={queueItemCoverSeed(item, tracks)} />
               </span>
               <div className="min-w-0 flex-1 py-1 pl-1">

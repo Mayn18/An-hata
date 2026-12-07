@@ -39,7 +39,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
         </button>
       </div>
 
-      <div className="mx-8 mb-3 min-h-0 flex-1 overflow-auto border-t border-border/15">
+      <div className="mx-8 mb-3 min-h-0 flex-1 overflow-auto">
         {loading ? (
           <div role="status" aria-label="Loading playlist" className="space-y-1 pt-3">
             {Array.from({ length: 5 }, (_, index) => <div key={index} className="skeleton-block h-9 rounded-sm opacity-60" />)}
@@ -51,8 +51,8 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
             <p className="mt-2 text-xs text-secondary">Add songs from the Songs view.</p>
           </div>
         ) : (
-          <table className="w-full min-w-[560px] border-separate border-spacing-0 text-left text-[13px]">
-            <thead className="sticky top-0 z-[1] bg-background/95 text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
+          <table className="track-table w-full min-w-[560px] border-separate border-spacing-0 text-left text-[13px]">
+            <thead className="sticky top-0 z-[1] text-[10px] font-semibold uppercase tracking-[0.12em] text-ink3">
               <tr>
                 <th scope="col" className="w-14 border-b border-border/15 px-4 py-3 text-center">#</th>
                 <th scope="col" className="border-b border-border/15 px-3 py-3">Title</th>
@@ -66,7 +66,7 @@ export const PlaylistView: React.FC<PlaylistViewProps> = ({ playlistId }) => {
               {tracks.map((track, index) => {
                 const isCurrent = currentItem?.track_id === track.id;
                 return (
-                  <tr key={track.id} className={`motion-row group h-row ${isCurrent ? 'bg-selected' : 'hover:bg-hover'}`}>
+                  <tr key={track.id} className={`motion-row group h-row ${isCurrent ? 'track-row-selected bg-selected' : 'hover:bg-hover'}`}>
                     <td className="border-b border-border/10 px-3 py-1 text-center">
                       <button type="button" onClick={() => playTrackIds(tracks.map((item) => item.id), track.id)} aria-label={`Play ${track.title}`} className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-accent">
                         <Play className="h-3.5 w-3.5 fill-current" />

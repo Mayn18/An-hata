@@ -41,7 +41,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({ title, body, confi
   // Portalled to <body>: ancestors with backdrop-filter (sidebar, queue) would otherwise trap `fixed` positioning.
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 px-4" onMouseDown={(event) => { if (event.target === event.currentTarget) onCancel(); }}>
-      <section role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body" className="glass-raised w-full max-w-[420px] rounded-[32px] p-6">
+      <section role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body" className="glass-raised w-full max-w-[420px] rounded-panel p-6">
         <h2 id="confirm-title" className="font-display text-[19px] font-medium leading-6 text-ink">{title}</h2>
         <p id="confirm-body" className="mt-2 text-[13px] leading-5 text-secondary">{body}</p>
         <div className="mt-5 flex justify-end gap-2">

@@ -45,10 +45,10 @@ export const Sidebar: React.FC = () => {
   ] as const;
 
   return (
-    <aside className="sidebar-rail compact-sidebar glass-sidebar relative z-10 flex w-[13.5rem] shrink-0 flex-col justify-between rounded-[28px] px-3 pb-[108px] pt-4">
+    <aside className="sidebar-rail compact-sidebar glass-sidebar relative z-10 flex w-[13.5rem] shrink-0 flex-col justify-between rounded-panel px-3 pb-[108px] pt-4">
       <div>
         <div className="mb-3 flex items-center gap-2.5 px-1.5">
-          <div className="flex h-[26px] w-[26px] items-center justify-center rounded-lg border border-primary/25 bg-primary/[0.12] text-primary">
+          <div className="flex h-[26px] w-[26px] items-center justify-center rounded-scale-m border border-primary/25 bg-primary/[0.12] text-primary">
             <AudioLines className="h-4 w-4" strokeWidth={1.8} />
           </div>
           <h1 className="compact-sidebar-label font-display text-[19px] font-medium leading-[26px] text-ink">Anāhata</h1>

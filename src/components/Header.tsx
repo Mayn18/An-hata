@@ -36,7 +36,7 @@ export const Header: React.FC = () => {
               placeholder="Search titles, artists, albums"
               className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink3"
             />
-            <kbd className="hidden rounded-md border border-line px-1.5 py-0.5 text-[9px] text-ink3 xl:inline">
+            <kbd className="hidden rounded-scale-s border border-line px-1.5 py-0.5 text-[9px] text-ink3 xl:inline">
               {navigator.userAgent.includes('Mac') ? '⌘ K' : 'Ctrl K'}
             </kbd>
           </label>

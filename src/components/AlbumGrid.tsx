@@ -97,7 +97,7 @@ export const AlbumGrid: React.FC = () => {
           <div role="status" aria-label="Loading albums" className="grid grid-cols-[repeat(auto-fill,194px)] gap-x-5 gap-y-[18px] pt-3">
             {Array.from({ length: 6 }, (_, index) => (
               <div key={index} className="flex h-[258px] w-[194px] flex-col">
-                <span className="skeleton-block h-[194px] w-[194px] rounded-[20px]" />
+                <span className="skeleton-block h-[194px] w-[194px] rounded-scale-l" />
                 <span className="skeleton-block mt-3 h-3 w-3/4 rounded-sm" />
                 <span className="skeleton-block mt-2 h-3 w-full rounded-sm" />
               </div>
@@ -111,7 +111,7 @@ export const AlbumGrid: React.FC = () => {
               Add a music folder and your albums will appear here.
             </p>
             {folders.length === 0 && (
-              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring motion-control mt-5 rounded-lg bg-accent px-4 py-2.5 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
+              <button type="button" onClick={() => void addFolder()} disabled={!backendAvailable} className="focus-ring motion-control mt-5 rounded-button bg-accent px-4 py-2.5 text-xs font-semibold text-onAccent hover:brightness-105 active:scale-[0.98] disabled:opacity-40">
                 Add music folder
               </button>
             )}
@@ -125,9 +125,9 @@ export const AlbumGrid: React.FC = () => {
                   type="button"
                   onClick={() => browseAlbum(album)}
                   aria-label={`Browse ${album.title} by ${album.artist}, ${album.track_count} tracks`}
-                  className="focus-ring motion-control group flex h-[258px] w-[194px] flex-col overflow-hidden rounded-[20px] text-left active:scale-[0.99]"
+                  className="focus-ring motion-control group flex h-[258px] w-[194px] flex-col overflow-hidden rounded-scale-l text-left active:scale-[0.99]"
                 >
-                  <span aria-hidden="true" className="now-playing-art block h-[194px] w-[194px] shrink-0 overflow-hidden rounded-[20px] transition-transform group-hover:scale-[1.015]">
+                  <span aria-hidden="true" className="now-playing-art block h-[194px] w-[194px] shrink-0 overflow-hidden rounded-scale-l transition-transform group-hover:scale-[1.015]">
                     <Cover seed={coverSeed(album.title, album.artist)} />
                   </span>
                   <span className="mt-2 block w-full truncate text-[14px] font-bold leading-5 text-ink">{album.title}</span>

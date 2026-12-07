@@ -50,13 +50,13 @@ export const TrackList: React.FC = () => {
             {searching ? `Results for “${searchQuery.trim()}”` : 'All songs'}
           </h2>
           <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-            <span className="inline-flex items-center gap-1.5 rounded-[14px] bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
+            <span className="inline-flex items-center gap-1.5 rounded-scale-l bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
               <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-accent" />
               {searching
                 ? `${tracks.length.toLocaleString()} matching ${tracks.length === 1 ? 'track' : 'tracks'} loaded`
                 : `${totalTracks.toLocaleString()} ${totalTracks === 1 ? 'song' : 'songs'} · ${tracks.length.toLocaleString()} loaded`}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-[14px] bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
+            <span className="inline-flex items-center gap-1.5 rounded-scale-l bg-raised px-2 py-1 text-[12px] leading-4 text-ink2">
               <span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-success" />
               {playlists.length.toLocaleString()} {playlists.length === 1 ? 'playlist' : 'playlists'}
             </span>
@@ -74,7 +74,7 @@ export const TrackList: React.FC = () => {
         )}
       </div>
 
-      <div className="track-list-frame mx-4 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden bg-surface border-t border-border/15">
+      <div className="track-list-frame mx-4 mb-3 flex min-h-0 flex-1 flex-col overflow-hidden">
         {tracks.length === 0 && !isLoading ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
             <div className="mb-5 text-secondary/60">
@@ -103,8 +103,8 @@ export const TrackList: React.FC = () => {
           </div>
         ) : (
           <div className="min-h-0 flex-1 overflow-auto">
-            <table className="compact-track-table w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
-              <thead className="sticky top-0 z-[1] bg-surface text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">
+            <table className="track-table compact-track-table w-full min-w-[740px] border-separate border-spacing-0 text-left text-[13px]">
+              <thead className="sticky top-0 z-[1] text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">
                 <tr>
                   <th scope="col" className="w-10 border-b border-border/15 px-2 py-2 text-center font-extrabold">#</th>
                   <th scope="col" aria-label="Cover art" className="w-14 border-b border-border/15 px-1 py-2" />
@@ -170,7 +170,7 @@ export const TrackList: React.FC = () => {
                           type="button"
                           onClick={() => isCurrent ? togglePlay() : playTrack(track)}
                           aria-label={isCurrent && isPlaying ? `Pause ${track.title}` : `Play ${track.title} by ${track.artist}`}
-                          className="focus-ring motion-control flex h-9 w-8 items-center justify-center rounded-lg text-ink2 hover:bg-hover hover:text-accent group-hover:text-secondary active:scale-95"
+                          className="focus-ring motion-control flex h-9 w-8 items-center justify-center rounded-scale-m text-ink2 hover:bg-hover hover:text-accent group-hover:text-secondary active:scale-95"
                         >
                           {isCurrent ? (
                             <Disc3 className="h-4 w-4 text-accent" aria-label={isPlaying ? 'Now playing' : 'Current track'} />
@@ -183,7 +183,7 @@ export const TrackList: React.FC = () => {
                         </button>
                       </td>
                       <td aria-hidden="true" className="border-b border-border/10 px-1 py-1">
-                        <div className="now-playing-art h-11 w-11 overflow-hidden rounded-[9px]">
+                        <div className="now-playing-art h-11 w-11 overflow-hidden rounded-scale-m">
                           <Cover seed={coverSeed(track.album, track.artist, track.title)} />
                         </div>
                       </td>

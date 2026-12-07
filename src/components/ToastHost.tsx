@@ -10,7 +10,7 @@ export const ToastHost: React.FC = () => {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none absolute bottom-[116px] right-4 z-40 w-[440px] max-w-[calc(100%-2rem)]">
       {toast && (
-        <div key={toast.id} className="glass-raised glass-toast pointer-events-auto flex min-h-[54px] items-center gap-3 rounded-[22px] px-4 py-2.5">
+        <div key={toast.id} className="glass-raised glass-toast pointer-events-auto flex min-h-[54px] items-center gap-3 rounded-scale-l px-4 py-2.5">
           <div className="min-w-0 flex-1">
             <p className="truncate text-[14px] font-bold text-ink">{toast.title}</p>
             {toast.detail && <p className="mt-0.5 text-[12px] leading-4 text-secondary">{toast.detail}</p>}

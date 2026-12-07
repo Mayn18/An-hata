@@ -79,7 +79,7 @@ export const PlayerBar: React.FC = () => {
   return (
     <footer className="player-dock compact-player pointer-events-auto absolute inset-x-0 bottom-0 z-20 grid h-[92px] shrink-0 grid-cols-[minmax(0,1fr)_minmax(17rem,1.35fr)_minmax(0,1fr)] items-center gap-5 rounded-player px-5 py-0">
       <button type="button" onClick={() => setPlayerExpanded(true)} aria-label="Open Now Playing" aria-expanded={playerExpanded} className="focus-ring motion-control flex min-w-0 items-center gap-3 rounded-nav text-left">
-        <div className={`now-playing-art player-cover h-16 w-16 shrink-0 overflow-hidden rounded-xl ${isPlaying ? 'is-playing' : ''}`}>
+        <div className={`now-playing-art player-cover h-16 w-16 shrink-0 overflow-hidden rounded-scale-l ${isPlaying ? 'is-playing' : ''}`}>
           <Cover seed={queueItemCoverSeed(currentItem, tracks)} />
         </div>
         <div className="min-w-0">

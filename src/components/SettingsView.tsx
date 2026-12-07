@@ -77,13 +77,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
                 type="button"
                 onClick={() => onThemeChange(id)}
                 aria-pressed={theme === id}
-                className={`focus-ring motion-control flex h-16 min-w-0 items-center gap-3 rounded-xl border px-3 text-left ${
+                className={`focus-ring motion-control flex h-16 min-w-0 items-center gap-3 rounded-scale-l border px-3 text-left ${
                   theme === id
                     ? 'border-accent bg-selected text-ink'
                     : 'border-border/50 bg-raised/50 text-secondary hover:bg-hover hover:text-ink'
                 }`}
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border/40 bg-hover" aria-hidden="true">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-scale-m border border-border/40 bg-hover" aria-hidden="true">
                   <span className={`theme-swatch-${id} h-3.5 w-3.5 rounded-full border`} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -210,11 +210,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ theme, onThemeChange
             <dl className="space-y-3 border-t border-border/15 pt-4 text-xs">
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-secondary">Focus Songs / Albums search</dt>
-                <dd><kbd className="rounded-md border border-strong px-2 py-1 font-mono text-[11px] text-ink">{isMac ? '⌘ K' : 'Ctrl K'}</kbd></dd>
+                <dd><kbd className="rounded-scale-s border border-strong px-2 py-1 font-mono text-[11px] text-ink">{isMac ? '⌘ K' : 'Ctrl K'}</kbd></dd>
               </div>
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-secondary">Close an open dialog or queue</dt>
-                <dd><kbd className="rounded-md border border-strong px-2 py-1 font-mono text-[11px] text-ink">Esc</kbd></dd>
+                <dd><kbd className="rounded-scale-s border border-strong px-2 py-1 font-mono text-[11px] text-ink">Esc</kbd></dd>
               </div>
             </dl>
           </section>
