@@ -9,6 +9,7 @@ use anahata_library::{
     compute_fingerprint, is_unsupported_codec, Database, LibraryError, Queries, ScanOptions, Scanner, TrackMetadata,
 };
 use lofty::config::WriteOptions;
+use lofty::picture::{MimeType, Picture, PictureType};
 use lofty::tag::{Accessor, ItemKey, Tag, TagExt, TagType};
 
 struct Fixture {
@@ -90,6 +91,21 @@ fn tag(path: &Path, title: &str, artist: &str, album: &str, album_artist: Option
     t.save_to_path(path, WriteOptions::default()).expect("write tag");
 }
 
+fn tag_with_art(path: &Path, title: &str, track: u32, artwork: &[u8]) {
+    let mut t = Tag::new(TagType::Id3v2);
+    t.set_title(title.to_string());
+    t.set_artist("Artwork Artist".to_string());
+    t.set_album("Artwork Album".to_string());
+    t.set_track(track);
+    t.push_picture(Picture::new_unchecked(
+        PictureType::CoverFront,
+        Some(MimeType::Png),
+        None,
+        artwork.to_vec(),
+    ));
+    t.save_to_path(path, WriteOptions::default()).expect("write artwork tag");
+}
+
 fn bump_mtime(path: &Path) {
     let f = File::options().write(true).open(path).unwrap();
     f.set_modified(SystemTime::now() + Duration::from_secs(120)).unwrap();
@@ -109,6 +125,7 @@ fn all_tags_are_persisted_and_compilations_stay_together() {
     assert_eq!((s.files_seen, s.added, s.errors), (2, 2, 0));
 
     assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM albums"), 1, "compilation must not split per track artist");
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM artwork"), 0, "tracks without pictures have no real artwork");
     assert_eq!(fx.sql::<i64>("SELECT track_no FROM tracks WHERE title = 'Two'"), 2);
     assert_eq!(fx.sql::<i64>("SELECT disc_no FROM tracks WHERE title = 'One'"), 1);
     assert_eq!(fx.sql::<i64>("SELECT year FROM tracks WHERE title = 'One'"), 1999);
@@ -120,6 +137,58 @@ fn all_tags_are_persisted_and_compilations_stay_together() {
     assert_eq!(albums.len(), 1);
     assert_eq!(albums[0].track_count, 2, "album track_count must be maintained");
     assert!(fx.sql::<i64>("SELECT total_duration_ms FROM albums") > 0);
+}
+
+#[test]
+fn embedded_artwork_is_cached_once_and_shared_across_album_tracks() {
+    let fx = Fixture::new("artwork");
+    let first = fx.music.join("first.wav");
+    let second = fx.music.join("second.wav");
+    let third = fx.music.join("third.wav");
+    wav(&first, 1);
+    wav(&second, 2);
+    wav(&third, 3);
+    let artwork = b"\x89PNG\r\n\x1a\ncached embedded image bytes";
+    tag_with_art(&first, "First", 1, artwork);
+    tag_with_art(&second, "Second", 2, artwork);
+    tag_with_art(&third, "Third", 3, b"\x89PNG\r\n\x1a\na different image");
+
+    let summary = fx.scan();
+    assert_eq!((summary.added, summary.errors), (3, 0));
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM artwork"), 2);
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(*) FROM artwork WHERE source = 'embedded'"), 2);
+    assert_eq!(fx.sql::<i64>("SELECT COUNT(DISTINCT artwork_id) FROM tracks"), 2);
+    assert_eq!(
+        fx.sql::<i64>("SELECT artwork_id FROM albums"),
+        fx.sql::<i64>("SELECT artwork_id FROM tracks WHERE title = 'First'")
+    );
+
+    let artwork_file: String = fx.sql("SELECT file_name FROM artwork");
+    let cached = std::fs::read(fx.root.join("artwork").join(artwork_file)).unwrap();
+    assert_eq!(cached, artwork);
+
+    let tracks = Queries::list_tracks(&fx.db, 10, 0).unwrap();
+    let albums = Queries::list_albums(&fx.db, 10, 0).unwrap();
+    assert_eq!(tracks.len(), 3);
+    assert!(tracks.iter().all(|track| track.artwork_id == albums[0].artwork_id));
+
+    fx.db
+        .writer
+        .execute(|conn| {
+            conn.execute_batch(
+                "UPDATE tracks SET artwork_id = NULL, artwork_scanned = 0;
+                 UPDATE albums SET artwork_id = NULL;",
+            )?;
+            Ok(())
+        })
+        .unwrap();
+    let backfill = fx.scan();
+    assert_eq!((backfill.updated, backfill.skipped), (3, 0));
+    assert_eq!(
+        fx.sql::<i64>("SELECT COUNT(*) FROM tracks WHERE artwork_id IS NOT NULL"),
+        3
+    );
+    assert_eq!(fx.scan().skipped, 3, "backfilled tracks return to incremental scanning");
 }
 
 #[test]

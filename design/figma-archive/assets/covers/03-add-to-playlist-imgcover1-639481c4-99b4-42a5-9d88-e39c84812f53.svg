@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="56" height="56" viewBox="0 0 56 56" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="cover">
+<g clip-path="url(#clip0_0_941)">
+<rect width="56" height="56" rx="11.9" fill="#91B7FE"/>
+<circle id="b1" cx="43.05" cy="41.65" r="22.75" fill="#E2D1FF"/>
+<circle id="b2" cx="7.7" cy="6.3" r="16.8" fill="#0988A1"/>
+<circle id="b3" cx="45.15" cy="12.25" r="5.95" fill="#EBF2FE"/>
+<circle id="b4" cx="11.55" cy="45.15" r="3.85" fill="#132341"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_941">
+<rect width="56" height="56" rx="11.9" fill="white"/>
+</clipPath>
+</defs>
+</svg>

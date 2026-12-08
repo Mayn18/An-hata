@@ -1,0 +1,114 @@
+<canvas id="1:2" name="2 · Components" x="0" y="0" width="0" height="0">
+  <symbol id="1:83" name="Icon/audio-lines" x="0" y="0" width="24" height="24" />
+  <symbol id="1:89" name="Icon/library" x="48" y="0" width="24" height="24" />
+  <symbol id="1:95" name="Icon/disc" x="96" y="0" width="24" height="24" />
+  <symbol id="1:102" name="Icon/queue" x="144" y="0" width="24" height="24" />
+  <symbol id="1:106" name="Icon/music" x="192" y="0" width="24" height="24" />
+  <symbol id="1:110" name="Icon/settings" x="240" y="0" width="24" height="24" />
+  <symbol id="1:114" name="Icon/plus" x="288" y="0" width="24" height="24" />
+  <symbol id="1:118" name="Icon/search" x="336" y="0" width="24" height="24" />
+  <symbol id="1:123" name="Icon/folder-plus" x="384" y="0" width="24" height="24" />
+  <symbol id="1:126" name="Icon/folder" x="432" y="0" width="24" height="24" />
+  <symbol id="1:132" name="Icon/refresh" x="480" y="0" width="24" height="24" />
+  <symbol id="1:136" name="Icon/x" x="0" y="48" width="24" height="24" />
+  <symbol id="1:139" name="Icon/play" x="48" y="48" width="24" height="24" />
+  <symbol id="1:143" name="Icon/pause" x="96" y="48" width="24" height="24" />
+  <symbol id="1:147" name="Icon/prev" x="144" y="48" width="24" height="24" />
+  <symbol id="1:151" name="Icon/next" x="192" y="48" width="24" height="24" />
+  <symbol id="1:158" name="Icon/shuffle" x="240" y="48" width="24" height="24" />
+  <symbol id="1:164" name="Icon/repeat" x="288" y="48" width="24" height="24" />
+  <symbol id="1:171" name="Icon/repeat-one" x="336" y="48" width="24" height="24" />
+  <symbol id="1:176" name="Icon/volume" x="384" y="48" width="24" height="24" />
+  <symbol id="1:181" name="Icon/more" x="432" y="48" width="24" height="24" />
+  <symbol id="1:189" name="Icon/grip" x="480" y="48" width="24" height="24" />
+  <symbol id="1:196" name="Icon/trash" x="0" y="96" width="24" height="24" />
+  <symbol id="1:200" name="Icon/pencil" x="48" y="96" width="24" height="24" />
+  <symbol id="1:203" name="Icon/check" x="96" y="96" width="24" height="24" />
+  <symbol id="1:208" name="Icon/alert" x="144" y="96" width="24" height="24" />
+  <symbol id="1:211" name="Icon/back" x="192" y="96" width="24" height="24" />
+  <symbol id="1:214" name="Icon/up" x="240" y="96" width="24" height="24" />
+  <symbol id="1:217" name="Icon/down" x="288" y="96" width="24" height="24" />
+  <symbol id="1:223" name="Icon/expand" x="336" y="96" width="24" height="24" />
+  <symbol id="1:230" name="Icon/list-plus" x="384" y="96" width="24" height="24" />
+  <symbol id="1:237" name="Icon/play-next" x="432" y="96" width="24" height="24" />
+  <symbol id="1:244" name="Icon/queue-add" x="480" y="96" width="24" height="24" />
+  <symbol id="1:255" name="Icon/keyboard" x="0" y="144" width="24" height="24" />
+  <symbol id="1:259" name="Icon/artist" x="48" y="144" width="24" height="24" />
+  <symbol id="1:260" name="Cover" x="600" y="0" width="160" height="160" />
+  <frame id="1:358" name="Button" x="0" y="220" width="667" height="264">
+    <symbol id="1:266" name="Kind=Primary, State=Default" x="24" y="24" width="107" height="40" />
+    <symbol id="1:270" name="Kind=Primary, State=Hover" x="147" y="24" width="107" height="40" />
+    <symbol id="1:274" name="Kind=Primary, State=Focus" x="270" y="24" width="107" height="40" />
+    <symbol id="1:278" name="Kind=Primary, State=Disabled" x="393" y="24" width="107" height="40" />
+    <symbol id="1:282" name="Kind=Primary, State=Loading" x="516" y="24" width="128" height="40" />
+    <symbol id="1:289" name="Kind=Secondary, State=Default" x="24" y="84" width="109" height="40" />
+    <symbol id="1:293" name="Kind=Secondary, State=Hover" x="149" y="84" width="109" height="40" />
+    <symbol id="1:297" name="Kind=Secondary, State=Focus" x="274" y="84" width="107" height="40" />
+    <symbol id="1:301" name="Kind=Secondary, State=Disabled" x="397" y="84" width="109" height="40" />
+    <symbol id="1:305" name="Kind=Secondary, State=Loading" x="522" y="84" width="130" height="40" />
+    <symbol id="1:312" name="Kind=Ghost, State=Default" x="24" y="144" width="107" height="40" />
+    <symbol id="1:316" name="Kind=Ghost, State=Hover" x="147" y="144" width="107" height="40" />
+    <symbol id="1:320" name="Kind=Ghost, State=Focus" x="270" y="144" width="107" height="40" />
+    <symbol id="1:324" name="Kind=Ghost, State=Disabled" x="393" y="144" width="107" height="40" />
+    <symbol id="1:328" name="Kind=Ghost, State=Loading" x="516" y="144" width="128" height="40" />
+    <symbol id="1:335" name="Kind=Danger, State=Default" x="24" y="204" width="107" height="40" />
+    <symbol id="1:339" name="Kind=Danger, State=Hover" x="147" y="204" width="107" height="40" />
+    <symbol id="1:343" name="Kind=Danger, State=Focus" x="270" y="204" width="107" height="40" />
+    <symbol id="1:347" name="Kind=Danger, State=Disabled" x="393" y="204" width="107" height="40" />
+    <symbol id="1:351" name="Kind=Danger, State=Loading" x="516" y="204" width="128" height="40" />
+  </frame>
+  <frame id="1:384" name="IconButton" x="0" y="532" width="324" height="84">
+    <symbol id="1:359" name="State=Default" x="24" y="24" width="40" height="40" />
+    <symbol id="1:364" name="State=Hover" x="84" y="24" width="40" height="40" />
+    <symbol id="1:369" name="State=Focus" x="144" y="24" width="40" height="40" />
+    <symbol id="1:374" name="State=On" x="204" y="24" width="40" height="40" />
+    <symbol id="1:379" name="State=Disabled" x="264" y="24" width="40" height="40" />
+  </frame>
+  <frame id="1:417" name="NavItem" x="0" y="664" width="888" height="84">
+    <symbol id="1:385" name="State=Default" x="24" y="24" width="192" height="44" />
+    <symbol id="1:393" name="State=Hover" x="240" y="24" width="192" height="44" />
+    <symbol id="1:401" name="State=Selected" x="456" y="24" width="192" height="44" />
+    <symbol id="1:409" name="State=Focus" x="672" y="24" width="192" height="44" />
+  </frame>
+  <frame id="1:530" name="TrackRow" x="0" y="796" width="868" height="404">
+    <symbol id="1:418" name="State=Default" x="24" y="24" width="820" height="64" />
+    <symbol id="1:439" name="State=Hover" x="24" y="100" width="820" height="64" />
+    <symbol id="1:461" name="State=Selected" x="24" y="176" width="820" height="64" />
+    <symbol id="1:482" name="State=Playing" x="24" y="252" width="820" height="64" />
+    <symbol id="1:509" name="State=Focus" x="24" y="328" width="820" height="64" />
+  </frame>
+  <frame id="1:561" name="SearchField" x="0" y="1248" width="792" height="144">
+    <symbol id="1:531" name="State=Empty" x="24" y="24" width="360" height="44" />
+    <symbol id="1:537" name="State=Focus" x="408" y="24" width="360" height="44" />
+    <symbol id="1:543" name="State=Filled" x="24" y="84" width="360" height="44" />
+    <symbol id="1:551" name="State=Loading" x="408" y="84" width="360" height="44" />
+  </frame>
+  <frame id="1:598" name="MenuItem" x="0" y="1440" width="1048" height="82">
+    <symbol id="1:562" name="State=Default" x="24" y="24" width="232" height="38" />
+    <symbol id="1:571" name="State=Hover" x="280" y="24" width="232" height="38" />
+    <symbol id="1:580" name="State=Danger" x="536" y="24" width="232" height="38" />
+    <symbol id="1:589" name="State=Disabled" x="792" y="24" width="232" height="38" />
+  </frame>
+  <frame id="1:673" name="QueueRow" x="0" y="1570" width="1304" height="96">
+    <symbol id="1:599" name="State=Default" x="24" y="24" width="296" height="60" />
+    <symbol id="1:610" name="State=Hover" x="344" y="24" width="296" height="60" />
+    <symbol id="1:631" name="State=Dragging" x="664" y="24" width="296" height="60" />
+    <symbol id="1:652" name="State=Focus" x="984" y="24" width="296" height="60" />
+  </frame>
+  <frame id="1:1180" name="PlayerBar" x="0" y="1714" width="1148" height="920">
+    <symbol id="1:674" name="Size=Regular, State=Playing" x="24" y="24" width="1100" height="92" />
+    <symbol id="1:743" name="Size=Regular, State=Paused" x="24" y="136" width="1100" height="92" />
+    <symbol id="1:811" name="Size=Regular, State=Idle" x="24" y="248" width="1100" height="92" />
+    <symbol id="1:879" name="Size=Regular, State=Error" x="24" y="360" width="1100" height="92" />
+    <symbol id="1:947" name="Size=Compact, State=Playing" x="24" y="472" width="800" height="92" />
+    <symbol id="1:1006" name="Size=Compact, State=Paused" x="24" y="584" width="800" height="92" />
+    <symbol id="1:1064" name="Size=Compact, State=Idle" x="24" y="696" width="800" height="92" />
+    <symbol id="1:1122" name="Size=Compact, State=Error" x="24" y="808" width="800" height="92" />
+  </frame>
+  <frame id="1:1202" name="Toast" x="0" y="2682" width="488" height="228">
+    <symbol id="1:1181" name="Tone=Success" x="24" y="24" width="440" height="54" />
+    <symbol id="1:1186" name="Tone=Info" x="24" y="92" width="440" height="54" />
+    <symbol id="1:1195" name="Tone=Error" x="24" y="160" width="440" height="54" />
+  </frame>
+  <text id="1:1203" name="Components · Resonance" x="0" y="-64" width="353" height="38" />
+</canvas>

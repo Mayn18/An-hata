@@ -29,7 +29,7 @@ Status: **Stage 3 draft** (2026-11-01). Updated as prototypes report. Nothing he
 | D7 | Manual skips use a 100 ms quick fade, not the configured crossfade | Predictability |
 | D8 | No folder monitoring on Android (rescan on launch/manual) | OS limits; owner-delegated decision |
 | D9 | Crossfade unavailable across a boundary where track length is unknown | Avoids guessing |
-| D10 | Artwork: no local-folder `cover.jpg` handling unless added in M11 (requirements list "existing local artwork cache" — interpreted as the app's own cache) | See open question in log |
+| D10 | Artwork: sibling `cover.jpg`/`folder.jpg` files are not imported; embedded artwork and images already associated in Anāhata's local artwork cache are supported | Folder-image discovery remains a separate decision |
 
 ## 3. Unverified — requires a prototype or check before relying on it
 | ID | Question | Resolved by |

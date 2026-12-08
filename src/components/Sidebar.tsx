@@ -1,23 +1,28 @@
 import React, { useState } from 'react';
-import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2 } from 'lucide-react';
+import { Disc3, Library, Music2, Pencil, Plus, Settings, AudioLines, Trash2, RefreshCw } from 'lucide-react';
 import { usePlayerStore, type View } from '../stores/playerStore';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { PlaylistNameDialog } from './PlaylistNameDialog';
+import { ConfirmDialog } from './ConfirmDialog';
 import type { Playlist } from '../types';
 
 export const Sidebar: React.FC = () => {
   const activeView = usePlayerStore((s) => s.activeView);
   const setActiveView = usePlayerStore((s) => s.setActiveView);
-  const totalTracks = usePlayerStore((s) => s.totalTracks);
   const playlists = usePlayerStore((s) => s.playlists);
   const selectedPlaylistId = usePlayerStore((s) => s.selectedPlaylistId);
   const openPlaylist = usePlayerStore((s) => s.openPlaylist);
   const createPlaylist = usePlayerStore((s) => s.createPlaylist);
   const renamePlaylist = usePlayerStore((s) => s.renamePlaylist);
   const deletePlaylist = usePlayerStore((s) => s.deletePlaylist);
+  const folders = usePlayerStore((s) => s.folders);
+  const rescanAll = usePlayerStore((s) => s.rescanAll);
+  const scanning = usePlayerStore((s) => s.scanning);
+  const backendAvailable = usePlayerStore((s) => s.backendAvailable);
   const navigateTo = (view: View) => updateWithViewTransition(() => setActiveView(view));
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPlaylist, setEditingPlaylist] = useState<Playlist | null>(null);
+  const [playlistToDelete, setPlaylistToDelete] = useState<Playlist | null>(null);
 
   const openCreateDialog = () => {
     setEditingPlaylist(null);
@@ -40,41 +45,42 @@ export const Sidebar: React.FC = () => {
   ] as const;
 
   return (
-    <aside className="sidebar-rail z-10 flex w-[12.5rem] shrink-0 flex-col justify-between px-4 pb-5 pt-6">
+    <aside className="sidebar-rail compact-sidebar glass-sidebar relative z-10 flex w-[13.5rem] shrink-0 flex-col justify-between rounded-panel px-3 pb-[108px] pt-4">
       <div>
-        <div className="mb-12 flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-primary/20 bg-primary/[0.08] text-primary">
-            <AudioLines className="h-6 w-6" strokeWidth={1.8} />
+        <div className="mb-3 flex items-center gap-2.5 px-1.5">
+          <div className="flex h-[26px] w-[26px] items-center justify-center rounded-scale-m border border-primary/25 bg-primary/[0.12] text-primary">
+            <AudioLines className="h-4 w-4" strokeWidth={1.8} />
           </div>
-          <h1 className="text-[14px] font-semibold tracking-[0.12em] text-ink">ANĀHATA</h1>
+          <h1 className="compact-sidebar-label font-display text-[19px] font-medium leading-[26px] text-ink">Anāhata</h1>
         </div>
 
-        <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Library</p>
-        <nav aria-label="Main navigation" className="space-y-1">
+        <nav aria-label="Main navigation" className="space-y-0.5">
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = activeView === item.id;
+            const isActive = activeView === item.id || (activeView === 'album' && item.id === 'albums');
             return (
               <button
                 key={item.id}
                 onClick={() => navigateTo(item.id)}
+                aria-label={item.label}
                 aria-current={isActive ? 'page' : undefined}
-                className={`focus-ring motion-control group flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
+                title={item.label}
+                className={`focus-ring motion-control group flex h-9 w-full items-center gap-3 rounded-nav px-3.5 text-[14px] font-medium active:scale-[0.98] ${
                   isActive
-                    ? 'border-primary text-primary'
-                    : 'border-transparent text-secondary hover:text-ink'
+                    ? 'bg-selected text-ink'
+                    : 'text-ink2 hover:bg-hover hover:text-ink'
                 }`}
               >
                 <Icon className={`motion-control h-[18px] w-[18px] ${isActive ? '' : 'group-hover:scale-105'}`} strokeWidth={1.8} />
-                {item.label}
+                <span className="compact-sidebar-label">{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="mb-2 mt-7 flex items-center justify-between px-3">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-secondary/65">Playlists</p>
-          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-6 w-6 items-center justify-center rounded-full text-secondary hover:bg-white/[0.06] hover:text-ink">
+        <div className="compact-playlist-heading mb-1 mt-4 flex items-center justify-between px-2">
+          <p className="compact-sidebar-label text-[11px] font-extrabold uppercase tracking-[0.1em] text-ink3">Playlists</p>
+          <button type="button" onClick={openCreateDialog} aria-label="Create playlist" title="Create playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
             <Plus className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -86,18 +92,20 @@ export const Sidebar: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => updateWithViewTransition(() => openPlaylist(playlist.id))}
+                  aria-label={playlist.name}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`focus-ring motion-control flex min-h-9 min-w-0 flex-1 items-center gap-2 border-l-2 px-3 text-left text-[12px] ${isActive ? 'border-primary text-primary' : 'border-transparent text-secondary hover:text-ink'}`}
+                  title={playlist.name}
+                  className={`focus-ring motion-control flex h-9 min-w-0 flex-1 items-center gap-2 rounded-nav px-3.5 text-left text-[13px] ${isActive ? 'bg-selected text-ink' : 'text-ink2 hover:bg-hover hover:text-ink'}`}
                 >
                   <Music2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.7} />
-                  <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
-                  <span className="text-[10px] tabular-nums text-secondary/65">{playlist.track_count}</span>
+                  <span className="compact-sidebar-label min-w-0 flex-1 truncate">{playlist.name}</span>
+                  <span className="compact-sidebar-count text-[10px] tabular-nums text-ink3">{playlist.track_count}</span>
                 </button>
-                <div className="flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
-                  <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-ink">
+                <div className="compact-sidebar-actions flex opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                  <button type="button" onClick={() => { setEditingPlaylist(playlist); setDialogOpen(true); }} aria-label={`Rename ${playlist.name}`} title="Rename playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-ink">
                     <Pencil className="h-3 w-3" />
                   </button>
-                  <button type="button" onClick={() => { if (window.confirm(`Delete “${playlist.name}”?`)) void deletePlaylist(playlist.id); }} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-7 w-6 items-center justify-center text-secondary hover:text-danger">
+                  <button type="button" onClick={() => setPlaylistToDelete(playlist)} aria-label={`Delete ${playlist.name}`} title="Delete playlist" className="focus-ring motion-control flex h-control w-control items-center justify-center rounded-full text-secondary hover:bg-hover hover:text-danger">
                     <Trash2 className="h-3 w-3" />
                   </button>
                 </div>
@@ -106,30 +114,51 @@ export const Sidebar: React.FC = () => {
           })}
         </nav>
 
-        <div className="mx-3 my-6 h-px bg-border/15" />
+        <div className="mx-2 my-3 h-px bg-border/40" />
         <button
           onClick={() => navigateTo('settings')}
+          aria-label="Settings"
           aria-current={activeView === 'settings' ? 'page' : undefined}
-          className={`focus-ring motion-control flex min-h-10 w-full items-center gap-3 border-l-2 px-3 text-[13px] font-medium active:scale-[0.98] ${
+          title="Settings"
+          className={`focus-ring motion-control flex h-9 w-full items-center gap-3 rounded-nav px-3.5 text-[14px] font-medium active:scale-[0.98] ${
             activeView === 'settings'
-              ? 'border-primary text-primary'
-              : 'border-transparent text-secondary hover:text-ink'
+              ? 'bg-selected text-ink'
+              : 'text-ink2 hover:bg-hover hover:text-ink'
           }`}
         >
           <Settings className="h-[18px] w-[18px]" strokeWidth={1.8} />
-          Settings
+          <span className="compact-sidebar-label">Settings</span>
         </button>
       </div>
 
-      <div className="border-t border-border/15 px-2 pt-4">
+      <div className="compact-sidebar-footer border-t border-border/40 px-2 pt-3">
         <div className="flex items-center gap-2 text-[11px] font-medium text-secondary">
           <span className="h-1.5 w-1.5 rounded-full bg-primary/80" />
-          Local library
+          Local library · {folders.length} {folders.length === 1 ? 'folder' : 'folders'}
         </div>
-        <p className="mt-2 text-[11px] tabular-nums text-secondary/70">
-          {totalTracks.toLocaleString()} {totalTracks === 1 ? 'track' : 'tracks'}
-        </p>
+        <button
+          type="button"
+          onClick={() => void rescanAll()}
+          disabled={!backendAvailable || folders.length === 0 || scanning}
+          className="focus-ring motion-control mt-2 flex h-6 items-center gap-1.5 text-[13px] font-extrabold text-ink2 hover:text-accent disabled:opacity-40"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${scanning ? 'animate-spin' : ''}`} />
+          {scanning ? 'Scanning' : 'Rescan'}
+        </button>
       </div>
+      {playlistToDelete && (
+        <ConfirmDialog
+          title="Delete this playlist?"
+          body={`“${playlistToDelete.name}” will be deleted. The songs stay in your library.`}
+          confirmLabel="Delete playlist"
+          onCancel={() => setPlaylistToDelete(null)}
+          onConfirm={() => {
+            const target = playlistToDelete;
+            setPlaylistToDelete(null);
+            void deletePlaylist(target.id);
+          }}
+        />
+      )}
       {dialogOpen && (
         <PlaylistNameDialog
           initialName={editingPlaylist?.name}

@@ -8,6 +8,8 @@ fn make_item(id: u64, title: &str) -> QueueItem {
         path: PathBuf::from(format!("/music/{title}.mp3")),
         title: title.to_string(),
         artist: "Test Artist".to_string(),
+        album: "Test Album".to_string(),
+        artwork_id: None,
     }
 }
 

@@ -5,7 +5,7 @@ use rusqlite::Connection;
 
 use crate::error::{LibraryError, LibraryResult};
 
-pub const SCHEMA_VERSION: u32 = 2;
+pub const SCHEMA_VERSION: u32 = 3;
 
 pub const SCHEMA_V1: &str = r#"
 CREATE TABLE IF NOT EXISTS library_folders (
@@ -213,6 +213,18 @@ pub fn run_migrations(conn: &mut Connection) -> LibraryResult<()> {
         tx.pragma_update(None, "user_version", 2)?;
         tx.commit()?;
         current_version = 2;
+    }
+
+    if current_version == 2 {
+        let tx = conn.transaction()?;
+        tx.execute_batch(
+            "ALTER TABLE tracks
+                ADD COLUMN artwork_scanned INTEGER NOT NULL DEFAULT 0
+                CHECK (artwork_scanned IN (0,1));",
+        )?;
+        tx.pragma_update(None, "user_version", 3)?;
+        tx.commit()?;
+        current_version = 3;
     }
 
     log::info!("Database schema is up to date (version {current_version})");

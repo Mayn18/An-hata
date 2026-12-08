@@ -25,6 +25,8 @@ pub struct QueueItem {
     pub path: PathBuf,
     pub title: String,
     pub artist: String,
+    pub album: String,
+    pub artwork_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -95,4 +97,6 @@ pub enum PlayerEvent {
     QueueChanged { revision: u64, length: usize },
     PositionAnchor(PlaybackPosition),
     Error(String),
+    /// The last reported error no longer applies (for example, output recovered).
+    ErrorCleared,
 }

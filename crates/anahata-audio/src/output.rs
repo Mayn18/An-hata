@@ -1,6 +1,6 @@
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::Duration;
 
@@ -18,6 +18,33 @@ use crate::mixer::{ActiveVoice, Mixer};
 /// are processed in pieces, so the callback never allocates.
 const SCRATCH_SAMPLES: usize = 16 * 1024;
 
+/// Shared failure state written by CPAL's error callback and read by the engine.
+#[derive(Clone)]
+struct StreamHealth {
+    failed: Arc<AtomicBool>,
+    error: Arc<Mutex<Option<String>>>,
+}
+
+impl StreamHealth {
+    fn new() -> Self {
+        Self { failed: Arc::new(AtomicBool::new(false)), error: Arc::new(Mutex::new(None)) }
+    }
+
+    fn is_failed(&self) -> bool {
+        self.failed.load(Ordering::Acquire)
+    }
+
+    fn error(&self) -> Option<String> {
+        self.error.lock().ok().and_then(|slot| slot.clone())
+    }
+}
+
+/// Counters shared with the mixer and published on the `AudioOutput`.
+struct OutputSignals {
+    underruns: Arc<AtomicU32>,
+    playing: Arc<AtomicBool>,
+}
+
 pub enum AudioOutputCommand {
     SetVoice(Option<ActiveVoice>),
     SetVolume(f32),
@@ -31,6 +58,9 @@ pub struct AudioOutput {
     cmd_tx: Sender<AudioOutputCommand>,
     underrun_counter: Arc<AtomicU32>,
     is_playing_state: Arc<AtomicBool>,
+    /// Set by CPAL's error callback the first time the stream fails. The engine polls
+    /// this and rebuilds the output; the callback itself never touches the stream.
+    health: StreamHealth,
     device_name: String,
     sample_rate: u32,
     channels: u16,
@@ -70,14 +100,28 @@ impl CallbackState {
     }
 }
 
-fn build_stream<T>(device: &cpal::Device, config: &StreamConfig, mut state: CallbackState) -> Result<Stream, BuildStreamError>
+fn build_stream<T>(
+    device: &cpal::Device,
+    config: &StreamConfig,
+    mut state: CallbackState,
+    health: StreamHealth,
+) -> Result<Stream, BuildStreamError>
 where
     T: SizedSample + FromSample<f32> + Send + 'static,
 {
     device.build_output_stream(
         config,
         move |data: &mut [T], _: &OutputCallbackInfo| state.fill(data),
-        |err| log::error!("CPAL audio stream error: {err}"),
+        move |err| {
+            // Log once per failure episode instead of once per poll, and let the owner
+            // of this output notice the flag and rebuild the stream on another thread.
+            if !health.failed.swap(true, Ordering::SeqCst) {
+                log::error!("CPAL audio stream error: {err}");
+                if let Ok(mut slot) = health.error.lock() {
+                    *slot = Some(err.to_string());
+                }
+            }
+        },
         None,
     )
 }
@@ -110,14 +154,18 @@ impl AudioOutput {
         let (cmd_tx, cmd_rx) = mpsc::channel::<AudioOutputCommand>();
         let (ready_tx, ready_rx) = mpsc::channel::<Result<(), String>>();
 
-        let underruns_clone = Arc::clone(&underrun_counter);
-        let playing_clone = Arc::clone(&is_playing_state);
+        let signals = OutputSignals {
+            underruns: Arc::clone(&underrun_counter),
+            playing: Arc::clone(&is_playing_state),
+        };
+        let health = StreamHealth::new();
+        let runner_health = health.clone();
         let sample_format = supported_config.sample_format();
 
         let worker_handle = thread::Builder::new()
             .name("cpal-output-runner".to_string())
             .spawn(move || {
-                Self::output_runner(device, config, sample_format, cmd_rx, underruns_clone, playing_clone, ready_tx);
+                Self::output_runner(device, config, sample_format, cmd_rx, signals, runner_health, ready_tx);
             })
             .map_err(|e| AudioError::Internal(format!("Failed to spawn audio output thread: {e}")))?;
 
@@ -137,11 +185,22 @@ impl AudioOutput {
             cmd_tx,
             underrun_counter,
             is_playing_state,
+            health,
             device_name,
             sample_rate,
             channels,
             worker_handle: Some(worker_handle),
         })
+    }
+
+    /// True once the underlying CPAL stream has reported a fatal error.
+    pub fn is_stream_failed(&self) -> bool {
+        self.health.is_failed()
+    }
+
+    /// The first stream error reported by CPAL, if any.
+    pub fn stream_error(&self) -> Option<String> {
+        self.health.error()
     }
 
     pub fn device_name(&self) -> &str {
@@ -173,12 +232,12 @@ impl AudioOutput {
         config: StreamConfig,
         sample_format: SampleFormat,
         cmd_rx: Receiver<AudioOutputCommand>,
-        underruns: Arc<AtomicU32>,
-        playing_state: Arc<AtomicBool>,
+        signals: OutputSignals,
+        health: StreamHealth,
         ready_tx: Sender<Result<(), String>>,
     ) {
         let (mut mixer_producer, mixer_consumer) = rtrb::RingBuffer::<AudioOutputCommand>::new(64);
-        let (mixer, mut retired) = Mixer::new(underruns, playing_state, config.sample_rate.0);
+        let (mixer, mut retired) = Mixer::new(signals.underruns, signals.playing, config.sample_rate.0);
         let state = CallbackState {
             mixer,
             commands: mixer_consumer,
@@ -186,10 +245,10 @@ impl AudioOutput {
         };
 
         let stream_res = match sample_format {
-            SampleFormat::F32 => build_stream::<f32>(&device, &config, state),
-            SampleFormat::I16 => build_stream::<i16>(&device, &config, state),
-            SampleFormat::U16 => build_stream::<u16>(&device, &config, state),
-            SampleFormat::I32 => build_stream::<i32>(&device, &config, state),
+            SampleFormat::F32 => build_stream::<f32>(&device, &config, state, health.clone()),
+            SampleFormat::I16 => build_stream::<i16>(&device, &config, state, health.clone()),
+            SampleFormat::U16 => build_stream::<u16>(&device, &config, state, health.clone()),
+            SampleFormat::I32 => build_stream::<i32>(&device, &config, state, health.clone()),
             other => {
                 let _ = ready_tx.send(Err(format!("Unsupported cpal sample format: {other:?}")));
                 return;
@@ -210,15 +269,20 @@ impl AudioOutput {
         }
         let _ = ready_tx.send(Ok(()));
 
-        loop {
+        'runner: loop {
             // Voices replaced or stopped in the callback are freed here, never there.
             while let Ok(old) = retired.pop() {
                 drop(old);
             }
 
+            // The stream is unusable; drop it and let the engine rebuild the output.
+            if health.is_failed() {
+                log::warn!("Audio stream failed; stopping the output runner");
+                break;
+            }
+
             match cmd_rx.recv_timeout(Duration::from_millis(50)) {
                 Ok(AudioOutputCommand::Shutdown) => {
-                    let _ = mixer_producer.push(AudioOutputCommand::Shutdown);
                     let _ = stream.pause();
                     break;
                 }
@@ -229,6 +293,10 @@ impl AudioOutput {
                             cmd = returned;
                             while let Ok(old) = retired.pop() {
                                 drop(old);
+                            }
+                            // A dead stream never drains the queue, so never wait on it forever.
+                            if health.is_failed() {
+                                break 'runner;
                             }
                             thread::sleep(Duration::from_millis(1));
                         }

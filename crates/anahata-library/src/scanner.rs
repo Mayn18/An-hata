@@ -22,7 +22,7 @@ use walkdir::WalkDir;
 
 use crate::db::connection::Database;
 use crate::error::{LibraryError, LibraryResult};
-use crate::metadata::{extract_metadata, is_unsupported_codec, TrackMetadata};
+use crate::metadata::{extract_metadata, is_unsupported_codec, EmbeddedArtwork, TrackMetadata, MAX_ARTWORK_BYTES};
 
 const BATCH_SIZE: usize = 200;
 const PURGE_AFTER_MS: i64 = 30 * 24 * 60 * 60 * 1000;
@@ -139,6 +139,7 @@ struct ExistingTrack {
     mtime_ms: i64,
     status: String,
     fingerprint: Option<String>,
+    artwork_scanned: bool,
 }
 
 struct FileEntry {
@@ -156,6 +157,14 @@ struct Prepared {
     fingerprint: Option<String>,
     ext: String,
     meta: TrackMetadata,
+    artwork: Option<CachedArtwork>,
+}
+
+struct CachedArtwork {
+    content_hash: String,
+    file_name: String,
+    mime_type: String,
+    byte_size: i64,
 }
 
 enum Op {
@@ -222,7 +231,6 @@ impl Scanner {
                 .ok_or_else(|| LibraryError::Internal(format!("Unknown library folder id {folder_id}")))
         })?;
         let root = PathBuf::from(&location);
-
         // Interrupted scans from a previous run, then a fresh history row.
         let started = now_ms();
         let scan_id = {
@@ -280,6 +288,7 @@ impl Scanner {
         if !root.is_dir() {
             return Err(LibraryError::FileUnavailable(root.to_path_buf()));
         }
+        let artwork_dir = db.path().parent().unwrap_or_else(|| Path::new(".")).join("artwork");
 
         // 1. Walk the tree.
         opts.report(ScanPhase::Walking, 0, 0);
@@ -357,7 +366,8 @@ impl Scanner {
         // 2. Load what we already know about this folder.
         let existing: HashMap<String, ExistingTrack> = db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare(
-                "SELECT rel_path, id, file_size, mtime_ms, status, fingerprint FROM tracks WHERE folder_id = ?1;",
+                "SELECT rel_path, id, file_size, mtime_ms, status, fingerprint, artwork_scanned
+                 FROM tracks WHERE folder_id = ?1;",
             )?;
             let rows = stmt.query_map(params![folder_id], |r| {
                 Ok((
@@ -368,6 +378,7 @@ impl Scanner {
                         mtime_ms: r.get(3)?,
                         status: r.get(4)?,
                         fingerprint: r.get(5)?,
+                        artwork_scanned: r.get(6)?,
                     },
                 ))
             })?;
@@ -407,7 +418,7 @@ impl Scanner {
             let known = existing.get(&entry.rel_path);
             if let Some(ex) = known {
                 let unchanged = ex.size == entry.size && ex.mtime_ms == entry.mtime_ms;
-                if unchanged && ex.status == "ok" {
+                if unchanged && ex.status == "ok" && ex.artwork_scanned {
                     ops.push(Op::Touch(ex.id));
                     summary.skipped += 1;
                     Self::maybe_flush(db, folder_id, scan_id, &mut ops, &counts, opts, total, done)?;
@@ -433,7 +444,11 @@ impl Scanner {
                         });
                     }
                 }
-                Ok(meta) => {
+                Ok(mut meta) => {
+                    let artwork = meta
+                        .artwork
+                        .take()
+                        .and_then(|artwork| cache_embedded_artwork(&artwork_dir, artwork));
                     let prepared = Prepared {
                         rel_path: entry.rel_path.clone(),
                         size: entry.size,
@@ -441,6 +456,7 @@ impl Scanner {
                         fingerprint: fingerprint.clone(),
                         ext: entry.ext.clone(),
                         meta,
+                        artwork,
                     };
                     match known {
                         Some(ex) => {
@@ -657,6 +673,89 @@ fn upsert_artist(tx: &Transaction, name: &str) -> LibraryResult<i64> {
     Ok(tx.query_row("SELECT id FROM artists WHERE name_key = ?1;", params![key], |r| r.get(0))?)
 }
 
+fn cache_embedded_artwork(artwork_dir: &Path, artwork: EmbeddedArtwork) -> Option<CachedArtwork> {
+    let extension = match artwork.mime_type.as_str() {
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/gif" => "gif",
+        "image/bmp" => "bmp",
+        "image/tiff" => "tiff",
+        _ => {
+            log::warn!("Ignoring embedded artwork with unsupported MIME type {}", artwork.mime_type);
+            return None;
+        }
+    };
+    if artwork.data.is_empty() || artwork.data.len() > MAX_ARTWORK_BYTES {
+        log::warn!("Ignoring embedded artwork with invalid size: {} bytes", artwork.data.len());
+        return None;
+    }
+
+    let content_hash = blake3::hash(&artwork.data).to_hex().to_string();
+    let file_name = format!("{content_hash}.{extension}");
+    if let Err(error) = cache_artwork_file(artwork_dir, &file_name, &artwork.data) {
+        log::warn!("Could not cache embedded artwork {file_name}: {error}");
+        return None;
+    }
+    Some(CachedArtwork {
+        content_hash,
+        file_name,
+        mime_type: artwork.mime_type,
+        byte_size: artwork.data.len() as i64,
+    })
+}
+
+fn store_artwork(tx: &Transaction, artwork: &CachedArtwork) -> LibraryResult<i64> {
+    let existing: Option<(i64, String)> = tx
+        .query_row(
+            "SELECT id, file_name FROM artwork WHERE content_hash = ?1;",
+            params![artwork.content_hash],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?;
+    if let Some((id, file_name)) = existing {
+        if file_name != artwork.file_name {
+            tx.execute(
+                "UPDATE artwork SET file_name = ?1, mime_type = ?2 WHERE id = ?3;",
+                params![artwork.file_name, artwork.mime_type, id],
+            )?;
+        }
+        return Ok(id);
+    }
+    tx.execute(
+        "INSERT INTO artwork (content_hash, source, file_name, mime_type, byte_size, created_at)
+         VALUES (?1, 'embedded', ?2, ?3, ?4, ?5);",
+        params![
+            artwork.content_hash,
+            artwork.file_name,
+            artwork.mime_type,
+            artwork.byte_size,
+            now_ms() / 1000,
+        ],
+    )?;
+    Ok(tx.last_insert_rowid())
+}
+
+fn cache_artwork_file(artwork_dir: &Path, file_name: &str, data: &[u8]) -> std::io::Result<()> {
+    std::fs::create_dir_all(artwork_dir)?;
+    let destination = artwork_dir.join(file_name);
+    if destination.is_file() {
+        return Ok(());
+    }
+    let temporary = artwork_dir.join(format!(".{file_name}.{}.tmp", std::process::id()));
+    std::fs::write(&temporary, data)?;
+    match std::fs::rename(&temporary, &destination) {
+        Ok(()) => Ok(()),
+        Err(_error) if destination.is_file() => {
+            let _ = std::fs::remove_file(temporary);
+            Ok(())
+        }
+        Err(error) => {
+            let _ = std::fs::remove_file(temporary);
+            Err(error)
+        }
+    }
+}
+
 /// Inserts or updates one track row with every extracted tag, plus its artist, album,
 /// genre and search index entries. Returns the track id and whether it was stored as a duplicate.
 fn write_track(
@@ -684,6 +783,16 @@ fn write_track(
     )?;
     let album_id: i64 =
         tx.query_row("SELECT id FROM albums WHERE album_key = ?1;", params![album_key], |r| r.get(0))?;
+    let artwork_id = match p.artwork.as_ref() {
+        Some(artwork) => Some(store_artwork(tx, artwork)?),
+        None => None,
+    };
+    if let Some(artwork_id) = artwork_id {
+        tx.execute(
+            "UPDATE albums SET artwork_id = ?1 WHERE id = ?2 AND artwork_id IS NULL;",
+            params![artwork_id, album_id],
+        )?;
+    }
 
     // A different, visible, ok track with the same content makes this one a hidden duplicate.
     let duplicate_of: Option<i64> = match &p.fingerprint {
@@ -709,7 +818,8 @@ fn write_track(
                         artist_id = :artist_id, artist_display = :artist, album_id = :album_id,
                         track_no = :track_no, track_total = :track_total, disc_no = :disc_no, disc_total = :disc_total,
                         year = :year, duration_ms = :duration, bitrate = :bitrate, sample_rate = :sample_rate,
-                        channels = :channels, status = 'ok', missing_since = NULL, duplicate_of = :dup,
+                        channels = :channels, artwork_id = :artwork_id, artwork_scanned = 1,
+                        status = 'ok', missing_since = NULL, duplicate_of = :dup,
                         is_visible = :visible, updated_at = :now, last_seen_scan_id = :scan
                  WHERE id = :id;",
                 named_params! {
@@ -721,6 +831,7 @@ fn write_track(
                     ":year": m.year.map(i64::from), ":duration": m.duration_ms as i64,
                     ":bitrate": m.bitrate.map(i64::from), ":sample_rate": m.sample_rate.map(i64::from),
                     ":channels": m.channels.map(i64::from), ":dup": duplicate_of, ":visible": is_visible,
+                    ":artwork_id": artwork_id,
                     ":now": now, ":scan": scan_id,
                 },
             )?;
@@ -731,10 +842,10 @@ fn write_track(
                 "INSERT INTO tracks (folder_id, rel_path, file_size, mtime_ms, fingerprint, format, codec, title,
                         title_sort, artist_id, artist_display, album_id, track_no, track_total, disc_no, disc_total,
                         year, duration_ms, bitrate, sample_rate, channels, status, duplicate_of, is_visible,
-                        added_at, updated_at, last_seen_scan_id)
+                        artwork_id, artwork_scanned, added_at, updated_at, last_seen_scan_id)
                  VALUES (:folder, :rel_path, :size, :mtime, :fp, :format, :codec, :title, :title_sort, :artist_id,
                         :artist, :album_id, :track_no, :track_total, :disc_no, :disc_total, :year, :duration,
-                        :bitrate, :sample_rate, :channels, 'ok', :dup, :visible, :now, :now, :scan);",
+                        :bitrate, :sample_rate, :channels, 'ok', :dup, :visible, :artwork_id, 1, :now, :now, :scan);",
                 named_params! {
                     ":folder": folder_id, ":rel_path": p.rel_path, ":size": p.size, ":mtime": p.mtime_ms,
                     ":fp": p.fingerprint, ":format": p.ext, ":codec": m.codec, ":title": title,
@@ -744,6 +855,7 @@ fn write_track(
                     ":disc_total": m.disc_total.map(i64::from), ":year": m.year.map(i64::from),
                     ":duration": m.duration_ms as i64, ":bitrate": m.bitrate.map(i64::from),
                     ":sample_rate": m.sample_rate.map(i64::from), ":channels": m.channels.map(i64::from),
+                    ":artwork_id": artwork_id,
                     ":dup": duplicate_of, ":visible": is_visible, ":now": now, ":scan": scan_id,
                 },
             )?;

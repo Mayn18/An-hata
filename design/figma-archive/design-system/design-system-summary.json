@@ -1,0 +1,62 @@
+{
+  "themes": ["Obsidian", "Parchment", "Midnight"],
+  "defaultTheme": "Obsidian",
+  "retrievedVariables": {
+    "file": "variables.json",
+    "collectionCount": 4,
+    "variableCount": 57,
+    "colorVariableCount": 45,
+    "scaleVariableCount": 12,
+    "exactFigmaValuesRetrieved": true,
+    "representations": ["normalized RGBA from Figma", "derived 8-bit RGB", "derived HEX"]
+  },
+  "typography": {
+    "headings": "Fredoka",
+    "ui": "Nunito",
+    "timeCodes": "IBM Plex Mono"
+  },
+  "spacing": [4,8,12,16,24,32,48],
+  "radius": {
+    "menuRow": 12,
+    "buttonSearchNav": 20,
+    "trackRow": 22,
+    "panelDialog": 28,
+    "playerPill": 36
+  },
+  "rowHeight": 64,
+  "controlHeightRange": [40,44],
+  "minimumHitTarget": 32,
+  "hitTargetGuidance": {
+    "spacingSizingAnnotation": ">=36 px",
+    "accessibilityAnnotation": ">=32 px high"
+  },
+  "retrievedScaleTokens": {
+    "space/1": 4,
+    "space/2": 8,
+    "space/3": 12,
+    "space/4": 16,
+    "space/5": 24,
+    "space/6": 32,
+    "space/7": 48,
+    "radius/s": 6,
+    "radius/m": 8,
+    "radius/l": 12,
+    "size/control": 36,
+    "size/row": 52
+  },
+  "contrast": {
+    "text": ">=4.5:1",
+    "uiEdge": ">=3:1"
+  },
+  "iconSet": "Lucide",
+  "iconStrokeWidth": 1.75,
+  "shadow": "Glass surfaces carry a soft drop shadow (0 10 32, 0.32 black on dark themes) plus a 1 px top inner highlight; see screens/additional-frame-specs.md",
+  "effect": "Translucent glass with background blur on the sidebar (30), player bar (32), menus, dialogs, toasts and the compact queue overlay, over accent-tinted ambient glows; the content layer stays solid",
+  "themeDescriptions": {"Obsidian": "Graphite, orange accent", "Parchment": "Warm cream, rust accent", "Midnight": "Deep teal, cyan accent"},
+  "supersededAnnotations": ["Direction page: plum-black surfaces, coral accent, plum/coral and teal/mint theme names", "Direction page: surfaces are opaque and the only blur is the Now Playing glow", "Settings theme cards: Dark plum, coral accent; Deep teal, mint accent", "rowHeight 64 (row pitch in the reference is 52, matching size/row)"],
+  "variableValues": "Exact values retrieved through the Figma Plugin API and preserved in variables.json; see per-collection modes.",
+  "textStyles": "Font families are documented in the source page and screen contexts; formal text-style definitions were not retrieved.",
+  "effectStyles": "Source annotations describe one overlay shadow and the Now Playing glow; formal effect-style definitions were not retrieved.",
+  "sourceNode": "8:65",
+  "sourceNodeNames": ["Colour tokens","Typography","Spacing, sizing and effects","Accessibility"]
+}

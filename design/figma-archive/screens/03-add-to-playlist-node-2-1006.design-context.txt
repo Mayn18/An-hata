@@ -1,0 +1,792 @@
+const imgIconQueue = "https://www.figma.com/api/mcp/asset/fdef250b-6387-41dc-b5f1-615e0b8e15bf.svg";
+const imgIconNext = "https://www.figma.com/api/mcp/asset/042ce4ea-9f77-441c-ba10-19faa8e305b0.svg";
+const imgIconPrev = "https://www.figma.com/api/mcp/asset/2dad5f9d-48ee-4ee6-8f19-a410a3bd4b2e.svg";
+const imgIcon = "https://www.figma.com/api/mcp/asset/16149f7a-b6e7-4bae-b739-ec3ce44e21df.svg";
+const imgAmbientGlow = "https://www.figma.com/api/mcp/asset/d07984f9-a349-409c-a196-50dba4f556ec.svg";
+const imgAmbientGlow1 = "https://www.figma.com/api/mcp/asset/c0d34713-9336-4da3-95de-263bd119df00.svg";
+const imgAmbientGlow2 = "https://www.figma.com/api/mcp/asset/738d9970-118f-434e-b6f0-a9bb195aa20b.svg";
+const imgCover = "https://www.figma.com/api/mcp/asset/53d35a28-230e-4db3-bf41-142ad39a0b12.svg";
+const imgIcon1 = "https://www.figma.com/api/mcp/asset/14fcd4dc-1b87-4e01-9486-90264efa3f5f.svg";
+const imgIcon2 = "https://www.figma.com/api/mcp/asset/0effbac7-74cd-477b-a139-0ffc568fd840.svg";
+const imgIcon3 = "https://www.figma.com/api/mcp/asset/f4b13df0-ba83-4ab7-90ab-2698fdf86e46.svg";
+const imgIcon4 = "https://www.figma.com/api/mcp/asset/bc6ee0b9-1cac-4cfa-8a7c-2dfca8c10f97.svg";
+const imgIcon5 = "https://www.figma.com/api/mcp/asset/64960b8b-9848-4544-bfd0-90748342e07d.svg";
+const imgIcon6 = "https://www.figma.com/api/mcp/asset/7e810536-f99a-48a1-a9ef-b803afbc629a.svg";
+const imgIcon7 = "https://www.figma.com/api/mcp/asset/32c22977-4157-4d01-b6ce-6e2d75aa6eb8.svg";
+const imgIcon8 = "https://www.figma.com/api/mcp/asset/a73056e0-3c2d-4459-915f-7dff59f2436e.svg";
+const imgIcon9 = "https://www.figma.com/api/mcp/asset/9e115af9-1eb0-437f-8ef6-89f50a7110ea.svg";
+const imgIcon10 = "https://www.figma.com/api/mcp/asset/061f2fe8-2c7f-4e8a-a523-32a30c14595a.svg";
+const imgEllipse = "https://www.figma.com/api/mcp/asset/00ccddd5-c945-45a2-8959-dd83db6f5965.svg";
+const imgEllipse1 = "https://www.figma.com/api/mcp/asset/6bc3a845-4e97-48a9-9ddd-c0bce99bd7ba.svg";
+const imgEllipse2 = "https://www.figma.com/api/mcp/asset/2be84056-8cc1-44bd-8ca7-fd7abcbcab84.svg";
+const imgIcon11 = "https://www.figma.com/api/mcp/asset/3069e82e-e332-4a16-8616-3a4f6288d65f.svg";
+const imgThumb = "https://www.figma.com/api/mcp/asset/176a83fa-4c93-497a-b44a-7d2eccf3bfd3.svg";
+const imgIcon12 = "https://www.figma.com/api/mcp/asset/bfef4c3f-b1af-413d-8138-4579db2eb452.svg";
+const imgIcon13 = "https://www.figma.com/api/mcp/asset/8d366510-de14-4ef2-929d-58ade223bc9f.svg";
+const imgThumb1 = "https://www.figma.com/api/mcp/asset/b4adff55-7fec-4ac9-8511-ad7a43aa2cb5.svg";
+const imgIcon14 = "https://www.figma.com/api/mcp/asset/59b33baa-dcd5-4d29-a2c2-9f2d118f314d.svg";
+const imgThumb2 = "https://www.figma.com/api/mcp/asset/404e53a2-96f4-4f51-a295-7fc2b681b1cc.svg";
+const imgThumb3 = "https://www.figma.com/api/mcp/asset/72eadf72-cf04-47c2-9d36-d8a2eb9b350b.svg";
+const imgThumb4 = "https://www.figma.com/api/mcp/asset/f33f7535-ae1d-4641-92ba-1a8cf723e0fd.svg";
+const imgThumb5 = "https://www.figma.com/api/mcp/asset/8cb885e7-aeb1-41c7-83c7-fe380f1ebb95.svg";
+const imgCover1 = "https://www.figma.com/api/mcp/asset/639481c4-99b4-42a5-9d88-e39c84812f53.svg";
+const imgIcon15 = "https://www.figma.com/api/mcp/asset/26945c57-2055-4a1f-b8c6-952c8f0e566a.svg";
+const imgIcon16 = "https://www.figma.com/api/mcp/asset/42b41dd8-fe1f-423b-aa41-6b0d6ea93aa1.svg";
+const imgIcon17 = "https://www.figma.com/api/mcp/asset/a2b7602e-e978-4cda-8fe7-54a1607ef18e.svg";
+const imgThumb6 = "https://www.figma.com/api/mcp/asset/42b673d1-0b56-4a2f-9c7d-36eb830f680d.svg";
+const imgIcon18 = "https://www.figma.com/api/mcp/asset/8132ea8b-b7a3-4ea3-a664-17297990da2b.svg";
+const imgIcon19 = "https://www.figma.com/api/mcp/asset/493065bb-008b-432d-a6c4-2c6499d02cc0.svg";
+const imgVolume = "https://www.figma.com/api/mcp/asset/1f57ae33-34ad-4d69-ab7f-c499ba580ee9.svg";
+const imgIcon20 = "https://www.figma.com/api/mcp/asset/c4092439-d951-4511-adf7-a91f2210f49a.svg";
+const imgIcon21 = "https://www.figma.com/api/mcp/asset/76cbfeb5-8b04-4525-a55e-2696ea8c7fd4.svg";
+const imgIcon22 = "https://www.figma.com/api/mcp/asset/a93cbbb6-cfe5-41dd-a569-ebab1678968a.svg";
+const imgIcon23 = "https://www.figma.com/api/mcp/asset/abff9b6a-6102-42b1-9126-2d43899e698f.svg";
+
+function IconQueue({ className }: { className?: string }) {
+  return (
+    <div className={className || "relative size-[24px]"} data-node-id="1:102" data-name="Icon/queue">
+      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconQueue} />
+    </div>
+  );
+}
+
+function IconNext({ className }: { className?: string }) {
+  return (
+    <div className={className || "relative size-[24px]"} data-node-id="1:151" data-name="Icon/next">
+      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconNext} />
+    </div>
+  );
+}
+
+function IconPrev({ className }: { className?: string }) {
+  return (
+    <div className={className || "relative size-[24px]"} data-node-id="1:147" data-name="Icon/prev">
+      <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIconPrev} />
+    </div>
+  );
+}
+
+type SearchFieldProps = {
+  className?: string;
+  state?: "Empty";
+};
+
+function SearchField({ className, state = "Empty" }: SearchFieldProps) {
+  return (
+    <div className={className || "bg-[var(--color-surface,#18191f)] border border-[var(--color-strong,#6b6e7b)] border-solid content-stretch flex gap-[10px] h-[44px] items-center pl-[16px] pr-[10px] relative rounded-[22px] w-[360px]"} data-node-id="1:531">
+      <div className="relative shrink-0 size-[16px]" data-node-id="1:532" data-name="icon">
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon} />
+      </div>
+      <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink3,#b4b7c2)] text-ellipsis whitespace-nowrap" data-node-id="1:535">
+        Search titles, artists, albums
+      </p>
+      <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="1:536">
+        Ctrl K
+      </p>
+    </div>
+  );
+}
+
+export default function Component03AddToPlaylist() {
+  return (
+    <div className="bg-[var(--color-bg,#0f1016)] content-stretch flex flex-col gap-[16px] items-start p-[16px] relative size-full" data-node-id="2:1006" data-name="03 Add to playlist">
+      <div className="absolute left-[-160px] size-[520px] top-[36px]" data-node-id="18:11763" data-name="ambient glow">
+        <div className="absolute inset-[-30.77%]">
+          <img alt="" className="block max-w-none size-full" src={imgAmbientGlow} />
+        </div>
+      </div>
+      <div className="absolute left-[680px] size-[560px] top-[340px]" data-node-id="18:11762" data-name="ambient glow">
+        <div className="absolute inset-[-28.57%]">
+          <img alt="" className="block max-w-none size-full" src={imgAmbientGlow1} />
+        </div>
+      </div>
+      <div className="absolute left-[462px] size-[420px] top-[-220px]" data-node-id="18:11761" data-name="ambient glow">
+        <div className="absolute inset-[-38.1%]">
+          <img alt="" className="block max-w-none size-full" src={imgAmbientGlow2} />
+        </div>
+      </div>
+      <div className="content-stretch flex flex-[1_0_0] gap-[16px] items-start min-h-px relative w-full" data-node-id="2:1007" data-name="body">
+        <div className="border border-[rgba(255,255,255,0.34)] border-solid content-stretch drop-shadow-[0px_10px_16px_rgba(0,0,0,0.32)] flex flex-col gap-[2px] h-full items-start pb-[12px] pt-[16px] px-[12px] relative rounded-[28px] shrink-0 w-[216px]" data-node-id="2:1008" data-name="Sidebar">
+          <div aria-hidden className="absolute backdrop-blur-[15px] bg-[var(--color-surface,rgba(24,25,31,0.55))] inset-0 pointer-events-none rounded-[28px]" />
+          <div className="content-stretch flex gap-[10px] items-center pb-[12px] px-[6px] relative shrink-0" data-node-id="2:1009" data-name="Frame">
+            <div className="relative shrink-0 size-[26px]" data-node-id="2:1010" data-name="Cover">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCover} />
+            </div>
+            <p className="[word-break:break-word] font-['Fredoka:Medium'] font-medium leading-[26px] relative shrink-0 text-[19px] text-[color:var(--color-ink,#f2f3f8)] whitespace-nowrap" data-node-id="2:1016" style={{ fontVariationSettings: '"wdth" 100' }}>
+              Anāhata
+            </p>
+          </div>
+          <a className="bg-[var(--color-selected,#482c1b)] content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1017" data-name="go:songs">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1017;1:402" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon1} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1017;1:407">
+              Songs
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1017;1:408">
+              1,248
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1025" data-name="go:albums">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1025;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon2} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1025;1:391">
+              Albums
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1025;1:392">{` `}</p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1037" data-name="go:nowplaying">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1037;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon3} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1037;1:391">
+              Now Playing
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1037;1:392">{` `}</p>
+          </a>
+          <div className="content-stretch flex items-center pb-[4px] pl-[10px] pt-[16px] relative shrink-0 w-full" data-node-id="2:1051" data-name="Frame">
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] min-w-px overflow-hidden relative text-[11px] text-[color:var(--color-ink3,#b4b7c2)] text-ellipsis tracking-[1px] whitespace-nowrap" data-node-id="2:1052">
+              PLAYLISTS
+            </p>
+            <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[6px] shrink-0 size-[28px]" data-node-id="2:1053" data-name="go:newplaylist">
+              <div className="relative shrink-0 size-[16px]" data-node-id="2:1054" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon4} />
+              </div>
+            </a>
+          </div>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1057" data-name="go:playlist">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1057;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon5} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1057;1:391">
+              Night Watch
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1057;1:392">
+              14
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1070" data-name="go:playlist">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1070;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon6} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1070;1:391">
+              Long Road Home
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1070;1:392">
+              32
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1083" data-name="go:playlist">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1083;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon7} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1083;1:391">
+              Writing — Deep Focus
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1083;1:392">
+              47
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1096" data-name="go:playlist">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1096;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon8} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1096;1:391">
+              Ember Court
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1096;1:392">
+              9
+            </p>
+          </a>
+          <div className="flex-[1_0_0] min-h-px relative w-full" data-node-id="2:1109" data-name="spacer" />
+          <a className="content-stretch cursor-pointer flex gap-[12px] h-[36px] items-center pl-[14px] pr-[10px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1110" data-name="go:settings">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1110;1:386" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon9} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1110;1:391">
+              Settings
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1110;1:392">{` `}</p>
+          </a>
+          <div className="border-[var(--color-line,#34363e)] border-solid border-t content-stretch flex flex-col gap-[6px] items-start pt-[10px] px-[10px] relative shrink-0 w-full" data-node-id="2:1120" data-name="libraryStatus">
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="2:1121">
+              Local library · 2 folders
+            </p>
+            <a className="content-stretch cursor-pointer flex gap-[6px] h-[24px] items-center relative shrink-0" data-node-id="2:1122" data-name="go:scanning">
+              <div className="relative shrink-0 size-[14px]" data-node-id="2:1123" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon10} />
+              </div>
+              <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[18px] relative shrink-0 text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-left whitespace-nowrap" data-node-id="2:1128">
+                Rescan
+              </p>
+            </a>
+          </div>
+          <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,0.16)]" />
+        </div>
+        <div className="bg-[var(--color-surface,#18191f)] content-stretch flex flex-[1_0_0] flex-col h-full items-start min-w-px overflow-clip relative rounded-[28px]" data-node-id="2:1129" data-name="main">
+          <div className="content-stretch flex items-center pb-[10px] pt-[14px] px-[24px] relative shrink-0 w-full" data-node-id="2:1130" data-name="topbar">
+            <SearchField className="bg-[var(--color-surface,#18191f)] border border-[var(--color-strong,#6b6e7b)] border-solid content-stretch cursor-pointer flex gap-[10px] h-[44px] items-center pl-[16px] pr-[10px] relative rounded-[22px] shrink-0 w-[360px]" />
+          </div>
+          <div className="content-stretch flex gap-[12px] items-end pb-[12px] pt-[6px] px-[24px] relative shrink-0 w-full" data-node-id="2:1206" data-name="pageHead">
+            <div className="content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px relative" data-node-id="2:1207" data-name="Frame">
+              <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-accent,#fa934e)] tracking-[1px] whitespace-nowrap" data-node-id="12:12007">
+                GOOD EVENING
+              </p>
+              <p className="[word-break:break-word] font-['Fredoka:SemiBold'] font-semibold leading-[38px] min-w-full overflow-hidden relative shrink-0 text-[32px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis tracking-[-0.3px] w-[min-content] whitespace-nowrap" data-node-id="2:1208" style={{ fontVariationSettings: '"wdth" 100' }}>
+                All songs
+              </p>
+              <div className="content-stretch flex gap-[6px] items-start overflow-clip relative shrink-0" data-node-id="13:11820" data-name="stats">
+                <div className="bg-[var(--color-raised,#212229)] content-stretch flex gap-[6px] items-center overflow-clip pl-[8px] pr-[12px] py-[4px] relative rounded-[14px] shrink-0" data-node-id="13:11821" data-name="Frame">
+                  <div className="relative shrink-0 size-[8px]" data-node-id="13:11822" data-name="Ellipse">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse} />
+                  </div>
+                  <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] whitespace-nowrap" data-node-id="13:11823">
+                    1,248 songs · 200 loaded
+                  </p>
+                </div>
+                <div className="bg-[var(--color-raised,#212229)] content-stretch flex gap-[6px] items-center overflow-clip pl-[8px] pr-[12px] py-[4px] relative rounded-[14px] shrink-0" data-node-id="13:11824" data-name="Frame">
+                  <div className="relative shrink-0 size-[8px]" data-node-id="13:11825" data-name="Ellipse">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse1} />
+                  </div>
+                  <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] whitespace-nowrap" data-node-id="13:11826">
+                    96 albums
+                  </p>
+                </div>
+                <div className="bg-[var(--color-raised,#212229)] content-stretch flex gap-[6px] items-center overflow-clip pl-[8px] pr-[12px] py-[4px] relative rounded-[14px] shrink-0" data-node-id="13:11827" data-name="Frame">
+                  <div className="relative shrink-0 size-[8px]" data-node-id="13:11828" data-name="Ellipse">
+                    <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse2} />
+                  </div>
+                  <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] whitespace-nowrap" data-node-id="13:11829">
+                    4 playlists
+                  </p>
+                </div>
+              </div>
+            </div>
+            <a className="bg-[var(--color-accent,#fa934e)] content-stretch cursor-pointer flex gap-[8px] h-[36px] items-center justify-center px-[20px] relative rounded-[20px] shrink-0" data-node-id="2:1210" data-name="go:songs">
+              <div className="relative shrink-0 size-[16px]" data-node-id="I2:1210;1:267" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon11} />
+              </div>
+              <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[18px] relative shrink-0 text-[13px] text-[color:var(--color-onAccent,#241004)] text-left whitespace-nowrap" data-node-id="I2:1210;1:269">
+                Play loaded (200)
+              </p>
+            </a>
+          </div>
+          <div className="content-stretch flex flex-[1_0_0] flex-col items-start min-h-px overflow-clip px-[16px] relative w-full" data-node-id="2:1214" data-name="table">
+            <div className="border-[var(--color-line,#34363e)] border-b border-solid content-stretch flex gap-[12px] h-[28px] items-center pl-[10px] pr-[12px] relative shrink-0 w-full" data-node-id="2:1215" data-name="Frame">
+              <div className="content-stretch flex items-center justify-center relative shrink-0 w-[32px]" data-node-id="2:1216" data-name="Frame">
+                <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-ink3,#b4b7c2)] tracking-[1px] whitespace-nowrap" data-node-id="2:1217">
+                  #
+                </p>
+              </div>
+              <div className="content-stretch flex flex-[1_0_0] items-center min-w-px pl-[56px] relative" data-node-id="2:1218" data-name="Frame">
+                <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-ink3,#b4b7c2)] tracking-[1px] whitespace-nowrap" data-node-id="2:1219">
+                  TITLE
+                </p>
+              </div>
+              <div className="content-stretch flex items-center relative shrink-0 w-[180px]" data-node-id="2:1220" data-name="Frame">
+                <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-ink3,#b4b7c2)] tracking-[1px] whitespace-nowrap" data-node-id="2:1221">
+                  ARTIST
+                </p>
+              </div>
+              <div className="content-stretch flex items-center relative shrink-0 w-[180px]" data-node-id="2:1222" data-name="Frame">
+                <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-ink3,#b4b7c2)] tracking-[1px] whitespace-nowrap" data-node-id="2:1223">
+                  ALBUM
+                </p>
+              </div>
+              <div className="content-stretch flex items-center justify-end relative shrink-0 w-[44px]" data-node-id="2:1224" data-name="Frame">
+                <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[16px] relative shrink-0 text-[11px] text-[color:var(--color-ink3,#b4b7c2)] tracking-[1px] whitespace-nowrap" data-node-id="2:1225">
+                  TIME
+                </p>
+              </div>
+              <div className="h-px relative shrink-0 w-[76px]" data-node-id="2:1226" data-name="Frame" />
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1227" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1227;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1227;1:420">
+                  1
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1227;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1227;1:421">
+                A Map of Rain
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1227;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1227;1:423">
+                  The Quiet Cartographers
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1227;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1227;1:425">
+                  Field Notes from Elsewhere
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1227;1:426">
+                4:02
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1227;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1227;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1227;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1227;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1248" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1248;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1248;1:420">
+                  2
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1248;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb1} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1248;1:421">
+                Ashes of the Ninth Gate
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1248;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1248;1:423">{`Sable & Fen`}</p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1248;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1248;1:425">
+                  Ember Court
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1248;1:426">
+                5:31
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1248;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1248;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1248;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1248;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="bg-[var(--color-selected,#482c1b)] content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1269" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1269;1:483" data-name="index">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1269;1:484" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon14} />
+                </div>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1269;11:444" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb2} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-accent,#fa934e)] text-ellipsis whitespace-nowrap" data-node-id="I2:1269;1:491">
+                Copper Tide
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1269;1:492" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1269;1:493">
+                  Juno Abara
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1269;1:494" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1269;1:495">
+                  Low Orbit
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1269;1:496">
+                3:48
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1269;1:497" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1269;1:499" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1269;1:498" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1269;1:505" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1296" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1296;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1296;1:420">
+                  4
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1296;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb3} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1296;1:421">
+                Drift Protocol
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1296;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1296;1:423">
+                  Kestrel Array
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1296;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1296;1:425">
+                  Signal / Noise
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1296;1:426">
+                6:12
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1296;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1296;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1296;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1296;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1317" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1317;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1317;1:420">
+                  5
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1317;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb1} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1317;1:421">
+                Hollow King
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1317;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1317;1:423">{`Sable & Fen`}</p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1317;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1317;1:425">
+                  Ember Court
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1317;1:426">
+                4:44
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1317;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1317;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1317;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1317;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1338" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1338;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1338;1:420">
+                  6
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1338;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb4} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1338;1:421">
+                Lanterns Over Vell
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1338;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1338;1:423">
+                  Ilse Varga
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1338;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1338;1:425">
+                  The Glass Harbor
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1338;1:426">
+                3:29
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1338;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1338;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1338;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1338;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1359" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1359;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1359;1:420">
+                  7
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1359;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb4} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1359;1:421">
+                Nine Moons Waning
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1359;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1359;1:423">
+                  Ilse Varga
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1359;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1359;1:425">
+                  The Glass Harbor
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1359;1:426">
+                5:05
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1359;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1359;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1359;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1359;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1380" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1380;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1380;1:420">
+                  8
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1380;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1380;1:421">
+                Orrery
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1380;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1380;1:423">
+                  The Quiet Cartographers
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1380;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1380;1:425">
+                  Field Notes from Elsewhere
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1380;1:426">
+                2:57
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1380;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1380;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1380;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1380;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+            <div className="content-stretch flex gap-[12px] h-[52px] items-center pl-[10px] pr-[12px] relative rounded-[22px] shrink-0 w-full" data-node-id="2:1401" data-name="TrackRow">
+              <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1401;1:419" data-name="index">
+                <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] whitespace-nowrap" data-node-id="I2:1401;1:420">
+                  9
+                </p>
+              </div>
+              <div className="relative shrink-0 size-[44px]" data-node-id="I2:1401;11:429" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb5} />
+              </div>
+              <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Bold'] font-bold leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="I2:1401;1:421">
+                Salt Road
+              </p>
+              <a className="content-stretch cursor-pointer flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1401;1:422" data-name="go:artist">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1401;1:423">
+                  Maren Hollis
+                </p>
+              </a>
+              <div className="content-stretch flex h-[36px] items-center relative shrink-0 w-[180px]" data-node-id="I2:1401;1:424" data-name="albumCol">
+                <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[18px] min-w-px overflow-hidden relative text-[13px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis whitespace-nowrap" data-node-id="I2:1401;1:425">
+                  Salt Road
+                </p>
+              </div>
+              <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-right w-[44px]" data-node-id="I2:1401;1:426">
+                4:18
+              </p>
+              <div className="content-stretch flex items-center justify-center opacity-0 relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1401;1:427" data-name="queueBtn">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1401;1:429" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon12} />
+                </div>
+              </div>
+              <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[32px]" data-node-id="I2:1401;1:428" data-name="go:menu">
+                <div className="relative shrink-0 size-[18px]" data-node-id="I2:1401;1:435" data-name="icon">
+                  <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon13} />
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute border border-[rgba(255,255,255,0.34)] border-solid content-stretch drop-shadow-[0px_10px_16px_rgba(0,0,0,0.32)] flex gap-[16px] h-[92px] items-center left-[16px] px-[20px] rounded-[36px] top-[612px] w-[1068px]" data-node-id="2:1137" data-name="PlayerBar">
+        <div aria-hidden className="absolute backdrop-blur-[16px] bg-[var(--color-surface,rgba(24,25,31,0.58))] inset-0 pointer-events-none rounded-[36px]" />
+        <a className="content-stretch cursor-pointer flex gap-[12px] items-center relative shrink-0 w-[280px]" data-node-id="I2:1137;1:675" data-name="go:nowplaying">
+          <div className="relative shrink-0 size-[56px]" data-node-id="I2:1137;1:676" data-name="cover">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgCover1} />
+          </div>
+          <div className="[word-break:break-word] content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-start min-w-px relative text-left whitespace-nowrap" data-node-id="I2:1137;1:682" data-name="meta">
+            <p className="font-['Nunito:Bold'] font-bold leading-[20px] overflow-hidden relative shrink-0 text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis w-full" data-node-id="I2:1137;1:683">
+              Copper Tide
+            </p>
+            <p className="font-['Nunito:Medium'] font-medium leading-[16px] overflow-hidden relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] text-ellipsis w-full" data-node-id="I2:1137;1:684">
+              Juno Abara
+            </p>
+          </div>
+        </a>
+        <div className="content-stretch flex flex-[1_0_0] flex-col gap-[2px] items-center min-w-px relative" data-node-id="I2:1137;1:685" data-name="transport">
+          <div className="content-stretch flex gap-[8px] items-center relative shrink-0" data-node-id="I2:1137;1:686" data-name="controls">
+            <div className="content-stretch flex items-center justify-center relative rounded-[8px] shrink-0 size-[36px]" data-node-id="I2:1137;1:687" data-name="shuffle">
+              <div className="relative shrink-0 size-[18px]" data-node-id="I2:1137;1:688" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon15} />
+              </div>
+            </div>
+            <div className="content-stretch flex items-center justify-center relative rounded-[8px] shrink-0 size-[36px]" data-node-id="I2:1137;1:694" data-name="previous">
+              <IconPrev className="relative shrink-0 size-[16px]" />
+            </div>
+            <div className="bg-[var(--color-accent,#fa934e)] content-stretch flex items-center justify-center relative rounded-[26px] shrink-0 size-[52px]" data-node-id="I2:1137;1:698" data-name="playpause">
+              <div className="relative shrink-0 size-[18px]" data-node-id="I2:1137;1:699" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon16} />
+              </div>
+            </div>
+            <div className="content-stretch flex items-center justify-center relative rounded-[8px] shrink-0 size-[36px]" data-node-id="I2:1137;1:702" data-name="nextbtn">
+              <IconNext className="relative shrink-0 size-[16px]" />
+            </div>
+            <div className="content-stretch flex items-center justify-center relative rounded-[8px] shrink-0 size-[36px]" data-node-id="I2:1137;1:706" data-name="repeat">
+              <div className="relative shrink-0 size-[18px]" data-node-id="I2:1137;1:707" data-name="icon">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon17} />
+              </div>
+            </div>
+          </div>
+          <div className="content-stretch flex gap-[8px] items-center relative shrink-0 w-full" data-node-id="I2:1137;1:712" data-name="scrub">
+            <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] text-right w-[36px]" data-node-id="I2:1137;1:713">
+              1:48
+            </p>
+            <div className="content-stretch flex flex-[1_0_0] h-[24px] items-center min-w-px relative" data-node-id="I2:1137;1:714" data-name="seek">
+              <div className="bg-[var(--color-accent,#fa934e)] h-[8px] relative rounded-[4px] shrink-0 w-[151px]" data-node-id="I2:1137;1:715" data-name="done" />
+              <div className="relative shrink-0 size-[18px]" data-node-id="I2:1137;1:716" data-name="thumb">
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgThumb6} />
+              </div>
+              <div className="bg-[var(--color-strong,#6b6e7b)] flex-[1_0_0] h-[8px] min-w-px relative rounded-[4px]" data-node-id="I2:1137;1:717" data-name="rest" />
+            </div>
+            <p className="[word-break:break-word] font-['IBM_Plex_Mono:Regular'] leading-[16px] not-italic relative shrink-0 text-[12px] text-[color:var(--color-ink2,#dbdde9)] w-[36px]" data-node-id="I2:1137;1:718">
+              4:17
+            </p>
+          </div>
+        </div>
+        <div className="content-stretch flex gap-[6px] items-center justify-end relative shrink-0 w-[280px]" data-node-id="I2:1137;1:719" data-name="extras">
+          <a className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[8px] shrink-0 size-[36px]" data-node-id="I2:1137;1:720" data-name="go:nowplaying">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1137;1:721" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon18} />
+            </div>
+          </a>
+          <a className="border border-[var(--color-line,#34363e)] border-solid content-stretch cursor-pointer flex gap-[6px] h-[40px] items-center px-[10px] relative rounded-[20px] shrink-0" data-node-id="I2:1137;1:726" data-name="go:queue">
+            <IconQueue className="relative shrink-0 size-[18px]" />
+            <p className="[word-break:break-word] font-['Nunito:ExtraBold'] font-extrabold leading-[18px] relative shrink-0 text-[13px] text-[color:var(--color-ink,#f2f3f8)] text-left whitespace-nowrap" data-node-id="I2:1137;1:733">
+              Queue 12
+            </p>
+          </a>
+          <div className="content-stretch flex h-[36px] items-center justify-center relative shrink-0 w-[32px]" data-node-id="I2:1137;1:734" data-name="mute">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1137;1:735" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon19} />
+            </div>
+          </div>
+          <div className="h-[24px] relative shrink-0 w-[88px]" data-node-id="I2:1137;1:739" data-name="volume">
+            <div className="absolute inset-[0_-1.14%_0_0]">
+              <img alt="" className="block max-w-none size-full" src={imgVolume} />
+            </div>
+          </div>
+        </div>
+        <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,0.16)]" />
+      </div>
+      <button className="absolute bg-[rgba(0,0,0,0.6)] block cursor-pointer h-[720px] left-0 top-0 w-[1100px]" data-node-id="2:1428" data-name="go:back" />
+      <div className="absolute border border-[rgba(255,255,255,0.34)] border-solid content-stretch drop-shadow-[0px_10px_16px_rgba(0,0,0,0.32)] flex flex-col gap-[14px] items-start left-[340px] px-[28px] py-[24px] rounded-[32px] top-[150px] w-[420px]" data-node-id="2:1429" data-name="Dialog">
+        <div aria-hidden className="absolute backdrop-blur-[20px] bg-[var(--color-raised,rgba(33,34,41,0.7))] inset-0 pointer-events-none rounded-[32px]" />
+        <div className="content-stretch flex items-center relative shrink-0 w-full" data-node-id="2:1430" data-name="Frame">
+          <p className="[word-break:break-word] flex-[1_0_0] font-['Fredoka:Medium'] font-medium leading-[26px] min-w-px overflow-hidden relative text-[19px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis whitespace-nowrap" data-node-id="2:1431" style={{ fontVariationSettings: '"wdth" 100' }}>
+            Add to playlist
+          </p>
+          <button className="content-stretch cursor-pointer flex items-center justify-center relative rounded-[20px] shrink-0 size-[40px]" data-node-id="2:1432" data-name="go:back">
+            <div className="relative shrink-0 size-[18px]" data-node-id="I2:1432;1:360" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon20} />
+            </div>
+          </button>
+        </div>
+        <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[18px] relative shrink-0 text-[13px] text-[color:var(--color-ink2,#dbdde9)] w-full" data-node-id="2:1442">{`Hollow King · Sable & Fen`}</p>
+        <div className="content-stretch flex flex-col gap-[2px] items-start relative shrink-0 w-full" data-node-id="2:1443" data-name="Frame">
+          <a className="bg-[var(--color-hover,#2b2c33)] content-stretch cursor-pointer flex gap-[10px] h-[34px] items-center px-[10px] relative rounded-[12px] shrink-0 w-full" data-node-id="2:1444" data-name="go:added">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1444;1:572" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon21} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1444;1:578">
+              Night Watch
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1444;1:579">
+              14 tracks
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[10px] h-[34px] items-center px-[10px] relative rounded-[12px] shrink-0 w-full" data-node-id="2:1458" data-name="go:added">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1458;1:563" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon22} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1458;1:569">
+              Long Road Home
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1458;1:570">
+              Already added
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[10px] h-[34px] items-center px-[10px] relative rounded-[12px] shrink-0 w-full" data-node-id="2:1468" data-name="go:added">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1468;1:563" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon21} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1468;1:569">
+              Writing — Deep Focus
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1468;1:570">
+              47 tracks
+            </p>
+          </a>
+          <a className="content-stretch cursor-pointer flex gap-[10px] h-[34px] items-center px-[10px] relative rounded-[12px] shrink-0 w-full" data-node-id="2:1482" data-name="go:added">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1482;1:563" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon21} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1482;1:569">
+              Ember Court
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1482;1:570">
+              9 tracks
+            </p>
+          </a>
+          <div className="bg-[var(--color-line,#34363e)] h-px relative shrink-0 w-full" data-node-id="2:1496" data-name="Frame" />
+          <a className="content-stretch cursor-pointer flex gap-[10px] h-[34px] items-center px-[10px] relative rounded-[12px] shrink-0 w-full" data-node-id="2:1497" data-name="go:newplaylist">
+            <div className="relative shrink-0 size-[16px]" data-node-id="I2:1497;1:563" data-name="icon">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgIcon23} />
+            </div>
+            <p className="[word-break:break-word] flex-[1_0_0] font-['Nunito:Medium'] font-medium leading-[20px] min-w-px overflow-hidden relative text-[14px] text-[color:var(--color-ink,#f2f3f8)] text-ellipsis text-left whitespace-nowrap" data-node-id="I2:1497;1:569">
+              New playlist with this song
+            </p>
+            <p className="[word-break:break-word] font-['Nunito:Medium'] font-medium leading-[16px] relative shrink-0 text-[12px] text-[color:var(--color-ink3,#b4b7c2)] text-left whitespace-nowrap" data-node-id="I2:1497;1:570">{` `}</p>
+          </a>
+        </div>
+        <div className="absolute inset-0 pointer-events-none rounded-[inherit] shadow-[inset_0px_1px_0px_0px_rgba(255,255,255,0.16)]" />
+      </div>
+    </div>
+  );
+}SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.These styles are contained in the design: Heading / 18: Font(family: "Fredoka", style: Medium, size: 19, weight: 500, lineHeight: 26, letterSpacing: 0), Body strong / 14: Font(family: "Nunito", style: Bold, size: 14, weight: 700, lineHeight: 20, letterSpacing: 0), Caption / 12: Font(family: "Nunito", style: Medium, size: 12, weight: 500, lineHeight: 16, letterSpacing: 0), Overline / 11: Font(family: "Nunito", style: ExtraBold, size: 11, weight: 800, lineHeight: 16, letterSpacing: 1), Button / 13: Font(family: "Nunito", style: ExtraBold, size: 13, weight: 800, lineHeight: 18, letterSpacing: 0), Body / 14: Font(family: "Nunito", style: Medium, size: 14, weight: 500, lineHeight: 20, letterSpacing: 0), Title / 30: Font(family: "Fredoka", style: SemiBold, size: 32, weight: 600, lineHeight: 38, letterSpacing: -0.30000001192092896), Timecode / 12: Font(family: "IBM Plex Mono", style: Regular, size: 12, weight: 400, lineHeight: 16, letterSpacing: 0), Small / 13: Font(family: "Nunito", style: Medium, size: 13, weight: 500, lineHeight: 18, letterSpacing: 0).Component descriptions: The following components have usage descriptions or documentation links defined in Figma. These descriptions provide important context about the intended usage, best practices, and any constraints for each component. Follow these guidelines when implementing or using these components.
+
+## Cover
+**Node ID:** 1:260
+
+Generated cover. Colours come from a palette picked per album or track name in the UI; the app has no artwork.The generated code contains image and SVG URL constants, e.g. const image = 'https://www.figma.com/api/mcp/asset/550e8400-e29b-41d4-a716-446655440000.png'. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.

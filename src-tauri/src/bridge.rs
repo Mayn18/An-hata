@@ -27,6 +27,8 @@ pub fn queue_from_rows(rows: Vec<TrackRow>, start_track_id: Option<i64>) -> (Vec
             path: PathBuf::from(&r.folder_location).join(&r.rel_path),
             title: r.title,
             artist: r.artist,
+            album: r.album,
+            artwork_id: r.artwork_id,
         })
         .collect();
     (items, start)
@@ -43,6 +45,7 @@ mod tests {
             artist: "A".into(),
             album: "B".into(),
             duration_ms: 1000,
+            artwork_id: None,
             rel_path: format!("sub/{title}.flac"),
             folder_location: "/music".into(),
         }

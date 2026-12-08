@@ -1,0 +1,74 @@
+{
+  "sourceFileKey": "XjWeLfWNPwhvpm56pBiSxl",
+  "currentPlan": "Starter",
+  "mcpLimitReached": true,
+  "additionalFigmaMcpCallsStopped": true,
+  "errors": [
+    {
+      "tool": "figma-get_variable_defs",
+      "nodeId": "0:1",
+      "status": "failed",
+      "error": "MCP server 'figma': You currently have nothing selected. You need to select a layer first before using this tool.",
+      "followUp": "Recovered variables through Figma Plugin API local variable collections."
+    },
+    {
+      "tool": "figma-get_design_context",
+      "nodeId": "0:1",
+      "status": "failed",
+      "error": "MCP server 'figma': You currently have nothing selected. You need to select a layer first before using this tool."
+    },
+    {
+      "tool": "figma-get_design_context",
+      "nodeId": "1:2",
+      "status": "failed",
+      "error": "MCP server 'figma': You currently have nothing selected. You need to select a layer first before using this tool."
+    },
+    {
+      "tool": "figma-use_figma",
+      "nodeId": "1:3",
+      "status": "failed",
+      "error": "TypeError: node.componentId: no such property 'componentId' on FRAME node.",
+      "followUp": "Retried with guarded property access."
+    },
+    {
+      "tool": "figma-use_figma",
+      "nodeId": "1:3",
+      "status": "failed",
+      "error": "Return value exceeds the 48000-byte limit (10434190 bytes). Canvas edits from this run were not committed.",
+      "followUp": "Retried as a compact extraction of top-level frame metadata, reactions, variables and modes; succeeded."
+    },
+    {
+      "tool": "figma-get_context_for_code_connect",
+      "nodeId": "1:358",
+      "status": "not-supported",
+      "error": "You need a Dev or Full seat on an Organization or Enterprise plan to use Code Connect."
+    },
+    {
+      "tool": "figma-get_design_context",
+      "nodeIds": [
+        "2:1508",
+        "2:1936",
+        "2:2253"
+      ],
+      "status": "failed",
+      "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan."
+    },
+    {
+      "tool": "figma-get_screenshot",
+      "nodeIds": [
+        "2:1006",
+        "2:1508",
+        "2:1936",
+        "2:2253"
+      ],
+      "status": "failed",
+      "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan."
+    },
+    {
+      "tool": "Figma browser UI",
+      "url": "https://www.figma.com/design/XjWeLfWNPwhvpm56pBiSxl/An%C4%81hata-%E2%80%94-Resonance-Redesign?node-id=2-1508",
+      "status": "not-supported",
+      "error": "The browser displayed \"Get started for free to view this file\" and required sign-in; no authenticated session was available."
+    }
+  ]
+}

@@ -88,7 +88,15 @@ impl PlayerObserver for Recorder {
 }
 
 fn item(id: u64, name: &str) -> QueueItem {
-    QueueItem { id, track_id: id as i64, path: PathBuf::from(format!("/m/{name}.flac")), title: name.into(), artist: "A".into() }
+    QueueItem {
+        id,
+        track_id: id as i64,
+        path: PathBuf::from(format!("/m/{name}.flac")),
+        title: name.into(),
+        artist: "A".into(),
+        album: "Album".into(),
+        artwork_id: None,
+    }
 }
 
 fn player(names: &[&str]) -> (Player<FakeBackend>, Arc<Recorder>) {
@@ -393,6 +401,38 @@ fn failed_pause_is_reported_without_claiming_the_player_paused() {
         .error
         .unwrap()
         .contains("Failed to pause playback"));
+}
+
+#[test]
+fn lost_output_is_reported_and_recovery_clears_the_error() {
+    let (mut p, rec) = player(&["a"]);
+    p.backend_mut().events.push_back(EngineEvent::OutputLost { message: "alsa poll failed".into() });
+    p.tick();
+    assert_eq!(p.status(), PlaybackStatus::Playing, "a lost device must not stop the queue");
+    assert_eq!(errors(&rec), 1);
+    assert!(p.state().error.unwrap().contains("alsa poll failed"));
+
+    p.backend_mut().events.push_back(EngineEvent::OutputRecovered);
+    p.tick();
+    assert!(p.state().error.is_none());
+    assert!(rec.0.lock().unwrap().iter().any(|e| matches!(e, PlayerEvent::ErrorCleared)));
+}
+
+#[test]
+fn output_loss_while_paused_is_recovered_when_play_resumes() {
+    let (mut p, _) = player(&["a"]);
+    p.handle(PlayerCommand::Pause);
+    p.backend_mut().events.push_back(EngineEvent::OutputLost { message: "device gone".into() });
+
+    p.tick();
+    assert_eq!(p.status(), PlaybackStatus::Paused);
+    assert_eq!(p.backend().events.len(), 1, "track events stay deferred while paused");
+
+    p.backend_mut().events.push_back(EngineEvent::OutputRecovered);
+    p.handle(PlayerCommand::Play);
+    assert_eq!(p.status(), PlaybackStatus::Playing);
+    assert!(!p.backend().paused);
+    assert!(p.state().error.is_none());
 }
 
 #[test]

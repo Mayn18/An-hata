@@ -31,7 +31,7 @@ Labels: [Verified] [Limitation] [Assumption] [Unverified] [Recommendation].
 | B4 | `library_pick_and_add_folder` opens the dialog in Rust | Frontend dialog plugin → passes path | Frontend never supplies filesystem paths; smaller attack surface. [Unverified] exact dialog-plugin API; Android uses a document-tree picker |
 | B5 | Offset pagination + virtualised lists | Keyset pagination; load-all | Random scroll access; measured at 100k in M12 (fallback keyset) |
 | B6 | Explicit FTS maintenance in scanner transactions | Triggers; external-content FTS | Indexed text spans several tables |
-| B7 | Artwork via custom URI scheme `anahata-art://` | base64 over IPC; asset protocol with scope | No fs permission for WebView, cacheable. [Unverified] on Android |
+| B7 | Serve cached local artwork on demand by artwork id through the backend; the frontend receives an image data URL and never a filesystem path | custom URI scheme; scoped asset protocol | Keeps the WebView away from local paths; a custom scheme remains a possible optimization |
 | B8 | DB: 1 writer thread + 4 readers (WAL) | Single shared connection; r2d2 pool | Simple, no extra dependency, concurrent UI reads during scans |
 | B9 | Missing files kept 30 days before purge; unavailable folder ≠ deleted files | Delete immediately | External drives and temporary mounts must not destroy playlists |
 | B10 | No auto-play on launch (setting, default off); restore paused | – | Required by brief |

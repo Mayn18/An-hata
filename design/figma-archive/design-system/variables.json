@@ -1,0 +1,1226 @@
+{
+  "source": "Figma Plugin API local variables and collections; HEX/RGB8 are computed from the exact returned normalized RGBA values.",
+  "collectionCount": 4,
+  "variableCount": 57,
+  "collections": [
+    {
+      "id": "VariableCollectionId:1:4",
+      "name": "Color",
+      "defaultModeId": "1:0",
+      "modes": [
+        {
+          "modeId": "1:0",
+          "name": "Obsidian"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:1:5",
+          "name": "bg",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.05882352963089943,
+              "g": 0.062745101749897,
+              "b": 0.08627451211214066,
+              "a": 1,
+              "rgb8": {
+                "r": 15,
+                "g": 16,
+                "b": 22
+              },
+              "hex": "#0F1016"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:6",
+          "name": "surface",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.0941176488995552,
+              "g": 0.09803921729326248,
+              "b": 0.12156862765550613,
+              "a": 1,
+              "rgb8": {
+                "r": 24,
+                "g": 25,
+                "b": 31
+              },
+              "hex": "#18191F"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:7",
+          "name": "raised",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.12941177189350128,
+              "g": 0.13333334028720856,
+              "b": 0.16078431904315948,
+              "a": 1,
+              "rgb8": {
+                "r": 33,
+                "g": 34,
+                "b": 41
+              },
+              "hex": "#212229"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:8",
+          "name": "hover",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.16862745583057404,
+              "g": 0.1725490242242813,
+              "b": 0.20000000298023224,
+              "a": 1,
+              "rgb8": {
+                "r": 43,
+                "g": 44,
+                "b": 51
+              },
+              "hex": "#2B2C33"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:9",
+          "name": "selected",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.2823529541492462,
+              "g": 0.1725490242242813,
+              "b": 0.10588235408067703,
+              "a": 1,
+              "rgb8": {
+                "r": 72,
+                "g": 44,
+                "b": 27
+              },
+              "hex": "#482C1B"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:10",
+          "name": "line",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.20392157137393951,
+              "g": 0.21176470816135406,
+              "b": 0.24313725531101227,
+              "a": 1,
+              "rgb8": {
+                "r": 52,
+                "g": 54,
+                "b": 62
+              },
+              "hex": "#34363E"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:11",
+          "name": "strong",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.41960784792900085,
+              "g": 0.4313725531101227,
+              "b": 0.48235294222831726,
+              "a": 1,
+              "rgb8": {
+                "r": 107,
+                "g": 110,
+                "b": 123
+              },
+              "hex": "#6B6E7B"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:12",
+          "name": "ink",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.9490196108818054,
+              "g": 0.9529411792755127,
+              "b": 0.9725490212440491,
+              "a": 1,
+              "rgb8": {
+                "r": 242,
+                "g": 243,
+                "b": 248
+              },
+              "hex": "#F2F3F8"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:13",
+          "name": "ink2",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.8588235378265381,
+              "g": 0.8666666746139526,
+              "b": 0.9137254953384399,
+              "a": 1,
+              "rgb8": {
+                "r": 219,
+                "g": 221,
+                "b": 233
+              },
+              "hex": "#DBDDE9"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:14",
+          "name": "ink3",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.7058823704719543,
+              "g": 0.7176470756530762,
+              "b": 0.7607843279838562,
+              "a": 1,
+              "rgb8": {
+                "r": 180,
+                "g": 183,
+                "b": 194
+              },
+              "hex": "#B4B7C2"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:15",
+          "name": "accent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.9803921580314636,
+              "g": 0.5764706134796143,
+              "b": 0.30588236451148987,
+              "a": 1,
+              "rgb8": {
+                "r": 250,
+                "g": 147,
+                "b": 78
+              },
+              "hex": "#FA934E"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:16",
+          "name": "onAccent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.1411764770746231,
+              "g": 0.062745101749897,
+              "b": 0.01568627543747425,
+              "a": 1,
+              "rgb8": {
+                "r": 36,
+                "g": 16,
+                "b": 4
+              },
+              "hex": "#241004"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:17",
+          "name": "danger",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.9960784316062927,
+              "g": 0.5411764979362488,
+              "b": 0.5333333611488342,
+              "a": 1,
+              "rgb8": {
+                "r": 254,
+                "g": 138,
+                "b": 136
+              },
+              "hex": "#FE8A88"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:18",
+          "name": "warning",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.9333333373069763,
+              "g": 0.7686274647712708,
+              "b": 0.4117647111415863,
+              "a": 1,
+              "rgb8": {
+                "r": 238,
+                "g": 196,
+                "b": 105
+              },
+              "hex": "#EEC469"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:19",
+          "name": "success",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Obsidian": {
+              "r": 0.4470588266849518,
+              "g": 0.8392156958580017,
+              "b": 0.6000000238418579,
+              "a": 1,
+              "rgb8": {
+                "r": 114,
+                "g": 214,
+                "b": 153
+              },
+              "hex": "#72D699"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:1:20",
+      "name": "Color · Parchment",
+      "defaultModeId": "1:1",
+      "modes": [
+        {
+          "modeId": "1:1",
+          "name": "Parchment"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:1:21",
+          "name": "bg",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.9686274528503418,
+              "g": 0.9529411792755127,
+              "b": 0.9215686321258545,
+              "a": 1,
+              "rgb8": {
+                "r": 247,
+                "g": 243,
+                "b": 235
+              },
+              "hex": "#F7F3EB"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:22",
+          "name": "surface",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.9921568632125854,
+              "g": 0.9803921580314636,
+              "b": 0.95686274766922,
+              "a": 1,
+              "rgb8": {
+                "r": 253,
+                "g": 250,
+                "b": 244
+              },
+              "hex": "#FDFAF4"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:23",
+          "name": "raised",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 1,
+              "g": 0.9960784316062927,
+              "b": 0.9921568632125854,
+              "a": 1,
+              "rgb8": {
+                "r": 255,
+                "g": 254,
+                "b": 253
+              },
+              "hex": "#FFFEFD"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:24",
+          "name": "hover",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.9176470637321472,
+              "g": 0.9019607901573181,
+              "b": 0.8666666746139526,
+              "a": 1,
+              "rgb8": {
+                "r": 234,
+                "g": 230,
+                "b": 221
+              },
+              "hex": "#EAE6DD"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:25",
+          "name": "selected",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 1,
+              "g": 0.8509804010391235,
+              "b": 0.8078431487083435,
+              "a": 1,
+              "rgb8": {
+                "r": 255,
+                "g": 217,
+                "b": 206
+              },
+              "hex": "#FFD9CE"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:26",
+          "name": "line",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.8627451062202454,
+              "g": 0.843137264251709,
+              "b": 0.8039215803146362,
+              "a": 1,
+              "rgb8": {
+                "r": 220,
+                "g": 215,
+                "b": 205
+              },
+              "hex": "#DCD7CD"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:27",
+          "name": "strong",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.5647059082984924,
+              "g": 0.5411764979362488,
+              "b": 0.4901960790157318,
+              "a": 1,
+              "rgb8": {
+                "r": 144,
+                "g": 138,
+                "b": 125
+              },
+              "hex": "#908A7D"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:28",
+          "name": "ink",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.12156862765550613,
+              "g": 0.10196078568696976,
+              "b": 0.062745101749897,
+              "a": 1,
+              "rgb8": {
+                "r": 31,
+                "g": 26,
+                "b": 16
+              },
+              "hex": "#1F1A10"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:29",
+          "name": "ink2",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.1921568661928177,
+              "g": 0.1764705926179886,
+              "b": 0.14509804546833038,
+              "a": 1,
+              "rgb8": {
+                "r": 49,
+                "g": 45,
+                "b": 37
+              },
+              "hex": "#312D25"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:30",
+          "name": "ink3",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.3490196168422699,
+              "g": 0.3333333432674408,
+              "b": 0.29411765933036804,
+              "a": 1,
+              "rgb8": {
+                "r": 89,
+                "g": 85,
+                "b": 75
+              },
+              "hex": "#59554B"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:31",
+          "name": "accent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.6666666865348816,
+              "g": 0.21176470816135406,
+              "b": 0.0235294122248888,
+              "a": 1,
+              "rgb8": {
+                "r": 170,
+                "g": 54,
+                "b": 6
+              },
+              "hex": "#AA3606"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:32",
+          "name": "onAccent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 1,
+              "g": 1,
+              "b": 1,
+              "a": 1,
+              "rgb8": {
+                "r": 255,
+                "g": 255,
+                "b": 255
+              },
+              "hex": "#FFFFFF"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:33",
+          "name": "danger",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.6431372761726379,
+              "g": 0.22745098173618317,
+              "b": 0.239215686917305,
+              "a": 1,
+              "rgb8": {
+                "r": 164,
+                "g": 58,
+                "b": 61
+              },
+              "hex": "#A43A3D"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:34",
+          "name": "warning",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0.47843137383461,
+              "g": 0.35686275362968445,
+              "b": 0.003921568859368563,
+              "a": 1,
+              "rgb8": {
+                "r": 122,
+                "g": 91,
+                "b": 1
+              },
+              "hex": "#7A5B01"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:35",
+          "name": "success",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Parchment": {
+              "r": 0,
+              "g": 0.43529412150382996,
+              "b": 0.239215686917305,
+              "a": 1,
+              "rgb8": {
+                "r": 0,
+                "g": 111,
+                "b": 61
+              },
+              "hex": "#006F3D"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:1:36",
+      "name": "Color · Midnight",
+      "defaultModeId": "1:2",
+      "modes": [
+        {
+          "modeId": "1:2",
+          "name": "Midnight"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:1:37",
+          "name": "bg",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.0470588244497776,
+              "g": 0.06666667014360428,
+              "b": 0.08235294371843338,
+              "a": 1,
+              "rgb8": {
+                "r": 12,
+                "g": 17,
+                "b": 21
+              },
+              "hex": "#0C1115"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:38",
+          "name": "surface",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.08235294371843338,
+              "g": 0.10196078568696976,
+              "b": 0.12156862765550613,
+              "a": 1,
+              "rgb8": {
+                "r": 21,
+                "g": 26,
+                "b": 31
+              },
+              "hex": "#151A1F"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:39",
+          "name": "raised",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.11764705926179886,
+              "g": 0.1411764770746231,
+              "b": 0.1568627506494522,
+              "a": 1,
+              "rgb8": {
+                "r": 30,
+                "g": 36,
+                "b": 40
+              },
+              "hex": "#1E2428"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:40",
+          "name": "hover",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.1568627506494522,
+              "g": 0.1764705926179886,
+              "b": 0.19607843458652496,
+              "a": 1,
+              "rgb8": {
+                "r": 40,
+                "g": 45,
+                "b": 50
+              },
+              "hex": "#282D32"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:41",
+          "name": "selected",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.03921568766236305,
+              "g": 0.23137255012989044,
+              "b": 0.250980406999588,
+              "a": 1,
+              "rgb8": {
+                "r": 10,
+                "g": 59,
+                "b": 64
+              },
+              "hex": "#0A3B40"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:42",
+          "name": "line",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.1921568661928177,
+              "g": 0.21960784494876862,
+              "b": 0.24313725531101227,
+              "a": 1,
+              "rgb8": {
+                "r": 49,
+                "g": 56,
+                "b": 62
+              },
+              "hex": "#31383E"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:43",
+          "name": "strong",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.3960784375667572,
+              "g": 0.43921568989753723,
+              "b": 0.47843137383461,
+              "a": 1,
+              "rgb8": {
+                "r": 101,
+                "g": 112,
+                "b": 122
+              },
+              "hex": "#65707A"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:44",
+          "name": "ink",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.9411764740943909,
+              "g": 0.95686274766922,
+              "b": 0.9686274528503418,
+              "a": 1,
+              "rgb8": {
+                "r": 240,
+                "g": 244,
+                "b": 247
+              },
+              "hex": "#F0F4F7"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:45",
+          "name": "ink2",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.8392156958580017,
+              "g": 0.8745098114013672,
+              "b": 0.9098039269447327,
+              "a": 1,
+              "rgb8": {
+                "r": 214,
+                "g": 223,
+                "b": 232
+              },
+              "hex": "#D6DFE8"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:46",
+          "name": "ink3",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.686274528503418,
+              "g": 0.7254902124404907,
+              "b": 0.7568627595901489,
+              "a": 1,
+              "rgb8": {
+                "r": 175,
+                "g": 185,
+                "b": 193
+              },
+              "hex": "#AFB9C1"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:47",
+          "name": "accent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.27843138575553894,
+              "g": 0.772549033164978,
+              "b": 0.8235294222831726,
+              "a": 1,
+              "rgb8": {
+                "r": 71,
+                "g": 197,
+                "b": 210
+              },
+              "hex": "#47C5D2"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:48",
+          "name": "onAccent",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0,
+              "g": 0.10588235408067703,
+              "b": 0.11764705926179886,
+              "a": 1,
+              "rgb8": {
+                "r": 0,
+                "g": 27,
+                "b": 30
+              },
+              "hex": "#001B1E"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:49",
+          "name": "danger",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.9960784316062927,
+              "g": 0.5411764979362488,
+              "b": 0.5333333611488342,
+              "a": 1,
+              "rgb8": {
+                "r": 254,
+                "g": 138,
+                "b": 136
+              },
+              "hex": "#FE8A88"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:50",
+          "name": "warning",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.9333333373069763,
+              "g": 0.7686274647712708,
+              "b": 0.4117647111415863,
+              "a": 1,
+              "rgb8": {
+                "r": 238,
+                "g": 196,
+                "b": 105
+              },
+              "hex": "#EEC469"
+            }
+          }
+        },
+        {
+          "id": "VariableID:1:51",
+          "name": "success",
+          "resolvedType": "COLOR",
+          "scopes": [
+            "ALL_FILLS",
+            "STROKE_COLOR"
+          ],
+          "valuesByMode": {
+            "Midnight": {
+              "r": 0.4470588266849518,
+              "g": 0.8392156958580017,
+              "b": 0.6000000238418579,
+              "a": 1,
+              "rgb8": {
+                "r": 114,
+                "g": 214,
+                "b": 153
+              },
+              "hex": "#72D699"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableCollectionId:1:52",
+      "name": "Scale",
+      "defaultModeId": "1:3",
+      "modes": [
+        {
+          "modeId": "1:3",
+          "name": "Mode 1"
+        }
+      ],
+      "variables": [
+        {
+          "id": "VariableID:1:53",
+          "name": "space/1",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 4
+          }
+        },
+        {
+          "id": "VariableID:1:54",
+          "name": "space/2",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 8
+          }
+        },
+        {
+          "id": "VariableID:1:55",
+          "name": "space/3",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 12
+          }
+        },
+        {
+          "id": "VariableID:1:56",
+          "name": "space/4",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 16
+          }
+        },
+        {
+          "id": "VariableID:1:57",
+          "name": "space/5",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 24
+          }
+        },
+        {
+          "id": "VariableID:1:58",
+          "name": "space/6",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 32
+          }
+        },
+        {
+          "id": "VariableID:1:59",
+          "name": "space/7",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "GAP"
+          ],
+          "valuesByMode": {
+            "Mode 1": 48
+          }
+        },
+        {
+          "id": "VariableID:1:60",
+          "name": "radius/s",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "valuesByMode": {
+            "Mode 1": 6
+          }
+        },
+        {
+          "id": "VariableID:1:61",
+          "name": "radius/m",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "valuesByMode": {
+            "Mode 1": 8
+          }
+        },
+        {
+          "id": "VariableID:1:62",
+          "name": "radius/l",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "CORNER_RADIUS"
+          ],
+          "valuesByMode": {
+            "Mode 1": 12
+          }
+        },
+        {
+          "id": "VariableID:1:63",
+          "name": "size/control",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "valuesByMode": {
+            "Mode 1": 36
+          }
+        },
+        {
+          "id": "VariableID:1:64",
+          "name": "size/row",
+          "resolvedType": "FLOAT",
+          "scopes": [
+            "WIDTH_HEIGHT"
+          ],
+          "valuesByMode": {
+            "Mode 1": 52
+          }
+        }
+      ]
+    }
+  ]
+}

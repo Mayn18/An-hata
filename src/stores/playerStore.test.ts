@@ -9,6 +9,7 @@ import { AlbumGrid } from '../components/AlbumGrid';
 import { Header } from '../components/Header';
 import { SettingsView } from '../components/SettingsView';
 import { Sidebar } from '../components/Sidebar';
+import { TrackList } from '../components/TrackList';
 import { QueueDrawer } from '../components/QueueDrawer';
 import { PlaylistView } from '../components/PlaylistView';
 import { AddTrackToPlaylistDialog } from '../components/AddTrackToPlaylistDialog';
@@ -134,6 +135,27 @@ describe('player store regressions', () => {
 
     expect(api.searchTracks).toHaveBeenLastCalledWith('target', 200);
     expect(usePlayerStore.getState().tracks).toEqual([matchingTrack]);
+  });
+
+  it('reloads album artwork after a library scan completes', async () => {
+    const beforeScan = {
+      id: 3, title: 'Test Album', artist: 'Test Artist', track_count: 1, year: null, artwork_id: null,
+    };
+    const afterScan = { ...beforeScan, artwork_id: 42 };
+    vi.mocked(api.listAlbums).mockResolvedValueOnce([beforeScan]).mockResolvedValueOnce([afterScan]);
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(AlbumGrid)));
+    expect(api.listAlbums).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      usePlayerStore.setState({ lastScan: summary(false) });
+      await Promise.resolve();
+    });
+
+    expect(api.listAlbums).toHaveBeenCalledTimes(2);
+    await act(async () => root.unmount());
   });
 
   it('does not allow a stale search response to replace newer results', async () => {
@@ -344,11 +366,38 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
-  it('opens album results in the searchable song library', async () => {
+  it('shows loaded library stats and plays the displayed tracks', async () => {
+    const loadedTracks = [track(11, 'First song'), track(12, 'Second song')];
+    usePlayerStore.setState({
+      tracks: loadedTracks,
+      totalTracks: 3,
+      playlists: [{ id: 5, name: 'Road songs', track_count: 2 }],
+    });
+    vi.mocked(api.playTracks).mockResolvedValue();
+
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(TrackList)));
+
+    expect(container.textContent).toContain('3 songs · 2 loaded');
+    expect(container.textContent).toContain('1 playlist');
+    const playLoaded = Array.from(container.querySelectorAll<HTMLButtonElement>('button'))
+      .find((button) => button.textContent?.includes('Play loaded (2)'));
+    expect(playLoaded).toBeDefined();
+    expect(container.querySelectorAll('.now-playing-art')).toHaveLength(2);
+
+    await act(async () => playLoaded?.click());
+
+    expect(api.playTracks).toHaveBeenCalledWith([11, 12], 11);
+    await act(async () => root.unmount());
+  });
+
+  it('opens an album card in the Album view', async () => {
     vi.mocked(api.listAlbums).mockResolvedValue([
       { id: 8, title: 'Quiet Hours', artist: 'June', track_count: 7, year: 2024 },
     ]);
 
+    usePlayerStore.setState({ activeView: 'albums' });
     const container = document.createElement('div');
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(AlbumGrid)));
@@ -356,9 +405,9 @@ describe('player store regressions', () => {
       container.querySelector<HTMLButtonElement>('[aria-label^="Browse Quiet Hours"]')?.click();
     });
 
-    expect(usePlayerStore.getState().activeView).toBe('library');
-    expect(usePlayerStore.getState().searchQuery).toBe('Quiet Hours');
-    expect(api.searchTracks).toHaveBeenCalledWith('Quiet Hours', 200);
+    expect(usePlayerStore.getState().activeView).toBe('album');
+    expect(usePlayerStore.getState().backView).toBe('albums');
+    expect(usePlayerStore.getState().selectedAlbum).toMatchObject({ title: 'Quiet Hours', artist: 'June', year: 2024 });
     await act(async () => root.unmount());
   });
 
@@ -416,7 +465,53 @@ describe('player store regressions', () => {
     await act(async () => root.unmount());
   });
 
-  it('rotates the record only while playback is active', async () => {
+  it('renders all scan counts and secondary scan results', async () => {
+    usePlayerStore.setState({
+      lastScan: {
+        ...summary(false),
+        files_seen: 1248,
+        added: 36,
+        updated: 4,
+        moved: 2,
+        missing: 1,
+        duplicates: 5,
+        unsupported: 3,
+        errors: 0,
+        skipped: 7,
+        purged: 2,
+      },
+    });
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'obsidian', onThemeChange: vi.fn() })));
+
+    expect(container.textContent).toContain('Complete, 1,248 files checked');
+    expect(container.textContent).toContain('36Added');
+    expect(container.textContent).toContain('2Moved');
+    expect(container.textContent).toContain('5Duplicates');
+    expect(container.textContent).toContain('3Unsupported');
+    expect(container.textContent).toContain('Also reported: 7 skipped · 2 removed from the index');
+    await act(async () => root.unmount());
+  });
+
+  it('shows only supported keyboard shortcuts and closes the reference with Escape', async () => {
+    const container = document.createElement('div');
+    const root = createRoot(container);
+    await act(async () => root.render(React.createElement(SettingsView, { theme: 'obsidian', onThemeChange: vi.fn() })));
+    await act(async () => container.querySelector<HTMLButtonElement>('[aria-haspopup="dialog"]')?.click());
+
+    const dialog = container.querySelector<HTMLElement>('[role="dialog"]');
+    expect(dialog?.textContent).toContain('Ctrl K');
+    expect(dialog?.textContent).toContain('Esc');
+    expect(dialog?.textContent).not.toContain('Shift Enter');
+    await act(async () => {
+      dialog?.querySelector('button')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    });
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
+    await act(async () => root.unmount());
+  });
+
+  it('marks the cover as active only while playback is active', async () => {
     usePlayerStore.setState({
       current_item: { id: 1, track_id: 1, title: 'Quiet Hours', artist: 'June' },
       status: 'Paused',
@@ -425,7 +520,7 @@ describe('player store regressions', () => {
     const root = createRoot(container);
     await act(async () => root.render(React.createElement(PlayerBar)));
 
-    const disc = container.querySelector('.record-disc');
+    const disc = container.querySelector('.player-cover');
     expect(disc?.classList.contains('is-playing')).toBe(false);
     await act(async () => usePlayerStore.setState({ status: 'Playing' }));
     expect(disc?.classList.contains('is-playing')).toBe(true);

@@ -126,6 +126,13 @@ impl<B: AudioBackend> Player<B> {
         self.emit_state();
     }
 
+    /// Clears the last error and tells observers the banner can go away.
+    fn clear_error(&mut self) {
+        if self.last_error.take().is_some() {
+            self.notify(PlayerEvent::ErrorCleared);
+        }
+    }
+
     /// Stops the backend and settles into `status`.
     fn halt(&mut self, status: PlaybackStatus) {
         if let Err(error) = self.backend.stop() {
@@ -148,7 +155,7 @@ impl<B: AudioBackend> Player<B> {
         match self.backend.play_file(&item.path) {
             Ok(()) => {
                 self.status = PlaybackStatus::Playing;
-                self.last_error = None;
+                self.clear_error();
                 self.last_position_report = 0;
                 self.notify(PlayerEvent::TrackChanged(Some(item)));
                 self.emit_state();
@@ -221,9 +228,10 @@ impl<B: AudioBackend> Player<B> {
             }
             PlayerCommand::Play => {
                 if self.status == PlaybackStatus::Paused && self.backend.has_current_file() {
-                    if let Some(event) = self.backend.poll_event() {
+                    while let Some(event) = self.backend.poll_event() {
                         self.handle_backend_event(event);
-                    } else {
+                    }
+                    if self.status == PlaybackStatus::Paused {
                         match self.backend.resume() {
                             Ok(()) => {
                                 self.status = PlaybackStatus::Playing;
@@ -406,6 +414,22 @@ impl<B: AudioBackend> Player<B> {
         match event {
             EngineEvent::TrackFinished { .. } => self.on_track_finished(),
             EngineEvent::TrackFailed { message, .. } => self.on_track_failed(message),
+            EngineEvent::OutputLost { message } => self.on_output_lost(message),
+            EngineEvent::OutputRecovered => self.on_output_recovered(),
+        }
+    }
+
+    fn on_output_lost(&mut self, message: String) {
+        // The engine keeps retrying in the background, so playback state stays as-is;
+        // only the error is surfaced so the UI can explain the silence.
+        self.report_error(format!("Audio output lost: {message}"));
+        self.emit_state();
+    }
+
+    fn on_output_recovered(&mut self) {
+        if self.last_error.is_some() {
+            self.clear_error();
+            self.emit_state();
         }
     }
 

@@ -33,13 +33,25 @@ fn upgrades_v1_transactionally_with_indexes_and_backup() {
             [],
         )
         .unwrap();
+        conn.execute(
+            "INSERT INTO tracks (folder_id, rel_path, file_size, mtime_ms, format, title, title_sort, added_at, updated_at)
+             VALUES (1, 'old.wav', 10, 20, 'wav', 'Old', 'old', 1, 1);",
+            [],
+        )
+        .unwrap();
     }
 
     let db = Database::open(&db_path).unwrap();
     db.readers
         .with_connection(|conn| {
             let version: u32 = conn.query_row("PRAGMA user_version;", [], |row| row.get(0))?;
-            assert_eq!(version, 2);
+            assert_eq!(version, 3);
+            let artwork_scanned: i64 = conn.query_row(
+                "SELECT artwork_scanned FROM tracks WHERE rel_path = 'old.wav';",
+                [],
+                |row| row.get(0),
+            )?;
+            assert_eq!(artwork_scanned, 0, "pre-existing tracks must be backfilled once");
 
             for index in ["idx_track_genres_genre", "idx_tracks_duplicate_of"] {
                 let exists: bool = conn.query_row(
@@ -91,7 +103,7 @@ fn refuses_newer_schema_without_modifying_it() {
         error,
         LibraryError::UnsupportedDatabaseVersion {
             found: 99,
-            supported: 2
+            supported: 3
         }
     ));
 

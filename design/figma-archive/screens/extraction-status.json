@@ -1,0 +1,1555 @@
+{
+  "sourcePageId": "1:3",
+  "totalScreens": 40,
+  "counts": {
+    "designContextComplete": 3,
+    "designContextFailed": 3,
+    "designContextNotRetrieved": 34,
+    "screenshotComplete": 2,
+    "screenshotFailed": 4,
+    "screenshotNotRetrieved": 32,
+    "metadataComplete": 40,
+    "runtimeFrameAndReactionDataComplete": 37,
+    "screenshotLowResolution": 2,
+    "runtimeFrameAndReactionDataNotRetrieved": 3,
+    "specificationsDerivedFromMetadata": 13
+  },
+  "failedOperation": {
+    "tool": "get_design_context / get_screenshot",
+    "nodeIds": [
+      "2:1006",
+      "2:1508",
+      "2:1936",
+      "2:2253"
+    ],
+    "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+  },
+  "screens": [
+    {
+      "id": "2:2",
+      "name": "01 Songs",
+      "dimensions": {
+        "x": 0,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "NODE",
+              "destinationId": "2:6292",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            },
+            "actions": [
+              {
+                "type": "NODE",
+                "destinationId": "2:6292",
+                "navigation": "NAVIGATE",
+                "transition": {
+                  "type": "DISSOLVE",
+                  "easing": {
+                    "type": "EASE_OUT"
+                  },
+                  "duration": 0.15000000596046448
+                },
+                "resetVideoPosition": false,
+                "resetScrollPosition": true
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                81
+              ]
+            }
+          },
+          {
+            "action": {
+              "type": "NODE",
+              "destinationId": "2:1936",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            },
+            "actions": [
+              {
+                "type": "NODE",
+                "destinationId": "2:1936",
+                "navigation": "NAVIGATE",
+                "transition": {
+                  "type": "DISSOLVE",
+                  "easing": {
+                    "type": "EASE_OUT"
+                  },
+                  "duration": 0.15000000596046448
+                },
+                "resetVideoPosition": false,
+                "resetScrollPosition": true
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                17,
+                75
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "complete",
+        "file": "screens/01-songs-node-2-2.design-context.txt"
+      },
+      "screenshot": {
+        "status": "complete",
+        "file": "references/screens/01-songs.png",
+        "source": "Existing individual screen export."
+      }
+    },
+    {
+      "id": "2:490",
+      "name": "02 Songs · context menu",
+      "dimensions": {
+        "x": 1180,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "complete",
+        "file": "screens/02-songs-context-menu-node-2-490.design-context.txt"
+      },
+      "screenshot": {
+        "status": "complete",
+        "file": "references/screens/02-songs-context-menu.png",
+        "source": "get_screenshot at 1100x720 native dimensions."
+      }
+    },
+    {
+      "id": "2:1006",
+      "name": "03 Add to playlist",
+      "dimensions": {
+        "x": 2360,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "complete",
+        "file": "screens/03-add-to-playlist-node-2-1006.design-context.txt"
+      },
+      "screenshot": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      }
+    },
+    {
+      "id": "2:1508",
+      "name": "04 Added confirmation",
+      "dimensions": {
+        "x": 3540,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      },
+      "screenshot": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      }
+    },
+    {
+      "id": "2:1936",
+      "name": "05 Search results",
+      "dimensions": {
+        "x": 4720,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      },
+      "screenshot": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      }
+    },
+    {
+      "id": "2:2253",
+      "name": "06 Search · no results",
+      "dimensions": {
+        "x": 5900,
+        "y": 96,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      },
+      "screenshot": {
+        "status": "failed",
+        "error": "MCP server 'figma': You've reached the Figma MCP tool call limit on the Starter plan. Upgrade your plan for more tool calls: https://www.figma.com/files/team/1571140760070170048/all-projects?upgrade=mcp_rate_limit_paywall Use the whoami tool for more plan details. Learn more: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/"
+      }
+    },
+    {
+      "id": "2:2471",
+      "name": "07 Albums",
+      "dimensions": {
+        "x": 0,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:2748",
+      "name": "08 Album",
+      "dimensions": {
+        "x": 1180,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:3092",
+      "name": "09 Artist results",
+      "dimensions": {
+        "x": 2360,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:10199",
+      "name": "26 Albums · load error",
+      "dimensions": {
+        "x": 3540,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:10419",
+      "name": "26b Albums · empty",
+      "dimensions": {
+        "x": 4720,
+        "y": 1016,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:3451",
+      "name": "10 Playlist",
+      "dimensions": {
+        "x": 0,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:3862",
+      "name": "10b Playlist · track removed",
+      "dimensions": {
+        "x": 1180,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:4286",
+      "name": "11 Playlist · empty",
+      "dimensions": {
+        "x": 2360,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:4531",
+      "name": "12 New playlist",
+      "dimensions": {
+        "x": 3540,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:4978",
+      "name": "13 Playlist menu",
+      "dimensions": {
+        "x": 4720,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:5420",
+      "name": "14 Rename playlist",
+      "dimensions": {
+        "x": 5900,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:5855",
+      "name": "15 Delete playlist",
+      "dimensions": {
+        "x": 7080,
+        "y": 1936,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:6292",
+      "name": "16 Queue open",
+      "dimensions": {
+        "x": 0,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:6844",
+      "name": "17 Queue · clear confirm",
+      "dimensions": {
+        "x": 1180,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:7345",
+      "name": "18 Queue · empty",
+      "dimensions": {
+        "x": 2360,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:7799",
+      "name": "18b Queue · reorder conflict",
+      "dimensions": {
+        "x": 3540,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml",
+        "note": "Present in the page XML but missing from the original 37-frame index; added 2026-12-03."
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "not-retrieved",
+        "reason": "Frame was not in the original 37-frame index, so its reactions were not read."
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit; frame was never attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:8345",
+      "name": "19 Now Playing",
+      "dimensions": {
+        "x": 4720,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:10579",
+      "name": "27 Playback error · skipped",
+      "dimensions": {
+        "x": 5900,
+        "y": 2856,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:8618",
+      "name": "20 Settings",
+      "dimensions": {
+        "x": 0,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:8909",
+      "name": "21 Settings · scanning",
+      "dimensions": {
+        "x": 1180,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "NODE",
+              "destinationId": "2:8618",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            },
+            "actions": [
+              {
+                "type": "NODE",
+                "destinationId": "2:8618",
+                "navigation": "NAVIGATE",
+                "transition": {
+                  "type": "DISSOLVE",
+                  "easing": {
+                    "type": "EASE_OUT"
+                  },
+                  "duration": 0.15000000596046448
+                },
+                "resetVideoPosition": false,
+                "resetScrollPosition": true
+              }
+            ],
+            "trigger": {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 2.5
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:9176",
+      "name": "22 Settings · cancelled + folder unavailable",
+      "dimensions": {
+        "x": 2360,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:9469",
+      "name": "23 Keyboard shortcuts",
+      "dimensions": {
+        "x": 3540,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:9810",
+      "name": "24 First run",
+      "dimensions": {
+        "x": 4720,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:9996",
+      "name": "25 First scan · loading",
+      "dimensions": {
+        "x": 5900,
+        "y": 3776,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "NODE",
+              "destinationId": "2:2",
+              "navigation": "NAVIGATE",
+              "transition": {
+                "type": "DISSOLVE",
+                "easing": {
+                  "type": "EASE_OUT"
+                },
+                "duration": 0.15000000596046448
+              },
+              "resetVideoPosition": false,
+              "resetScrollPosition": true
+            },
+            "actions": [
+              {
+                "type": "NODE",
+                "destinationId": "2:2",
+                "navigation": "NAVIGATE",
+                "transition": {
+                  "type": "DISSOLVE",
+                  "easing": {
+                    "type": "EASE_OUT"
+                  },
+                  "duration": 0.15000000596046448
+                },
+                "resetVideoPosition": false,
+                "resetScrollPosition": true
+              }
+            ],
+            "trigger": {
+              "type": "AFTER_TIMEOUT",
+              "timeout": 1.7999999523162842
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:11008",
+      "name": "28 No audio device",
+      "dimensions": {
+        "x": 0,
+        "y": 4696,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:11411",
+      "name": "29 Outside desktop shell",
+      "dimensions": {
+        "x": 1180,
+        "y": 4696,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:11576",
+      "name": "30 Database startup error (native)",
+      "dimensions": {
+        "x": 2360,
+        "y": 4696,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:11586",
+      "name": "31 Compact 800×550",
+      "dimensions": {
+        "x": 0,
+        "y": 5616,
+        "width": 800,
+        "height": 550
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:11957",
+      "name": "32 Compact · queue overlay",
+      "dimensions": {
+        "x": 880,
+        "y": 5616,
+        "width": 800,
+        "height": 550
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": [
+          {
+            "action": {
+              "type": "BACK"
+            },
+            "actions": [
+              {
+                "type": "BACK"
+              }
+            ],
+            "trigger": {
+              "type": "ON_KEY_DOWN",
+              "device": "KEYBOARD",
+              "keyCodes": [
+                27
+              ]
+            }
+          }
+        ]
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:12416",
+      "name": "33 Wide 1440×900 · queue docked",
+      "dimensions": {
+        "x": 1760,
+        "y": 5616,
+        "width": 1440,
+        "height": 900
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:12975",
+      "name": "34 Keyboard focus",
+      "dimensions": {
+        "x": 3280,
+        "y": 5616,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      }
+    },
+    {
+      "id": "2:13405",
+      "name": "35 Parchment · Songs",
+      "dimensions": {
+        "x": 0,
+        "y": 6716,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "low-resolution",
+        "file": "references/screens/35-parchment-songs@0.6x.png",
+        "scale": 0.6,
+        "note": "Figma render at 0.6x (660x432) taken after the glass pass; not a natural-size export."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:13827",
+      "name": "36 Parchment · Now Playing",
+      "dimensions": {
+        "x": 1180,
+        "y": 6716,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    },
+    {
+      "id": "2:14097",
+      "name": "37 Midnight · Songs",
+      "dimensions": {
+        "x": 2360,
+        "y": 6716,
+        "width": 1100,
+        "height": 720
+      },
+      "layoutMode": "VERTICAL",
+      "metadata": {
+        "status": "complete",
+        "source": "metadata/page-03-screens-prototype.xml"
+      },
+      "runtimeFrameAndReactionData": {
+        "status": "complete",
+        "reactions": []
+      },
+      "designContext": {
+        "status": "not-retrieved",
+        "reason": "Figma MCP Starter-plan call limit was reached before this frame was attempted."
+      },
+      "screenshot": {
+        "status": "low-resolution",
+        "file": "references/screens/37-midnight-songs@0.6x.png",
+        "scale": 0.6,
+        "note": "Figma render at 0.6x (660x432) taken after the glass pass; not a natural-size export."
+      },
+      "specification": {
+        "status": "derived-from-metadata",
+        "file": "screens/additional-frame-specs.md"
+      }
+    }
+  ]
+}

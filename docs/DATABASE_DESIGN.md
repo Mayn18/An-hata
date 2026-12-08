@@ -120,6 +120,7 @@ CREATE TABLE tracks (
   channels         INTEGER,
   bit_depth        INTEGER,
   artwork_id       INTEGER REFERENCES artwork(id) ON DELETE SET NULL,   -- this file's embedded art
+  artwork_scanned  INTEGER NOT NULL DEFAULT 0 CHECK (artwork_scanned IN (0,1)), -- scanned for embedded art
   status           TEXT    NOT NULL DEFAULT 'ok' CHECK (status IN ('ok','missing','unreadable')),
   missing_since    INTEGER,
   duplicate_of     INTEGER REFERENCES tracks(id) ON DELETE SET NULL,
