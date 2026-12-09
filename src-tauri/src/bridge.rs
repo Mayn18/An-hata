@@ -17,7 +17,10 @@ pub fn clamp_limit(limit: usize) -> usize {
 /// the frontend only ever names tracks by id.
 ///
 /// `start_track_id` selects which row starts playing; if it is absent from `rows`, the first row starts.
-pub fn queue_from_rows(rows: Vec<TrackRow>, start_track_id: Option<i64>) -> (Vec<QueueItem>, Option<usize>) {
+pub fn queue_from_rows(
+    rows: Vec<TrackRow>,
+    start_track_id: Option<i64>,
+) -> (Vec<QueueItem>, Option<usize>) {
     let start = start_track_id.and_then(|id| rows.iter().position(|r| r.id == id));
     let items = rows
         .into_iter()
@@ -29,6 +32,7 @@ pub fn queue_from_rows(rows: Vec<TrackRow>, start_track_id: Option<i64>) -> (Vec
             artist: r.artist,
             album: r.album,
             artwork_id: r.artwork_id,
+            album_artwork_id: r.album_artwork_id,
         })
         .collect();
     (items, start)
@@ -46,6 +50,7 @@ mod tests {
             album: "B".into(),
             duration_ms: 1000,
             artwork_id: None,
+            album_artwork_id: None,
             rel_path: format!("sub/{title}.flac"),
             folder_location: "/music".into(),
         }
@@ -57,6 +62,17 @@ mod tests {
         assert_eq!(items[0].path, PathBuf::from("/music/sub/x.flac"));
         assert_eq!(items[0].track_id, 7);
         assert_eq!(items[0].id, 0);
+    }
+
+    #[test]
+    fn queue_items_preserve_track_and_album_artwork_separately() {
+        let mut track = row(7, "x");
+        track.artwork_id = Some(42);
+        track.album_artwork_id = Some(99);
+
+        let (items, _) = queue_from_rows(vec![track], Some(7));
+        assert_eq!(items[0].artwork_id, Some(42));
+        assert_eq!(items[0].album_artwork_id, Some(99));
     }
 
     #[test]

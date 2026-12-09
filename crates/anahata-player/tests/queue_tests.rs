@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use anahata_player::{Queue, QueueItem, RepeatMode};
+use std::path::PathBuf;
 
 fn make_item(id: u64, title: &str) -> QueueItem {
     QueueItem {
@@ -10,19 +10,27 @@ fn make_item(id: u64, title: &str) -> QueueItem {
         artist: "Test Artist".to_string(),
         album: "Test Album".to_string(),
         artwork_id: None,
+        album_artwork_id: None,
     }
 }
 
 #[test]
 fn test_queue_sequential_navigation() {
     let mut q = Queue::new();
-    let items = vec![make_item(1, "Track A"), make_item(2, "Track B"), make_item(3, "Track C")];
+    let items = vec![
+        make_item(1, "Track A"),
+        make_item(2, "Track B"),
+        make_item(3, "Track C"),
+    ];
     q.load(items, Some(0));
 
     assert_eq!(q.current_item().unwrap().title, "Track A");
     assert_eq!(q.next().unwrap().title, "Track B");
     assert_eq!(q.next().unwrap().title, "Track C");
-    assert!(q.next().is_none(), "End of queue should return None when repeat is Off");
+    assert!(
+        q.next().is_none(),
+        "End of queue should return None when repeat is Off"
+    );
 }
 
 #[test]
@@ -30,7 +38,9 @@ fn test_shuffle_load_starts_with_selected_item() {
     let mut q = Queue::new();
     q.set_shuffle(true);
     q.load(
-        (1..=20).map(|id| make_item(id, &format!("Track {id}"))).collect(),
+        (1..=20)
+            .map(|id| make_item(id, &format!("Track {id}")))
+            .collect(),
         Some(13),
     );
 
@@ -63,11 +73,19 @@ fn test_queue_repeat_modes() {
 
     // Repeat All
     q.set_repeat(RepeatMode::All);
-    assert_eq!(q.next().unwrap().title, "Track 1", "Next after last track with Repeat All should loop to first");
+    assert_eq!(
+        q.next().unwrap().title,
+        "Track 1",
+        "Next after last track with Repeat All should loop to first"
+    );
 
     // Repeat One
     q.set_repeat(RepeatMode::One);
-    assert_eq!(q.next().unwrap().title, "Track 1", "Next with Repeat One should repeat current track");
+    assert_eq!(
+        q.next().unwrap().title,
+        "Track 1",
+        "Next with Repeat One should repeat current track"
+    );
 }
 
 #[test]
@@ -87,18 +105,29 @@ fn test_queue_shuffle_keeps_current_first() {
     // Enable shuffle
     q.set_shuffle(true);
     assert!(q.is_shuffle());
-    assert_eq!(q.current_item().unwrap().title, "Track 3", "Current item must stay current at index 0 after shuffle");
+    assert_eq!(
+        q.current_item().unwrap().title,
+        "Track 3",
+        "Current item must stay current at index 0 after shuffle"
+    );
 
     // Disable shuffle
     q.set_shuffle(false);
     assert!(!q.is_shuffle());
-    assert_eq!(q.current_item().unwrap().title, "Track 3", "Current item must remain active when un-shuffling");
+    assert_eq!(
+        q.current_item().unwrap().title,
+        "Track 3",
+        "Current item must remain active when un-shuffling"
+    );
 }
 
 #[test]
 fn test_remove_before_current_keeps_same_track() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(2));
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(2),
+    );
     let out = q.remove_item(1);
     assert!(out.removed && !out.removed_current);
     assert_eq!(q.current_item().unwrap().title, "C");
@@ -107,7 +136,10 @@ fn test_remove_before_current_keeps_same_track() {
 #[test]
 fn test_remove_after_current_leaves_current_alone() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(0));
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(0),
+    );
     q.remove_item(3);
     assert_eq!(q.current_item().unwrap().title, "A");
     assert_eq!(q.len(), 2);
@@ -116,14 +148,20 @@ fn test_remove_after_current_leaves_current_alone() {
 #[test]
 fn test_remove_current_points_at_following_item() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(1));
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(1),
+    );
     let out = q.remove_item(2);
     assert!(out.removed_current);
     assert_eq!(q.current_item().unwrap().title, "C");
 
     let out = q.remove_item(3);
     assert!(out.removed_current);
-    assert!(q.current_item().is_none(), "removing the last current item leaves nothing current");
+    assert!(
+        q.current_item().is_none(),
+        "removing the last current item leaves nothing current"
+    );
 }
 
 #[test]
@@ -138,7 +176,10 @@ fn test_remove_unknown_id_is_a_noop() {
 #[test]
 fn test_remove_preserves_shuffle_order_of_remaining() {
     let mut q = Queue::new();
-    q.load((1..=8).map(|i| make_item(i, &format!("T{i}"))).collect(), Some(0));
+    q.load(
+        (1..=8).map(|i| make_item(i, &format!("T{i}"))).collect(),
+        Some(0),
+    );
     q.set_shuffle(true);
     // Walk the full shuffled order.
     let mut order = vec![q.current_item().unwrap().id];
@@ -176,7 +217,11 @@ fn test_step_forward_never_wraps() {
     q.load(vec![make_item(1, "A"), make_item(2, "B")], Some(1));
     q.set_repeat(RepeatMode::All);
     assert!(q.step_forward().is_none());
-    assert_eq!(q.current_item().unwrap().title, "B", "failed step must not move");
+    assert_eq!(
+        q.current_item().unwrap().title,
+        "B",
+        "failed step must not move"
+    );
 }
 
 #[test]
@@ -186,37 +231,75 @@ fn enqueue_appends_and_assigns_stable_queue_ids() {
     let second_id = q.enqueue(make_item(0, "B"));
 
     assert_ne!(first_id, second_id);
-    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["A", "B"]);
+    assert_eq!(
+        q.upcoming_items()
+            .iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
+        vec!["A", "B"]
+    );
 }
 
 #[test]
 fn play_next_inserts_after_current_without_reordering_other_tracks() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(0));
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(0),
+    );
 
     q.play_next(make_item(0, "X"));
 
     assert_eq!(q.current_item().unwrap().title, "A");
-    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["X", "B", "C"]);
+    assert_eq!(
+        q.upcoming_items()
+            .iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
+        vec!["X", "B", "C"]
+    );
 }
 
 #[test]
 fn reorder_upcoming_requires_current_revision_and_exact_ids() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(0));
-    let ids: Vec<u64> = q.upcoming_items().iter().map(|item| item.id).rev().collect();
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(0),
+    );
+    let ids: Vec<u64> = q
+        .upcoming_items()
+        .iter()
+        .map(|item| item.id)
+        .rev()
+        .collect();
     let revision = q.revision();
 
     q.reorder_upcoming(&ids, revision).unwrap();
-    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["C", "B"]);
-    assert!(q.reorder_upcoming(&ids, revision).is_err(), "stale revisions must not mutate the queue");
-    assert!(q.reorder_upcoming(&[ids[0]], q.revision()).is_err(), "partial reorder must be rejected");
+    assert_eq!(
+        q.upcoming_items()
+            .iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
+        vec!["C", "B"]
+    );
+    assert!(
+        q.reorder_upcoming(&ids, revision).is_err(),
+        "stale revisions must not mutate the queue"
+    );
+    assert!(
+        q.reorder_upcoming(&[ids[0]], q.revision()).is_err(),
+        "partial reorder must be rejected"
+    );
 }
 
 #[test]
 fn clear_upcoming_retains_current_and_history_but_exhausted_clear_removes_all() {
     let mut q = Queue::new();
-    q.load(vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")], Some(1));
+    q.load(
+        vec![make_item(1, "A"), make_item(2, "B"), make_item(3, "C")],
+        Some(1),
+    );
 
     assert_eq!(q.clear_upcoming(), 1);
     assert_eq!(q.current_item().unwrap().title, "B");
@@ -238,5 +321,11 @@ fn enqueue_after_exhaustion_does_not_resurface_played_tracks() {
 
     q.enqueue(make_item(0, "B"));
 
-    assert_eq!(q.upcoming_items().iter().map(|item| item.title.as_str()).collect::<Vec<_>>(), vec!["B"]);
+    assert_eq!(
+        q.upcoming_items()
+            .iter()
+            .map(|item| item.title.as_str())
+            .collect::<Vec<_>>(),
+        vec!["B"]
+    );
 }

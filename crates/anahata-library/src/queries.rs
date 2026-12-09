@@ -14,6 +14,7 @@ pub struct TrackRow {
     pub album: String,
     pub duration_ms: u64,
     pub artwork_id: Option<i64>,
+    pub album_artwork_id: Option<i64>,
     #[serde(skip)]
     pub rel_path: String,
     #[serde(skip)]
@@ -65,6 +66,7 @@ fn map_track_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<TrackRow> {
         rel_path: row.get(5)?,
         folder_location: row.get(6)?,
         artwork_id: row.get(7)?,
+        album_artwork_id: row.get(8)?,
     })
 }
 
@@ -95,7 +97,7 @@ impl Queries {
             let mut statement = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
                         COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
-                        COALESCE(al.artwork_id, t.artwork_id)
+                        COALESCE(t.artwork_id, al.artwork_id), al.artwork_id
                  FROM playlist_tracks pt
                  JOIN tracks t ON t.id = pt.track_id AND t.is_visible = 1
                  JOIN library_folders f ON t.folder_id = f.id
@@ -118,12 +120,16 @@ impl Queries {
                 "INSERT INTO playlists (name, created_at, updated_at) VALUES (?1, ?2, ?2);",
                 params![name, now],
             )?;
-            *result_id.lock().map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))? = Some(conn.last_insert_rowid());
+            *result_id.lock().map_err(|_| {
+                crate::error::LibraryError::Internal("Playlist result lock was poisoned".into())
+            })? = Some(conn.last_insert_rowid());
             Ok(())
         })?;
         let result = playlist_id
             .lock()
-            .map_err(|_| crate::error::LibraryError::Internal("Playlist result lock was poisoned".into()))?
+            .map_err(|_| {
+                crate::error::LibraryError::Internal("Playlist result lock was poisoned".into())
+            })?
             .ok_or_else(|| crate::error::LibraryError::Internal("Playlist was not created".into()));
         result
     }
@@ -136,7 +142,9 @@ impl Queries {
                 params![name, current_timestamp(), playlist_id],
             )?;
             if changed == 0 {
-                return Err(crate::error::LibraryError::Internal("Playlist was not found".into()));
+                return Err(crate::error::LibraryError::Internal(
+                    "Playlist was not found".into(),
+                ));
             }
             Ok(())
         })
@@ -146,13 +154,19 @@ impl Queries {
         db.writer.execute(move |conn| {
             let changed = conn.execute("DELETE FROM playlists WHERE id = ?1;", [playlist_id])?;
             if changed == 0 {
-                return Err(crate::error::LibraryError::Internal("Playlist was not found".into()));
+                return Err(crate::error::LibraryError::Internal(
+                    "Playlist was not found".into(),
+                ));
             }
             Ok(())
         })
     }
 
-    pub fn add_track_to_playlist(db: &Database, playlist_id: i64, track_id: i64) -> LibraryResult<()> {
+    pub fn add_track_to_playlist(
+        db: &Database,
+        playlist_id: i64,
+        track_id: i64,
+    ) -> LibraryResult<()> {
         db.writer.execute(move |conn| {
             let transaction = conn.transaction()?;
             let playlist_exists: bool = transaction.query_row(
@@ -193,14 +207,21 @@ impl Queries {
         })
     }
 
-    pub fn remove_track_from_playlist(db: &Database, playlist_id: i64, track_id: i64) -> LibraryResult<()> {
+    pub fn remove_track_from_playlist(
+        db: &Database,
+        playlist_id: i64,
+        track_id: i64,
+    ) -> LibraryResult<()> {
         db.writer.execute(move |conn| {
             let transaction = conn.transaction()?;
             transaction.execute(
                 "DELETE FROM playlist_tracks WHERE playlist_id = ?1 AND track_id = ?2;",
                 params![playlist_id, track_id],
             )?;
-            transaction.execute("UPDATE playlists SET updated_at = ?1 WHERE id = ?2;", params![current_timestamp(), playlist_id])?;
+            transaction.execute(
+                "UPDATE playlists SET updated_at = ?1 WHERE id = ?2;",
+                params![current_timestamp(), playlist_id],
+            )?;
             transaction.commit()?;
             Ok(())
         })
@@ -211,13 +232,13 @@ impl Queries {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
                         COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
-                        COALESCE(al.artwork_id, t.artwork_id)
+                        COALESCE(t.artwork_id, al.artwork_id), al.artwork_id
                  FROM tracks t
                  JOIN library_folders f ON t.folder_id = f.id
                  LEFT JOIN albums al ON t.album_id = al.id
                  WHERE t.is_visible = 1
                  ORDER BY t.title_sort ASC, t.id ASC
-                 LIMIT ?1 OFFSET ?2;"
+                 LIMIT ?1 OFFSET ?2;",
             )?;
 
             let rows = stmt.query_map(params![limit as i64, offset as i64], |row| {
@@ -230,6 +251,7 @@ impl Queries {
                     rel_path: row.get(5)?,
                     folder_location: row.get(6)?,
                     artwork_id: row.get(7)?,
+                    album_artwork_id: row.get(8)?,
                 })
             })?;
 
@@ -247,12 +269,22 @@ impl Queries {
                 "SELECT al.id, al.title, COALESCE(ar.name, 'Unknown Artist'),
                         al.track_count, al.year,
                         COALESCE(al.artwork_id, (SELECT t.artwork_id FROM tracks t
-                          WHERE t.album_id = al.id AND t.artwork_id IS NOT NULL LIMIT 1))
+                          WHERE t.album_id = al.id
+                            AND t.status = 'ok'
+                            AND t.is_visible = 1
+                            AND t.artwork_id IS NOT NULL
+                          ORDER BY
+                            CASE WHEN t.disc_no IS NULL THEN 1 ELSE 0 END,
+                            t.disc_no,
+                            CASE WHEN t.track_no IS NULL THEN 1 ELSE 0 END,
+                            t.track_no,
+                            t.id
+                          LIMIT 1))
                  FROM albums al
                  LEFT JOIN artists ar ON al.album_artist_id = ar.id
                  WHERE al.track_count > 0
                  ORDER BY al.sort_key ASC, al.id ASC
-                 LIMIT ?1 OFFSET ?2;"
+                 LIMIT ?1 OFFSET ?2;",
             )?;
 
             let rows = stmt.query_map(params![limit as i64, offset as i64], |row| {
@@ -274,7 +306,11 @@ impl Queries {
         })
     }
 
-    pub fn search_tracks(db: &Database, search_text: &str, limit: usize) -> LibraryResult<Vec<TrackRow>> {
+    pub fn search_tracks(
+        db: &Database,
+        search_text: &str,
+        limit: usize,
+    ) -> LibraryResult<Vec<TrackRow>> {
         let tokens: Vec<String> = search_text
             .split_whitespace()
             .map(|tok| format!("\"{}\"*", tok.replace('"', "")))
@@ -290,14 +326,14 @@ impl Queries {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
                         COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
-                        COALESCE(al.artwork_id, t.artwork_id)
+                        COALESCE(t.artwork_id, al.artwork_id), al.artwork_id
                  FROM fts_tracks fts
                  JOIN tracks t ON fts.rowid = t.id
                  JOIN library_folders f ON t.folder_id = f.id
                  LEFT JOIN albums al ON t.album_id = al.id
                  WHERE fts_tracks MATCH ?1 AND t.is_visible = 1
                  ORDER BY bm25(fts_tracks)
-                 LIMIT ?2;"
+                 LIMIT ?2;",
             )?;
 
             let rows = stmt.query_map(params![fts_query, limit as i64], |row| {
@@ -310,6 +346,7 @@ impl Queries {
                     rel_path: row.get(5)?,
                     folder_location: row.get(6)?,
                     artwork_id: row.get(7)?,
+                    album_artwork_id: row.get(8)?,
                 })
             })?;
 
@@ -323,7 +360,12 @@ impl Queries {
 
     pub fn count_tracks(db: &Database) -> LibraryResult<u64> {
         db.readers.with_connection(|conn| {
-            Ok(conn.query_row("SELECT COUNT(*) FROM tracks WHERE is_visible = 1;", [], |r| r.get::<_, i64>(0))?
+            Ok(conn
+                .query_row(
+                    "SELECT COUNT(*) FROM tracks WHERE is_visible = 1;",
+                    [],
+                    |r| r.get::<_, i64>(0),
+                )?
                 .max(0) as u64)
         })
     }
@@ -373,7 +415,7 @@ impl Queries {
             let mut stmt = conn.prepare_cached(
                 "SELECT t.id, t.title, COALESCE(t.artist_display, 'Unknown Artist'),
                         COALESCE(al.title, 'Unknown Album'), t.duration_ms, t.rel_path, f.location,
-                        COALESCE(al.artwork_id, t.artwork_id)
+                        COALESCE(t.artwork_id, al.artwork_id), al.artwork_id
                  FROM tracks t
                  JOIN library_folders f ON t.folder_id = f.id
                  LEFT JOIN albums al ON t.album_id = al.id
@@ -393,10 +435,14 @@ impl Queries {
 fn validated_playlist_name(name: &str) -> LibraryResult<String> {
     let name = name.trim();
     if name.is_empty() {
-        return Err(crate::error::LibraryError::Internal("Playlist name cannot be empty".into()));
+        return Err(crate::error::LibraryError::Internal(
+            "Playlist name cannot be empty".into(),
+        ));
     }
     if name.chars().count() > 80 {
-        return Err(crate::error::LibraryError::Internal("Playlist name cannot exceed 80 characters".into()));
+        return Err(crate::error::LibraryError::Internal(
+            "Playlist name cannot exceed 80 characters".into(),
+        ));
     }
     Ok(name.to_string())
 }

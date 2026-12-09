@@ -16,13 +16,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::SystemTime;
 
-use serde::Serialize;
 use rusqlite::{named_params, params, Connection, OptionalExtension, Transaction};
+use serde::Serialize;
 use walkdir::WalkDir;
 
 use crate::db::connection::Database;
 use crate::error::{LibraryError, LibraryResult};
-use crate::metadata::{extract_metadata, is_unsupported_codec, EmbeddedArtwork, TrackMetadata, MAX_ARTWORK_BYTES};
+use crate::metadata::{
+    extract_metadata, is_unsupported_codec, EmbeddedArtwork, TrackMetadata, MAX_ARTWORK_BYTES,
+};
 
 const BATCH_SIZE: usize = 200;
 const PURGE_AFTER_MS: i64 = 30 * 24 * 60 * 60 * 1000;
@@ -72,11 +74,18 @@ pub struct ScanOptions {
 
 impl ScanOptions {
     fn cancelled(&self) -> bool {
-        self.cancel.as_ref().map(|c| c.load(Ordering::Relaxed)).unwrap_or(false)
+        self.cancel
+            .as_ref()
+            .map(|c| c.load(Ordering::Relaxed))
+            .unwrap_or(false)
     }
     fn report(&self, phase: ScanPhase, files_total: usize, files_done: usize) {
         if let Some(cb) = &self.on_progress {
-            cb(&ScanProgress { phase, files_total, files_done });
+            cb(&ScanProgress {
+                phase,
+                files_total,
+                files_done,
+            });
         }
     }
 }
@@ -90,7 +99,10 @@ fn now_ms() -> i64 {
 
 /// Case-folded, whitespace-collapsed key. Done in Rust because SQLite's `lower()` is ASCII-only.
 pub fn norm_key(s: &str) -> String {
-    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+    s.split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_lowercase()
 }
 
 fn clean(s: Option<String>) -> Option<String> {
@@ -135,6 +147,7 @@ pub fn compute_fingerprint<P: AsRef<Path>>(path: P) -> std::io::Result<String> {
 
 struct ExistingTrack {
     id: i64,
+    album_id: Option<i64>,
     size: i64,
     mtime_ms: i64,
     status: String,
@@ -169,10 +182,21 @@ struct CachedArtwork {
 
 enum Op {
     /// Unchanged file: only record that it was seen.
-    Touch(i64),
+    Touch(i64, Option<i64>),
     Insert(Prepared),
-    Update { id: i64, p: Prepared, moved: bool },
-    Unreadable { existing: Option<i64>, rel_path: String, size: i64, mtime_ms: i64, ext: String, title: String },
+    Update {
+        id: i64,
+        p: Prepared,
+        moved: bool,
+    },
+    Unreadable {
+        existing: Option<i64>,
+        rel_path: String,
+        size: i64,
+        mtime_ms: i64,
+        ext: String,
+        title: String,
+    },
 }
 
 #[derive(Default)]
@@ -191,9 +215,18 @@ impl Scanner {
         let root = path.as_ref();
         let location = root
             .to_str()
-            .ok_or_else(|| LibraryError::Internal(format!("Folder path is not valid UTF-8: {}", root.display())))?
+            .ok_or_else(|| {
+                LibraryError::Internal(format!(
+                    "Folder path is not valid UTF-8: {}",
+                    root.display()
+                ))
+            })?
             .to_string();
-        let display_name = root.file_name().and_then(|s| s.to_str()).unwrap_or("Music").to_string();
+        let display_name = root
+            .file_name()
+            .and_then(|s| s.to_str())
+            .unwrap_or("Music")
+            .to_string();
         let now = now_ms();
 
         let loc = location.clone();
@@ -218,17 +251,28 @@ impl Scanner {
 
     /// Registers `path` and scans it with default options. Intended for trusted callers
     /// (tests, CLI). The UI layer should pick folders natively and scan by id.
-    pub fn scan_directory<P: AsRef<Path>>(db: &Database, folder_path: P) -> LibraryResult<ScanSummary> {
+    pub fn scan_directory<P: AsRef<Path>>(
+        db: &Database,
+        folder_path: P,
+    ) -> LibraryResult<ScanSummary> {
         let id = Self::add_folder(db, folder_path)?;
         Self::scan_folder(db, id, &ScanOptions::default())
     }
 
     /// Scans a registered folder by id.
-    pub fn scan_folder(db: &Database, folder_id: i64, opts: &ScanOptions) -> LibraryResult<ScanSummary> {
+    pub fn scan_folder(
+        db: &Database,
+        folder_id: i64,
+        opts: &ScanOptions,
+    ) -> LibraryResult<ScanSummary> {
         let location: String = db.readers.with_connection(|conn| {
-            conn.query_row("SELECT location FROM library_folders WHERE id = ?1;", params![folder_id], |r| r.get(0))
-                .optional()?
-                .ok_or_else(|| LibraryError::Internal(format!("Unknown library folder id {folder_id}")))
+            conn.query_row(
+                "SELECT location FROM library_folders WHERE id = ?1;",
+                params![folder_id],
+                |r| r.get(0),
+            )
+            .optional()?
+            .ok_or_else(|| LibraryError::Internal(format!("Unknown library folder id {folder_id}")))
         })?;
         let root = PathBuf::from(&location);
         // Interrupted scans from a previous run, then a fresh history row.
@@ -282,13 +326,20 @@ impl Scanner {
         root: &Path,
         opts: &ScanOptions,
     ) -> LibraryResult<ScanSummary> {
-        let mut summary = ScanSummary { scan_id, ..Default::default() };
+        let mut summary = ScanSummary {
+            scan_id,
+            ..Default::default()
+        };
 
         // An unreachable root (e.g. unplugged drive) must not be mistaken for "all files deleted".
         if !root.is_dir() {
             return Err(LibraryError::FileUnavailable(root.to_path_buf()));
         }
-        let artwork_dir = db.path().parent().unwrap_or_else(|| Path::new(".")).join("artwork");
+        let artwork_dir = db
+            .path()
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("artwork");
 
         // 1. Walk the tree.
         opts.report(ScanPhase::Walking, 0, 0);
@@ -315,7 +366,11 @@ impl Scanner {
                 continue;
             }
             let path = entry.path();
-            let ext = match path.extension().and_then(|s| s.to_str()).map(|s| s.to_lowercase()) {
+            let ext = match path
+                .extension()
+                .and_then(|s| s.to_str())
+                .map(|s| s.to_lowercase())
+            {
                 Some(e) if SUPPORTED_EXTENSIONS.contains(&e.as_str()) || e == "opus" => e,
                 _ => continue,
             };
@@ -344,7 +399,13 @@ impl Scanner {
                 .and_then(|t| t.duration_since(SystemTime::UNIX_EPOCH).ok())
                 .map(|d| d.as_millis() as i64)
                 .unwrap_or(0);
-            entries.push(FileEntry { path: path.to_path_buf(), rel_path, size: meta.len() as i64, mtime_ms, ext });
+            entries.push(FileEntry {
+                path: path.to_path_buf(),
+                rel_path,
+                size: meta.len() as i64,
+                mtime_ms,
+                ext,
+            });
         }
 
         if !summary.cancelled
@@ -366,7 +427,7 @@ impl Scanner {
         // 2. Load what we already know about this folder.
         let existing: HashMap<String, ExistingTrack> = db.readers.with_connection(|conn| {
             let mut stmt = conn.prepare(
-                "SELECT rel_path, id, file_size, mtime_ms, status, fingerprint, artwork_scanned
+                "SELECT rel_path, id, album_id, file_size, mtime_ms, status, fingerprint, artwork_scanned
                  FROM tracks WHERE folder_id = ?1;",
             )?;
             let rows = stmt.query_map(params![folder_id], |r| {
@@ -374,11 +435,12 @@ impl Scanner {
                     r.get::<_, String>(0)?,
                     ExistingTrack {
                         id: r.get(1)?,
-                        size: r.get(2)?,
-                        mtime_ms: r.get(3)?,
-                        status: r.get(4)?,
-                        fingerprint: r.get(5)?,
-                        artwork_scanned: r.get(6)?,
+                        album_id: r.get(2)?,
+                        size: r.get(3)?,
+                        mtime_ms: r.get(4)?,
+                        status: r.get(5)?,
+                        fingerprint: r.get(6)?,
+                        artwork_scanned: r.get(7)?,
                     },
                 ))
             })?;
@@ -396,7 +458,10 @@ impl Scanner {
             for (rel, ex) in &existing {
                 if !seen.contains(rel.as_str()) && ex.status != "unreadable" {
                     if let Some(fp) = &ex.fingerprint {
-                        move_candidates.entry((fp.clone(), ex.size)).or_default().push(ex.id);
+                        move_candidates
+                            .entry((fp.clone(), ex.size))
+                            .or_default()
+                            .push(ex.id);
                     }
                 }
             }
@@ -419,19 +484,28 @@ impl Scanner {
             if let Some(ex) = known {
                 let unchanged = ex.size == entry.size && ex.mtime_ms == entry.mtime_ms;
                 if unchanged && ex.status == "ok" && ex.artwork_scanned {
-                    ops.push(Op::Touch(ex.id));
+                    ops.push(Op::Touch(ex.id, ex.album_id));
                     summary.skipped += 1;
-                    Self::maybe_flush(db, folder_id, scan_id, &mut ops, &counts, opts, total, done)?;
+                    Self::maybe_flush(
+                        db, folder_id, scan_id, &mut ops, &counts, opts, total, done,
+                    )?;
                     continue;
                 }
             }
 
             let fingerprint = compute_fingerprint(&entry.path).ok();
             let metadata = catch_unwind(AssertUnwindSafe(|| extract_metadata(&entry.path)))
-                .unwrap_or_else(|_| Err(LibraryError::Metadata("Metadata parser panicked".to_string())));
+                .unwrap_or_else(|_| {
+                    Err(LibraryError::Metadata(
+                        "Metadata parser panicked".to_string(),
+                    ))
+                });
             match metadata {
                 Ok(meta) if is_unsupported_codec(&meta) => {
-                    log::info!("Not indexing {} (codec not playable by this build)", entry.path.display());
+                    log::info!(
+                        "Not indexing {} (codec not playable by this build)",
+                        entry.path.display()
+                    );
                     summary.unsupported += 1;
                     if let Some(ex) = known {
                         ops.push(Op::Unreadable {
@@ -461,7 +535,11 @@ impl Scanner {
                     match known {
                         Some(ex) => {
                             let _ = &ex.fingerprint;
-                            ops.push(Op::Update { id: ex.id, p: prepared, moved: false });
+                            ops.push(Op::Update {
+                                id: ex.id,
+                                p: prepared,
+                                moved: false,
+                            });
                         }
                         None => {
                             let moved_from = fingerprint
@@ -469,14 +547,21 @@ impl Scanner {
                                 .and_then(|fp| move_candidates.get_mut(&(fp.clone(), entry.size)))
                                 .and_then(|ids| ids.pop());
                             match moved_from {
-                                Some(id) => ops.push(Op::Update { id, p: prepared, moved: true }),
+                                Some(id) => ops.push(Op::Update {
+                                    id,
+                                    p: prepared,
+                                    moved: true,
+                                }),
                                 None => ops.push(Op::Insert(prepared)),
                             }
                         }
                     }
                 }
                 Err(e) => {
-                    log::warn!("Metadata extraction failed for {}: {e}", entry.path.display());
+                    log::warn!(
+                        "Metadata extraction failed for {}: {e}",
+                        entry.path.display()
+                    );
                     summary.errors += 1;
                     let title = entry
                         .path
@@ -519,14 +604,34 @@ impl Scanner {
             let mut purged = 0usize;
 
             if mark_missing {
+                let cutoff_ms = now - PURGE_AFTER_MS;
+                let mut stmt = tx.prepare(
+                    "SELECT DISTINCT album_id FROM tracks
+                     WHERE folder_id = ?1 AND album_id IS NOT NULL
+                       AND (
+                         (status IN ('ok', 'unreadable')
+                          AND (last_seen_scan_id IS NULL OR last_seen_scan_id <> ?2))
+                         OR (status = 'missing' AND missing_since < ?3)
+                       );",
+                )?;
+                let affected_album_ids: HashSet<i64> = stmt
+                    .query_map(params![folder_id, scan_id, cutoff_ms], |row| row.get(0))?
+                    .collect::<rusqlite::Result<HashSet<i64>, _>>()?;
+                drop(stmt);
+                let mut affected_album_ids = affected_album_ids;
+
                 missing = tx.execute(
                     "UPDATE tracks SET status = 'missing', missing_since = COALESCE(missing_since, ?3), is_visible = 0
                      WHERE folder_id = ?1 AND status IN ('ok', 'unreadable')
                        AND (last_seen_scan_id IS NULL OR last_seen_scan_id <> ?2);",
                     params![folder_id, scan_id, now],
                 )?;
-                reconcile_duplicate_refs(&tx)?;
-                purged = purge_missing(&tx, folder_id, now - PURGE_AFTER_MS)?;
+                affected_album_ids.extend(reconcile_duplicate_refs(&tx)?);
+                let (purged_count, purge_album_ids) =
+                    purge_missing(&tx, folder_id, cutoff_ms)?;
+                purged = purged_count;
+                affected_album_ids.extend(purge_album_ids);
+                reconcile_album_artwork(&tx, &affected_album_ids)?;
             }
             refresh_aggregates(&tx)?;
 
@@ -593,7 +698,8 @@ impl Scanner {
         }
         let batch = std::mem::take(ops);
         let counts = Arc::clone(counts);
-        db.writer.execute(move |conn| apply_batch(conn, folder_id, scan_id, batch, &counts))
+        db.writer
+            .execute(move |conn| apply_batch(conn, folder_id, scan_id, batch, &counts))
     }
 }
 
@@ -607,22 +713,28 @@ fn apply_batch(
     let tx = conn.transaction()?;
     let now = now_ms();
     let mut local = BatchCounts::default();
+    let mut affected_album_ids = HashSet::new();
 
     for op in ops {
         match op {
-            Op::Touch(id) => {
+            Op::Touch(id, album_id) => {
                 tx.prepare_cached("UPDATE tracks SET last_seen_scan_id = ?1 WHERE id = ?2;")?
                     .execute(params![scan_id, id])?;
+                if let Some(album_id) = album_id {
+                    affected_album_ids.insert(album_id);
+                }
             }
             Op::Insert(p) => {
-                let (_, dup) = write_track(&tx, folder_id, scan_id, None, &p, now)?;
+                let (_, dup, album_ids) = write_track(&tx, folder_id, scan_id, None, &p, now)?;
+                affected_album_ids.extend(album_ids);
                 local.added += 1;
                 if dup {
                     local.duplicates += 1;
                 }
             }
             Op::Update { id, p, moved } => {
-                let (_, dup) = write_track(&tx, folder_id, scan_id, Some(id), &p, now)?;
+                let (_, dup, album_ids) = write_track(&tx, folder_id, scan_id, Some(id), &p, now)?;
+                affected_album_ids.extend(album_ids);
                 if moved {
                     local.moved += 1;
                 } else {
@@ -632,7 +744,14 @@ fn apply_batch(
                     local.duplicates += 1;
                 }
             }
-            Op::Unreadable { existing, rel_path, size, mtime_ms, ext, title } => {
+            Op::Unreadable {
+                existing,
+                rel_path,
+                size,
+                mtime_ms,
+                ext,
+                title,
+            } => {
                 let title_sort = norm_key(&title);
                 match existing {
                     Some(id) => {
@@ -641,6 +760,17 @@ fn apply_batch(
                                     updated_at = ?4, last_seen_scan_id = ?5 WHERE id = ?1;",
                             params![id, size, mtime_ms, now, scan_id],
                         )?;
+                        if let Some(album_id) = tx
+                            .query_row(
+                                "SELECT album_id FROM tracks WHERE id = ?1;",
+                                params![id],
+                                |row| row.get::<_, Option<i64>>(0),
+                            )
+                            .optional()?
+                            .flatten()
+                        {
+                            affected_album_ids.insert(album_id);
+                        }
                     }
                     None => {
                         tx.execute(
@@ -654,6 +784,7 @@ fn apply_batch(
             }
         }
     }
+    reconcile_album_artwork(&tx, &affected_album_ids)?;
     tx.commit()?;
 
     let mut c = counts.lock().unwrap();
@@ -670,7 +801,11 @@ fn upsert_artist(tx: &Transaction, name: &str) -> LibraryResult<i64> {
         "INSERT INTO artists (name, sort_key, name_key) VALUES (?1, ?2, ?2) ON CONFLICT(name_key) DO NOTHING;",
         params![name, key],
     )?;
-    Ok(tx.query_row("SELECT id FROM artists WHERE name_key = ?1;", params![key], |r| r.get(0))?)
+    Ok(tx.query_row(
+        "SELECT id FROM artists WHERE name_key = ?1;",
+        params![key],
+        |r| r.get(0),
+    )?)
 }
 
 fn cache_embedded_artwork(artwork_dir: &Path, artwork: EmbeddedArtwork) -> Option<CachedArtwork> {
@@ -681,12 +816,18 @@ fn cache_embedded_artwork(artwork_dir: &Path, artwork: EmbeddedArtwork) -> Optio
         "image/bmp" => "bmp",
         "image/tiff" => "tiff",
         _ => {
-            log::warn!("Ignoring embedded artwork with unsupported MIME type {}", artwork.mime_type);
+            log::warn!(
+                "Ignoring embedded artwork with unsupported MIME type {}",
+                artwork.mime_type
+            );
             return None;
         }
     };
     if artwork.data.is_empty() || artwork.data.len() > MAX_ARTWORK_BYTES {
-        log::warn!("Ignoring embedded artwork with invalid size: {} bytes", artwork.data.len());
+        log::warn!(
+            "Ignoring embedded artwork with invalid size: {} bytes",
+            artwork.data.len()
+        );
         return None;
     }
 
@@ -756,6 +897,35 @@ fn cache_artwork_file(artwork_dir: &Path, file_name: &str, data: &[u8]) -> std::
     }
 }
 
+fn reconcile_album_artwork(tx: &Transaction, album_ids: &HashSet<i64>) -> LibraryResult<()> {
+    // Album artwork is currently derived only from embedded track artwork.
+    // This reconciliation point is intentionally isolated so a future explicit
+    // album override policy can be introduced without changing track writes.
+    for album_id in album_ids {
+        tx.execute(
+            "UPDATE albums
+             SET artwork_id = (
+                 SELECT t.artwork_id
+                 FROM tracks t
+                 WHERE t.album_id = ?1
+                   AND t.status = 'ok'
+                   AND t.is_visible = 1
+                   AND t.artwork_id IS NOT NULL
+                 ORDER BY
+                     CASE WHEN t.disc_no IS NULL THEN 1 ELSE 0 END,
+                     t.disc_no,
+                     CASE WHEN t.track_no IS NULL THEN 1 ELSE 0 END,
+                     t.track_no,
+                     t.id
+                 LIMIT 1
+             )
+             WHERE id = ?1;",
+            params![album_id],
+        )?;
+    }
+    Ok(())
+}
+
 /// Inserts or updates one track row with every extracted tag, plus its artist, album,
 /// genre and search index entries. Returns the track id and whether it was stored as a duplicate.
 fn write_track(
@@ -765,7 +935,7 @@ fn write_track(
     existing: Option<i64>,
     p: &Prepared,
     now: i64,
-) -> LibraryResult<(i64, bool)> {
+) -> LibraryResult<(i64, bool, Vec<i64>)> {
     let m = &p.meta;
     let track_artist = clean(m.artist.clone()).unwrap_or_else(|| "Unknown Artist".to_string());
     let album_title = clean(m.album.clone()).unwrap_or_else(|| "Unknown Album".to_string());
@@ -779,20 +949,34 @@ fn write_track(
     tx.execute(
         "INSERT INTO albums (title, sort_key, album_key, album_artist_id, last_added_at)
          VALUES (?1, ?2, ?3, ?4, ?5) ON CONFLICT(album_key) DO NOTHING;",
-        params![album_title, norm_key(&album_title), album_key, album_artist_id, now],
+        params![
+            album_title,
+            norm_key(&album_title),
+            album_key,
+            album_artist_id,
+            now
+        ],
     )?;
-    let album_id: i64 =
-        tx.query_row("SELECT id FROM albums WHERE album_key = ?1;", params![album_key], |r| r.get(0))?;
+    let album_id: i64 = tx.query_row(
+        "SELECT id FROM albums WHERE album_key = ?1;",
+        params![album_key],
+        |r| r.get(0),
+    )?;
+    let previous_album_id = match existing {
+        Some(id) => tx
+            .query_row(
+                "SELECT album_id FROM tracks WHERE id = ?1;",
+                params![id],
+                |row| row.get::<_, Option<i64>>(0),
+            )
+            .optional()?
+            .flatten(),
+        None => None,
+    };
     let artwork_id = match p.artwork.as_ref() {
         Some(artwork) => Some(store_artwork(tx, artwork)?),
         None => None,
     };
-    if let Some(artwork_id) = artwork_id {
-        tx.execute(
-            "UPDATE albums SET artwork_id = ?1 WHERE id = ?2 AND artwork_id IS NULL;",
-            params![artwork_id, album_id],
-        )?;
-    }
 
     // A different, visible, ok track with the same content makes this one a hidden duplicate.
     let duplicate_of: Option<i64> = match &p.fingerprint {
@@ -864,14 +1048,21 @@ fn write_track(
     };
 
     // Genre
-    tx.execute("DELETE FROM track_genres WHERE track_id = ?1;", params![track_id])?;
+    tx.execute(
+        "DELETE FROM track_genres WHERE track_id = ?1;",
+        params![track_id],
+    )?;
     if let Some(genre) = clean(m.genre.clone()) {
         let key = norm_key(&genre);
         tx.execute(
             "INSERT INTO genres (name, name_key) VALUES (?1, ?2) ON CONFLICT(name_key) DO NOTHING;",
             params![genre, key],
         )?;
-        let genre_id: i64 = tx.query_row("SELECT id FROM genres WHERE name_key = ?1;", params![key], |r| r.get(0))?;
+        let genre_id: i64 = tx.query_row(
+            "SELECT id FROM genres WHERE name_key = ?1;",
+            params![key],
+            |r| r.get(0),
+        )?;
         tx.execute(
             "INSERT OR IGNORE INTO track_genres (track_id, genre_id) VALUES (?1, ?2);",
             params![track_id, genre_id],
@@ -884,38 +1075,70 @@ fn write_track(
         params![track_id, title, track_artist, album_title],
     )?;
 
-    Ok((track_id, duplicate_of.is_some()))
+    let mut affected_album_ids = Vec::new();
+    if let Some(previous_album_id) = previous_album_id {
+        affected_album_ids.push(previous_album_id);
+    }
+    if !affected_album_ids.contains(&album_id) {
+        affected_album_ids.push(album_id);
+    }
+    Ok((track_id, duplicate_of.is_some(), affected_album_ids))
 }
 
 /// Reassigns or reveals copies whose original is missing or no longer has matching content.
-fn reconcile_duplicate_refs(tx: &Transaction) -> LibraryResult<()> {
-    let orphaned: Vec<(i64, i64, Option<String>)> = {
+struct OrphanedDuplicate {
+    track_id: i64,
+    file_size: i64,
+    fingerprint: Option<String>,
+    duplicate_album_id: Option<i64>,
+    original_album_id: Option<i64>,
+}
+
+fn reconcile_duplicate_refs(tx: &Transaction) -> LibraryResult<HashSet<i64>> {
+    let mut affected_album_ids = HashSet::new();
+    let orphaned: Vec<OrphanedDuplicate> = {
         let mut stmt = tx.prepare(
-            "SELECT d.id, d.file_size, d.fingerprint
+            "SELECT d.id, d.file_size, d.fingerprint, d.album_id, o.album_id
              FROM tracks d JOIN tracks o ON d.duplicate_of = o.id
              WHERE d.status = 'ok'
                AND (o.status <> 'ok' OR d.file_size <> o.file_size OR d.fingerprint IS NOT o.fingerprint)
              ORDER BY d.id;",
         )?;
-        let rows = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        let rows = stmt.query_map([], |r| {
+            Ok(OrphanedDuplicate {
+                track_id: r.get(0)?,
+                file_size: r.get(1)?,
+                fingerprint: r.get(2)?,
+                duplicate_album_id: r.get(3)?,
+                original_album_id: r.get(4)?,
+            })
+        })?;
         rows.collect::<Result<_, _>>()?
     };
-    for (track_id, file_size, fingerprint) in orphaned {
+    for orphaned_duplicate in orphaned {
+        let track_id = orphaned_duplicate.track_id;
+        let file_size = orphaned_duplicate.file_size;
+        let fingerprint = orphaned_duplicate.fingerprint;
+        let duplicate_album_id = orphaned_duplicate.duplicate_album_id;
+        let original_album_id = orphaned_duplicate.original_album_id;
+        affected_album_ids.extend(duplicate_album_id);
+        affected_album_ids.extend(original_album_id);
         let replacement = if let Some(fingerprint) = fingerprint {
             tx.query_row(
-                "SELECT id FROM tracks
+                "SELECT id, album_id FROM tracks
                  WHERE id <> ?1 AND file_size = ?2 AND fingerprint = ?3 AND status = 'ok'
                    AND is_visible = 1 AND duplicate_of IS NULL
                  ORDER BY id LIMIT 1;",
                 params![track_id, file_size, fingerprint],
-                |row| row.get::<_, i64>(0),
+                |row| Ok((row.get::<_, i64>(0)?, row.get::<_, Option<i64>>(1)?)),
             )
             .optional()?
         } else {
             None
         };
         match replacement {
-            Some(original) => {
+            Some((original, replacement_album_id)) => {
+                affected_album_ids.extend(replacement_album_id);
                 tx.execute(
                     "UPDATE tracks SET duplicate_of = ?2, is_visible = 0 WHERE id = ?1;",
                     params![track_id, original],
@@ -929,11 +1152,29 @@ fn reconcile_duplicate_refs(tx: &Transaction) -> LibraryResult<()> {
             }
         }
     }
-    Ok(())
+    Ok(affected_album_ids)
 }
 
 /// Deletes tracks that have been missing since before `cutoff_ms`, then tidies what they leave behind.
-fn purge_missing(tx: &Transaction, folder_id: i64, cutoff_ms: i64) -> LibraryResult<usize> {
+fn purge_missing(
+    tx: &Transaction,
+    folder_id: i64,
+    cutoff_ms: i64,
+) -> LibraryResult<(usize, HashSet<i64>)> {
+    let mut affected_album_ids = HashSet::new();
+    let purged_ids: Vec<(i64, Option<i64>)> = {
+        let mut stmt = tx.prepare(
+            "SELECT id, album_id FROM tracks
+             WHERE folder_id = ?1 AND status = 'missing' AND missing_since < ?2;",
+        )?;
+        let rows = stmt.query_map(params![folder_id, cutoff_ms], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, Option<i64>>(1)?))
+        })?;
+        rows.collect::<Result<_, _>>()?
+    };
+    for (_, album_id) in purged_ids {
+        affected_album_ids.extend(album_id);
+    }
     tx.execute(
         "DELETE FROM fts_tracks WHERE rowid IN
            (SELECT id FROM tracks WHERE folder_id = ?1 AND status = 'missing' AND missing_since < ?2);",
@@ -944,13 +1185,25 @@ fn purge_missing(tx: &Transaction, folder_id: i64, cutoff_ms: i64) -> LibraryRes
         params![folder_id, cutoff_ms],
     )?;
     if purged > 0 {
+        let promoted_album_ids: HashSet<i64> = {
+            let mut stmt = tx.prepare(
+                "SELECT DISTINCT album_id FROM tracks
+                 WHERE status = 'ok'
+                   AND duplicate_of IS NULL
+                   AND is_visible = 0
+                   AND album_id IS NOT NULL;",
+            )?;
+            let rows = stmt.query_map([], |row| row.get::<_, i64>(0))?;
+            rows.collect::<Result<HashSet<i64>, _>>()?
+        };
+        affected_album_ids.extend(promoted_album_ids);
         // A duplicate whose original was deleted becomes the visible copy.
         tx.execute(
             "UPDATE tracks SET is_visible = 1 WHERE status = 'ok' AND duplicate_of IS NULL AND is_visible = 0;",
             [],
         )?;
     }
-    Ok(purged)
+    Ok((purged, affected_album_ids))
 }
 
 /// Recomputes denormalised counters and drops albums/artists/genres nothing refers to.

@@ -50,6 +50,35 @@ describe('Now Playing view', () => {
     await unmount();
   });
 
+  it('opens album navigation with album artwork instead of track artwork', async () => {
+    usePlayerStore.setState({
+      current_item: {
+        id: 1,
+        track_id: 1,
+        title: 'Copper Tide',
+        artist: 'Juno Abara',
+        album: 'Test Album',
+        artwork_id: 42,
+        album_artwork_id: 99,
+      },
+      tracks: [{
+        id: 1,
+        title: 'Copper Tide',
+        artist: 'Juno Abara',
+        album: 'Test Album',
+        duration_ms: 1000,
+        artwork_id: 42,
+        album_artwork_id: 99,
+      }],
+    });
+
+    const { container, unmount } = await mount(React.createElement(NowPlayingView));
+    const albumButton = container.querySelector<HTMLButtonElement>('[aria-label="Show album Test Album"]');
+    await act(async () => albumButton?.click());
+    expect(usePlayerStore.getState().selectedAlbum?.artwork_id).toBe(99);
+    await unmount();
+  });
+
   it('contains no playback controls and collapsing preserves the underlying view and playback state', async () => {
     const { container, unmount } = await mount(React.createElement(NowPlayingView));
     expect(container.querySelectorAll('input[type="range"]')).toHaveLength(0);

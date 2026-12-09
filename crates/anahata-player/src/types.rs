@@ -1,5 +1,5 @@
-use std::path::PathBuf;
 use serde::{Deserialize, Serialize};
+use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum PlaybackStatus {
@@ -27,6 +27,7 @@ pub struct QueueItem {
     pub artist: String,
     pub album: String,
     pub artwork_id: Option<i64>,
+    pub album_artwork_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -59,7 +60,11 @@ impl PlayerState {
             current_queue_index: None,
             current_item: None,
             up_next: Vec::new(),
-            position: PlaybackPosition { position_ms: 0, duration_ms: None, playing: false },
+            position: PlaybackPosition {
+                position_ms: 0,
+                duration_ms: None,
+                playing: false,
+            },
             volume: 1.0,
             shuffle: false,
             repeat: RepeatMode::Off,
@@ -81,10 +86,16 @@ pub enum PlayerCommand {
     SetShuffle(bool),
     SetRepeat(RepeatMode),
     PlayItem(u64), // queue item id
-    LoadQueue { items: Vec<QueueItem>, start_index: Option<usize> },
+    LoadQueue {
+        items: Vec<QueueItem>,
+        start_index: Option<usize>,
+    },
     Enqueue(QueueItem),
     PlayNext(QueueItem),
-    ReorderUpcoming { item_ids: Vec<u64>, expected_revision: u64 },
+    ReorderUpcoming {
+        item_ids: Vec<u64>,
+        expected_revision: u64,
+    },
     ClearQueue,
     RemoveQueueItem(u64),
     Shutdown,
@@ -94,7 +105,10 @@ pub enum PlayerCommand {
 pub enum PlayerEvent {
     StateChanged(PlayerState),
     TrackChanged(Option<QueueItem>),
-    QueueChanged { revision: u64, length: usize },
+    QueueChanged {
+        revision: u64,
+        length: usize,
+    },
     PositionAnchor(PlaybackPosition),
     Error(String),
     /// The last reported error no longer applies (for example, output recovered).

@@ -11,7 +11,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
 use anahata_library::{
-    AlbumRow, Database, FolderRow, PlaylistRow, Queries, ScanOptions, ScanSummary, Scanner, TrackRow,
+    AlbumRow, Database, FolderRow, PlaylistRow, Queries, ScanOptions, ScanSummary, Scanner,
+    TrackRow,
 };
 use anahata_player::{
     PlaybackManager, PlayerCommand, PlayerEvent, PlayerObserver, PlayerState, QueueItem, RepeatMode,
@@ -33,9 +34,10 @@ impl PlayerObserver for TauriObserver {
         let result = match event {
             PlayerEvent::StateChanged(state) => self.app.emit("player://state", state),
             PlayerEvent::TrackChanged(item) => self.app.emit("player://track", item),
-            PlayerEvent::QueueChanged { revision, length } => self
-                .app
-                .emit("player://queue", serde_json::json!({ "revision": revision, "length": length })),
+            PlayerEvent::QueueChanged { revision, length } => self.app.emit(
+                "player://queue",
+                serde_json::json!({ "revision": revision, "length": length }),
+            ),
             PlayerEvent::PositionAnchor(pos) => self.app.emit("player://position", pos),
             PlayerEvent::Error(message) => self.app.emit("player://error", message),
             PlayerEvent::ErrorCleared => self.app.emit("player://error-cleared", ()),
@@ -63,6 +65,7 @@ struct TrackView {
     album: String,
     duration_ms: u64,
     artwork_id: Option<i64>,
+    album_artwork_id: Option<i64>,
 }
 
 impl From<TrackRow> for TrackView {
@@ -74,6 +77,7 @@ impl From<TrackRow> for TrackView {
             album: track.album,
             duration_ms: track.duration_ms,
             artwork_id: track.artwork_id,
+            album_artwork_id: track.album_artwork_id,
         }
     }
 }
@@ -85,7 +89,11 @@ fn err<E: std::fmt::Display>(e: E) -> String {
 // ---------------------------------------------------------------- library
 
 #[tauri::command]
-fn library_list_tracks(state: State<'_, AppState>, limit: usize, offset: usize) -> CmdResult<Vec<TrackView>> {
+fn library_list_tracks(
+    state: State<'_, AppState>,
+    limit: usize,
+    offset: usize,
+) -> CmdResult<Vec<TrackView>> {
     Queries::list_tracks(&state.db, clamp_limit(limit), offset)
         .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
         .map_err(err)
@@ -97,14 +105,22 @@ fn library_count_tracks(state: State<'_, AppState>) -> CmdResult<u64> {
 }
 
 #[tauri::command]
-fn library_search_tracks(state: State<'_, AppState>, query: String, limit: usize) -> CmdResult<Vec<TrackView>> {
+fn library_search_tracks(
+    state: State<'_, AppState>,
+    query: String,
+    limit: usize,
+) -> CmdResult<Vec<TrackView>> {
     Queries::search_tracks(&state.db, &query, clamp_limit(limit))
         .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
         .map_err(err)
 }
 
 #[tauri::command]
-fn library_list_albums(state: State<'_, AppState>, limit: usize, offset: usize) -> CmdResult<Vec<AlbumRow>> {
+fn library_list_albums(
+    state: State<'_, AppState>,
+    limit: usize,
+    offset: usize,
+) -> CmdResult<Vec<AlbumRow>> {
     Queries::list_albums(&state.db, clamp_limit(limit), offset).map_err(err)
 }
 
@@ -115,7 +131,9 @@ fn library_get_artwork(state: State<'_, AppState>, artwork_id: i64) -> CmdResult
     };
     let relative_path = std::path::Path::new(&artwork.file_name);
     if relative_path.as_os_str().is_empty()
-        || !relative_path.components().all(|part| matches!(part, std::path::Component::Normal(_)))
+        || !relative_path
+            .components()
+            .all(|part| matches!(part, std::path::Component::Normal(_)))
     {
         log::warn!("Ignoring unsafe artwork cache file name");
         return Ok(None);
@@ -130,18 +148,27 @@ fn library_get_artwork(state: State<'_, AppState>, artwork_id: i64) -> CmdResult
     let data = match std::fs::read(&artwork_path) {
         Ok(data) if !data.is_empty() && data.len() <= anahata_library::MAX_ARTWORK_BYTES => data,
         Ok(data) => {
-            log::warn!("Ignoring artwork cache file with invalid size: {} bytes", data.len());
+            log::warn!(
+                "Ignoring artwork cache file with invalid size: {} bytes",
+                data.len()
+            );
             return Ok(None);
         }
         Err(error) => {
-            log::warn!("Could not read artwork cache file {}: {error}", artwork_path.display());
+            log::warn!(
+                "Could not read artwork cache file {}: {error}",
+                artwork_path.display()
+            );
             return Ok(None);
         }
     };
     let mime_type = match artwork.mime_type.as_str() {
         "image/jpeg" | "image/png" | "image/gif" | "image/bmp" | "image/tiff" => artwork.mime_type,
         _ => {
-            log::warn!("Ignoring artwork with unsupported MIME type {}", artwork.mime_type);
+            log::warn!(
+                "Ignoring artwork with unsupported MIME type {}",
+                artwork.mime_type
+            );
             return Ok(None);
         }
     };
@@ -163,7 +190,10 @@ fn library_list_playlists(state: State<'_, AppState>) -> CmdResult<Vec<PlaylistR
 }
 
 #[tauri::command]
-fn library_list_playlist_tracks(state: State<'_, AppState>, playlist_id: i64) -> CmdResult<Vec<TrackView>> {
+fn library_list_playlist_tracks(
+    state: State<'_, AppState>,
+    playlist_id: i64,
+) -> CmdResult<Vec<TrackView>> {
     Queries::list_playlist_tracks(&state.db, playlist_id)
         .map(|tracks| tracks.into_iter().map(TrackView::from).collect())
         .map_err(err)
@@ -175,7 +205,11 @@ fn library_create_playlist(state: State<'_, AppState>, name: String) -> CmdResul
 }
 
 #[tauri::command]
-fn library_rename_playlist(state: State<'_, AppState>, playlist_id: i64, name: String) -> CmdResult<()> {
+fn library_rename_playlist(
+    state: State<'_, AppState>,
+    playlist_id: i64,
+    name: String,
+) -> CmdResult<()> {
     Queries::rename_playlist(&state.db, playlist_id, &name).map_err(err)
 }
 
@@ -185,18 +219,29 @@ fn library_delete_playlist(state: State<'_, AppState>, playlist_id: i64) -> CmdR
 }
 
 #[tauri::command]
-fn library_add_track_to_playlist(state: State<'_, AppState>, playlist_id: i64, track_id: i64) -> CmdResult<()> {
+fn library_add_track_to_playlist(
+    state: State<'_, AppState>,
+    playlist_id: i64,
+    track_id: i64,
+) -> CmdResult<()> {
     Queries::add_track_to_playlist(&state.db, playlist_id, track_id).map_err(err)
 }
 
 #[tauri::command]
-fn library_remove_track_from_playlist(state: State<'_, AppState>, playlist_id: i64, track_id: i64) -> CmdResult<()> {
+fn library_remove_track_from_playlist(
+    state: State<'_, AppState>,
+    playlist_id: i64,
+    track_id: i64,
+) -> CmdResult<()> {
     Queries::remove_track_from_playlist(&state.db, playlist_id, track_id).map_err(err)
 }
 
 /// Opens the native folder picker and registers the chosen folder. Returns `None` if cancelled.
 #[tauri::command]
-async fn library_add_folder(app: AppHandle, state: State<'_, AppState>) -> CmdResult<Option<FolderRow>> {
+async fn library_add_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+) -> CmdResult<Option<FolderRow>> {
     let Some(picked) = app.dialog().file().blocking_pick_folder() else {
         return Ok(None);
     };
@@ -208,7 +253,11 @@ async fn library_add_folder(app: AppHandle, state: State<'_, AppState>) -> CmdRe
 
 /// Scans a registered folder. Emits `library://scan-progress` while running.
 #[tauri::command]
-async fn library_scan_folder(app: AppHandle, state: State<'_, AppState>, folder_id: i64) -> CmdResult<ScanSummary> {
+async fn library_scan_folder(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    folder_id: i64,
+) -> CmdResult<ScanSummary> {
     let cancel = Arc::new(AtomicBool::new(false));
     {
         let mut slot = state.active_scan.lock().map_err(err)?;
@@ -229,7 +278,9 @@ async fn library_scan_folder(app: AppHandle, state: State<'_, AppState>, folder_
         })),
     };
 
-    let result = tauri::async_runtime::spawn_blocking(move || Scanner::scan_folder(&db, folder_id, &opts)).await;
+    let result =
+        tauri::async_runtime::spawn_blocking(move || Scanner::scan_folder(&db, folder_id, &opts))
+            .await;
 
     if let Ok(mut slot) = state.active_scan.lock() {
         *slot = None;
@@ -257,7 +308,11 @@ fn library_cancel_scan(state: State<'_, AppState>) -> CmdResult<bool> {
 
 /// Replaces the queue with the given tracks (by id) and starts `start_track_id`.
 #[tauri::command]
-fn player_play_tracks(state: State<'_, AppState>, track_ids: Vec<i64>, start_track_id: Option<i64>) -> CmdResult<()> {
+fn player_play_tracks(
+    state: State<'_, AppState>,
+    track_ids: Vec<i64>,
+    start_track_id: Option<i64>,
+) -> CmdResult<()> {
     if track_ids.len() > 10_000 {
         return Err("Too many tracks requested".to_string());
     }
@@ -365,7 +420,9 @@ fn player_play_item(state: State<'_, AppState>, queue_item_id: u64) -> CmdResult
 
 #[tauri::command]
 fn player_remove_queue_item(state: State<'_, AppState>, queue_item_id: u64) -> CmdResult<()> {
-    state.player.send(PlayerCommand::RemoveQueueItem(queue_item_id))
+    state
+        .player
+        .send(PlayerCommand::RemoveQueueItem(queue_item_id))
 }
 
 #[tauri::command]
@@ -380,7 +437,10 @@ fn player_get_state(state: State<'_, AppState>) -> PlayerState {
 
 // -------------------------------------------------------------------- app
 
-fn startup_database_error_message(path: &std::path::Path, error: &anahata_library::LibraryError) -> String {
+fn startup_database_error_message(
+    path: &std::path::Path,
+    error: &anahata_library::LibraryError,
+) -> String {
     format!(
         "Anāhata could not open or validate the library database.\n\n\
          Database: {}\n\n\
@@ -429,8 +489,14 @@ pub fn run() {
                     return Err(Box::new(error));
                 }
             };
-            let player = PlaybackManager::start(vec![Arc::new(TauriObserver { app: app.handle().clone() })]);
-            app.manage(AppState { player, db, active_scan: Mutex::new(None) });
+            let player = PlaybackManager::start(vec![Arc::new(TauriObserver {
+                app: app.handle().clone(),
+            })]);
+            app.manage(AppState {
+                player,
+                db,
+                active_scan: Mutex::new(None),
+            });
             Ok(())
         })
         .invoke_handler(app_command_handler!())
@@ -467,6 +533,7 @@ mod tests {
             album: "Album".to_string(),
             duration_ms: 1000,
             artwork_id: None,
+            album_artwork_id: None,
             rel_path: "private/song.flac".to_string(),
             folder_location: "/home/user/Music".to_string(),
         };
@@ -486,6 +553,7 @@ mod tests {
             artist: "Artist".to_string(),
             album: "Album".to_string(),
             artwork_id: None,
+            album_artwork_id: None,
         };
         let queue_json = serde_json::to_value(queue_item).unwrap();
         assert!(queue_json.get("path").is_none());

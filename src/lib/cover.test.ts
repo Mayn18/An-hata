@@ -2,7 +2,15 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Cover } from '../components/Cover';
-import { COVER_PALETTES, coverFor, coverSeed, hashString, queueItemArtworkId, queueItemCoverSeed } from './cover';
+import {
+  COVER_PALETTES,
+  coverFor,
+  coverSeed,
+  hashString,
+  queueItemAlbumArtworkId,
+  queueItemArtworkId,
+  queueItemCoverSeed,
+} from './cover';
 
 describe('cover generation', () => {
   it('hashes strings to stable values', () => {
@@ -66,12 +74,21 @@ describe('cover generation', () => {
     expect(queueItemCoverSeed(null, tracks)).toBe('title:');
   });
 
-  it('uses refreshed library artwork when a queued item has no artwork snapshot', () => {
-    const item = { track_id: 7, artwork_id: null };
+  it('prefers refreshed library artwork over stale queue snapshots', () => {
+    const item = { track_id: 7, artwork_id: 43 };
     const tracks = [{ id: 7, artwork_id: 42 }];
 
     expect(queueItemArtworkId(item, tracks)).toBe(42);
-    expect(queueItemArtworkId({ ...item, artwork_id: 43 }, tracks)).toBe(43);
+    expect(queueItemArtworkId({ ...item, artwork_id: null }, [{ id: 7, artwork_id: null }])).toBeNull();
     expect(queueItemArtworkId(null, tracks)).toBeNull();
+  });
+
+  it('preserves separate album artwork for queue album navigation', () => {
+    const item = { track_id: 7, album_artwork_id: 91 };
+    const staleTracks = [{ id: 7, album_artwork_id: 92 }];
+    expect(queueItemAlbumArtworkId(item, staleTracks)).toBe(92);
+
+    expect(queueItemAlbumArtworkId(item, [])).toBe(91);
+    expect(queueItemAlbumArtworkId(null, staleTracks)).toBeNull();
   });
 });

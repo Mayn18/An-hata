@@ -5,6 +5,7 @@ export interface Track {
   album: string;
   duration_ms: number;
   artwork_id?: number | null;
+  album_artwork_id?: number | null;
 }
 
 export interface Album {
@@ -69,6 +70,7 @@ export interface QueueItem {
   artist: string;
   album?: string;
   artwork_id?: number | null;
+  album_artwork_id?: number | null;
 }
 
 /** Mirrors the Rust `PlayerState` emitted on `player://state`. */

@@ -292,7 +292,7 @@ export const TrackList: React.FC = () => {
             searchAlbum: (track) => openAlbum({
               title: track.album,
               artist: track.artist,
-              artwork_id: track.artwork_id,
+              artwork_id: track.album_artwork_id ?? track.artwork_id,
             }),
           }}
           onClose={(restoreFocus) => {

@@ -1,7 +1,12 @@
 import React from 'react';
 import { ChevronDown, Disc3, ListMusic } from 'lucide-react';
 import { Cover } from './Cover';
-import { coverFor, queueItemArtworkId, queueItemCoverSeed } from '../lib/cover';
+import {
+  coverFor,
+  queueItemAlbumArtworkId,
+  queueItemArtworkId,
+  queueItemCoverSeed,
+} from '../lib/cover';
 import { updateWithViewTransition } from '../services/viewTransition';
 import { usePlayerStore } from '../stores/playerStore';
 
@@ -95,7 +100,7 @@ export const NowPlayingView: React.FC = () => {
               onClick={() => updateWithViewTransition(() => openAlbum({
                 title: album,
                 artist: currentItem.artist,
-                artwork_id: currentItem.artwork_id,
+                artwork_id: queueItemAlbumArtworkId(currentItem, tracks),
               }))}
               aria-label={`Show album ${album}`}
               className="focus-ring motion-control mt-1 inline-flex max-w-full items-center gap-1.5 truncate text-[13px] text-secondary hover:text-accent"

@@ -122,5 +122,18 @@ export function queueItemArtworkId(
   tracks: ReadonlyArray<{ id: number; artwork_id?: number | null }>,
 ): number | null {
   if (!item) return null;
-  return item.artwork_id ?? tracks.find((track) => track.id === item.track_id)?.artwork_id ?? null;
+  const libraryTrack = tracks.find((track) => track.id === item.track_id);
+  if (libraryTrack) return libraryTrack.artwork_id ?? null;
+  return item.artwork_id ?? null;
+}
+
+/** Resolves queue album artwork from fresher library data before falling back to the snapshot. */
+export function queueItemAlbumArtworkId(
+  item: { track_id: number; album_artwork_id?: number | null } | null | undefined,
+  tracks: ReadonlyArray<{ id: number; album_artwork_id?: number | null }>,
+): number | null {
+  if (!item) return null;
+  const libraryTrack = tracks.find((track) => track.id === item.track_id);
+  if (libraryTrack) return libraryTrack.album_artwork_id ?? null;
+  return item.album_artwork_id ?? null;
 }
