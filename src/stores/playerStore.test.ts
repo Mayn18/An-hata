@@ -13,10 +13,10 @@ import { TrackList } from '../components/TrackList';
 import { QueueDrawer } from '../components/QueueDrawer';
 import { PlaylistView } from '../components/PlaylistView';
 import { AddTrackToPlaylistDialog } from '../components/AddTrackToPlaylistDialog';
-import { api } from '../services/api';
+import { api, isTauri, subscribe } from '../services/api';
 import { updateWithViewTransition } from '../services/viewTransition';
 import type { ScanSummary, Track } from '../types';
-import { usePlayerStore } from './playerStore';
+import { interpolatedPositionMs, usePlayerStore } from './playerStore';
 
 vi.mock('../services/api', () => ({
   api: {
@@ -41,6 +41,7 @@ vi.mock('../services/api', () => ({
     clearQueue: vi.fn(),
     scanFolder: vi.fn(),
     seek: vi.fn(),
+    getPlayerState: vi.fn(),
   },
   isTauri: vi.fn(() => false),
   subscribe: vi.fn(),
@@ -101,6 +102,167 @@ describe('player store regressions', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('reports that the backend is unavailable outside Tauri', async () => {
+    vi.mocked(isTauri).mockReturnValue(false);
+
+    const cleanup = await usePlayerStore.getState().init();
+
+    expect(usePlayerStore.getState().backendAvailable).toBe(false);
+    expect(usePlayerStore.getState().errorMessage).toBe(
+      'Anāhata is running outside its desktop shell, so there is no audio or library backend.',
+    );
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(api.getPlayerState).not.toHaveBeenCalled();
+
+    cleanup();
+  });
+
+  it('initializes the backend and cleans up event subscriptions', async () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+
+    const unsubscribe = vi.fn();
+    vi.mocked(subscribe).mockResolvedValue(unsubscribe);
+
+    vi.mocked(api.getPlayerState).mockResolvedValue({
+      status: 'Stopped',
+      queue_revision: 0,
+      current_queue_index: null,
+      current_item: null,
+      up_next: [],
+      position: { position_ms: 0, duration_ms: null, playing: false },
+      volume: 0.8,
+      shuffle: false,
+      repeat: 'Off',
+      error: null,
+    });
+
+    const cleanup = await usePlayerStore.getState().init();
+
+    expect(usePlayerStore.getState().backendAvailable).toBe(true);
+    expect(usePlayerStore.getState().queueLoaded).toBe(true);
+    expect(usePlayerStore.getState().status).toBe('Stopped');
+    expect(subscribe).toHaveBeenCalledOnce();
+    expect(api.getPlayerState).toHaveBeenCalledOnce();
+
+    cleanup();
+
+    expect(unsubscribe).toHaveBeenCalledOnce();
+  });
+
+  it('applies playback, error, and scan events to store state', async () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    vi.spyOn(Date, 'now').mockReturnValue(123_456);
+    let listeners: Parameters<typeof subscribe>[0] | undefined;
+    vi.mocked(subscribe).mockImplementation(async (registeredListeners) => {
+      listeners = registeredListeners;
+      return () => {};
+    });
+    vi.mocked(api.getPlayerState).mockResolvedValue({
+      status: 'Stopped',
+      queue_revision: 0,
+      current_queue_index: null,
+      current_item: null,
+      up_next: [],
+      position: { position_ms: 0, duration_ms: null, playing: false },
+      volume: 0.8,
+      shuffle: false,
+      repeat: 'Off',
+      error: null,
+    });
+
+    const cleanup = await usePlayerStore.getState().init();
+    const playbackState = {
+      status: 'Playing' as const,
+      queue_revision: 2,
+      current_queue_index: 0,
+      current_item: { id: 8, track_id: 8, title: 'Current', artist: 'Artist' },
+      up_next: [],
+      position: { position_ms: 500, duration_ms: 20_000, playing: true },
+      volume: 0.6,
+      shuffle: true,
+      repeat: 'All' as const,
+      error: null,
+    };
+
+    listeners?.onState(playbackState);
+    expect(usePlayerStore.getState()).toMatchObject({
+      status: 'Playing',
+      current_item: playbackState.current_item,
+      position: playbackState.position,
+      positionAnchorAt: 123_456,
+      shuffle: true,
+    });
+
+    const position = { position_ms: 1_250, duration_ms: 20_000, playing: true };
+    listeners?.onPosition(position);
+    expect(usePlayerStore.getState()).toMatchObject({ position, positionAnchorAt: 123_456 });
+
+    listeners?.onError('Audio device unavailable');
+    expect(usePlayerStore.getState().errorMessage).toBe('Audio device unavailable');
+    listeners?.onErrorCleared();
+    expect(usePlayerStore.getState().errorMessage).toBeNull();
+
+    const progress = { phase: 'Indexing' as const, files_total: 12, files_done: 5 };
+    listeners?.onScanProgress(progress);
+    expect(usePlayerStore.getState().scanProgress).toEqual(progress);
+
+    const completedScan = summary(false);
+    listeners?.onScanFinished(completedScan);
+    expect(usePlayerStore.getState().lastScan).toEqual(completedScan);
+    cleanup();
+  });
+
+  it('reports subscription failures and continues loading backend state', async () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    vi.mocked(subscribe).mockRejectedValue(new Error('event bridge unavailable'));
+    vi.mocked(api.getPlayerState).mockResolvedValue({
+      status: 'Stopped',
+      queue_revision: 0,
+      current_queue_index: null,
+      current_item: null,
+      up_next: [],
+      position: { position_ms: 0, duration_ms: null, playing: false },
+      volume: 0.8,
+      shuffle: false,
+      repeat: 'Off',
+      error: null,
+    });
+
+    const cleanup = await usePlayerStore.getState().init();
+
+    expect(usePlayerStore.getState()).toMatchObject({
+      backendAvailable: true,
+      queueLoaded: true,
+      status: 'Stopped',
+      errorMessage: 'Error: event bridge unavailable',
+    });
+    cleanup();
+  });
+
+  it('reports backend state loading failures while finishing initialization', async () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    vi.mocked(subscribe).mockResolvedValue(vi.fn());
+    vi.mocked(api.getPlayerState).mockRejectedValue(new Error('player state unavailable'));
+
+    const cleanup = await usePlayerStore.getState().init();
+
+    expect(usePlayerStore.getState()).toMatchObject({
+      backendAvailable: true,
+      queueLoaded: true,
+      isLoading: false,
+      errorMessage: 'Error: player state unavailable',
+    });
+    cleanup();
+  });
+
+  it('clears the visible error when dismissed', () => {
+    usePlayerStore.setState({ errorMessage: 'Audio device unavailable' });
+
+    usePlayerStore.getState().dismissError();
+
+    expect(usePlayerStore.getState().errorMessage).toBeNull();
   });
 
   it('allows rescan after a prior scan was cancelled', async () => {
@@ -179,6 +341,33 @@ describe('player store regressions', () => {
     expect(usePlayerStore.getState().isLoading).toBe(false);
   });
 
+  it('keeps search loading until the current request completes', async () => {
+    const result = track(7, 'Search result');
+    let resolveSearch!: (tracks: Track[]) => void;
+    vi.mocked(api.searchTracks).mockReturnValue(new Promise((resolve) => {
+      resolveSearch = resolve;
+    }));
+
+    const request = usePlayerStore.getState().setSearchQuery('needle');
+    expect(usePlayerStore.getState()).toMatchObject({ searchQuery: 'needle', isLoading: true });
+
+    resolveSearch([result]);
+    await request;
+
+    expect(usePlayerStore.getState()).toMatchObject({ tracks: [result], isLoading: false });
+  });
+
+  it('clears search loading and surfaces search failures', async () => {
+    vi.mocked(api.searchTracks).mockRejectedValue(new Error('search unavailable'));
+
+    await usePlayerStore.getState().setSearchQuery('needle');
+
+    expect(usePlayerStore.getState()).toMatchObject({
+      isLoading: false,
+      errorMessage: 'Error: search unavailable',
+    });
+  });
+
   it('loads the next library page without replacing tracks already shown', async () => {
     const firstPage = Array.from({ length: 200 }, (_, index) => track(index + 1, `Track ${index + 1}`));
     const nextTrack = track(201, 'Track 201');
@@ -208,6 +397,26 @@ describe('player store regressions', () => {
     expect(api.playNext).toHaveBeenCalledWith(42);
     expect(api.reorderQueue).toHaveBeenCalledWith([4, 8], 17);
     expect(usePlayerStore.getState().up_next).toEqual([]);
+  });
+
+  it('plays the visible track list using track ids and the selected start id', () => {
+    const tracks = [track(17, 'First'), track(29, 'Selected')];
+    usePlayerStore.setState({ tracks });
+    vi.mocked(api.playTracks).mockResolvedValue();
+
+    usePlayerStore.getState().playTrack(tracks[1]);
+
+    expect(api.playTracks).toHaveBeenCalledWith([17, 29], 29);
+  });
+
+  it('surfaces playback command failures to the error state', async () => {
+    vi.mocked(api.playTracks).mockRejectedValue(new Error('audio device unavailable'));
+
+    usePlayerStore.getState().playTrack(track(17, 'Selected'));
+
+    await vi.waitFor(() => {
+      expect(usePlayerStore.getState().errorMessage).toBe('Error: audio device unavailable');
+    });
   });
 
   it('creates a playlist, loads its tracks, and plays it through the existing queue', async () => {
@@ -567,5 +776,59 @@ describe('player store regressions', () => {
     expect(api.seek).toHaveBeenCalledTimes(2);
 
     await act(async () => root.unmount());
+  });
+  describe('playback position interpolation', () => {
+    it('advances the position while playback is active', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(12_500);
+
+      expect(interpolatedPositionMs({
+        position: { position_ms: 10_000, duration_ms: 60_000, playing: true },
+        status: 'Playing',
+        positionAnchorAt: 10_000,
+      })).toBe(12_500);
+    });
+
+    it.each(['Paused', 'Stopped'] as const)(
+      'does not advance the position when %s',
+      (status) => {
+        vi.spyOn(Date, 'now').mockReturnValue(12_500);
+
+        expect(interpolatedPositionMs({
+          position: { position_ms: 10_000, duration_ms: 60_000, playing: false },
+          status,
+          positionAnchorAt: 10_000,
+        })).toBe(10_000);
+      },
+    );
+
+    it('does not move backwards if the system clock moves backwards', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(9_000);
+
+      expect(interpolatedPositionMs({
+        position: { position_ms: 10_000, duration_ms: 60_000, playing: true },
+        status: 'Playing',
+        positionAnchorAt: 10_000,
+      })).toBe(10_000);
+    });
+
+    it('never advances beyond the track duration', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(70_000);
+
+      expect(interpolatedPositionMs({
+        position: { position_ms: 58_000, duration_ms: 60_000, playing: true },
+        status: 'Playing',
+        positionAnchorAt: 10_000,
+      })).toBe(60_000);
+    });
+
+    it('continues interpolating when the duration is unknown', () => {
+      vi.spyOn(Date, 'now').mockReturnValue(15_000);
+
+      expect(interpolatedPositionMs({
+        position: { position_ms: 10_000, duration_ms: null, playing: true },
+        status: 'Playing',
+        positionAnchorAt: 10_000,
+      })).toBe(15_000);
+    });
   });
 });

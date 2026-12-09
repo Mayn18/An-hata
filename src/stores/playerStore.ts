@@ -177,14 +177,19 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
       }
       set({ backendAvailable: true });
 
-      const off = await subscribe({
-        onState: (s) => set({ ...s, positionAnchorAt: Date.now() }),
-        onPosition: (position: PlaybackPosition) => set({ position, positionAnchorAt: Date.now() }),
-        onError: (message) => set({ errorMessage: message }),
-        onErrorCleared: () => set({ errorMessage: null }),
-        onScanProgress: (scanProgress) => set({ scanProgress }),
-        onScanFinished: (lastScan) => set({ lastScan }),
-      });
+      let off: () => void = () => {};
+      try {
+        off = await subscribe({
+          onState: (s) => set({ ...s, positionAnchorAt: Date.now() }),
+          onPosition: (position: PlaybackPosition) => set({ position, positionAnchorAt: Date.now() }),
+          onError: (message) => set({ errorMessage: message }),
+          onErrorCleared: () => set({ errorMessage: null }),
+          onScanProgress: (scanProgress) => set({ scanProgress }),
+          onScanFinished: (lastScan) => set({ lastScan }),
+        });
+      } catch (e) {
+        report(e);
+      }
 
       try {
         const [state, folders, playlists] = await Promise.all([api.getPlayerState(), api.listFolders(), api.listPlaylists()]);

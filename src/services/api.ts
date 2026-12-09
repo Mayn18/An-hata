@@ -70,7 +70,7 @@ export interface BackendListeners {
 
 /** Subscribes to backend events. Returns a function that removes every subscription. */
 export async function subscribe(l: BackendListeners): Promise<() => void> {
-  const offs: UnlistenFn[] = await Promise.all([
+  const registrations = await Promise.allSettled([
     listen<PlayerState>('player://state', (e) => l.onState(e.payload)),
     listen<PlaybackPosition>('player://position', (e) => l.onPosition(e.payload)),
     listen<string>('player://error', (e) => l.onError(e.payload)),
@@ -78,5 +78,13 @@ export async function subscribe(l: BackendListeners): Promise<() => void> {
     listen<ScanProgress>('library://scan-progress', (e) => l.onScanProgress(e.payload)),
     listen<ScanSummary>('library://scan-finished', (e) => l.onScanFinished(e.payload)),
   ]);
+  const offs: UnlistenFn[] = registrations.flatMap((registration) =>
+    registration.status === 'fulfilled' ? [registration.value] : [],
+  );
+  const failure = registrations.find((registration) => registration.status === 'rejected');
+  if (failure?.status === 'rejected') {
+    offs.forEach((off) => off());
+    throw failure.reason;
+  }
   return () => offs.forEach((off) => off());
 }

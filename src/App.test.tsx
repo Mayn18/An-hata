@@ -2,12 +2,14 @@
 
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 
-const { mockInit, mockDismissError } = vi.hoisted(() => ({
+const { mockInit, mockDismissError, mockErrorMessage } = vi.hoisted(() => ({
   mockInit: vi.fn(),
   mockDismissError: vi.fn(),
+  mockErrorMessage: { value: null as string | null },
 }));
 
 type ThemeValue = 'obsidian' | 'parchment' | 'midnight';
@@ -15,7 +17,7 @@ type AppStoreState = {
   init: () => Promise<() => void>;
   activeView: 'settings';
   playerExpanded: boolean;
-  errorMessage: null;
+  errorMessage: string | null;
   dismissError: () => void;
   selectedPlaylistId: null;
 };
@@ -25,7 +27,7 @@ vi.mock('./stores/playerStore', () => ({
     init: () => mockInit(),
     activeView: 'settings',
     playerExpanded: false,
-    errorMessage: null,
+    errorMessage: mockErrorMessage.value,
     dismissError: mockDismissError,
     selectedPlaylistId: null,
   }),
@@ -61,6 +63,7 @@ describe('App theme persistence', () => {
     vi.stubGlobal('localStorage', localStorageMock);
     mockInit.mockReset().mockImplementation(() => Promise.resolve(() => {}));
     mockDismissError.mockReset();
+    mockErrorMessage.value = null;
     host = document.createElement('div');
     document.body.appendChild(host);
     root = createRoot(host);
@@ -111,5 +114,18 @@ describe('App theme persistence', () => {
     expect(document.documentElement.dataset.theme).toBe('midnight');
     expect(host.firstElementChild?.getAttribute('data-theme')).toBe('midnight');
     expect(localStorageMock.getItem('anahata-theme')).toBe('midnight');
+  });
+
+  it('displays backend errors accessibly and lets the user dismiss them', () => {
+    mockErrorMessage.value = 'Audio device unavailable';
+    const { rerender } = render(<App />);
+
+    expect(screen.getByRole('alert').textContent).toContain('Audio device unavailable');
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(mockDismissError).toHaveBeenCalledOnce();
+
+    mockErrorMessage.value = null;
+    rerender(<App />);
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 });
